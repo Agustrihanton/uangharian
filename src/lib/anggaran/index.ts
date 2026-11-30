@@ -1,6 +1,6 @@
 export type * from './tipe';
 export { berhasil, gagal, type Berhasil, type Gagal, type Hasil, type KodeGalat } from './hasil';
-export { NOMINAL_MAKS, apakahNominal, formatRupiah } from './nominal';
+export { NOMINAL_MAKS, apakahNominal, formatAngka, formatRupiah } from './nominal';
 export {
   apakahJam,
   apakahTanggal,
