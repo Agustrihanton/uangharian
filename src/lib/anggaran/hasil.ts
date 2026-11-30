@@ -19,7 +19,8 @@ export type KodeGalat =
   | 'HARI_SUDAH_DITUTUP'
   | 'HARI_SEBELUMNYA_BELUM_DITUTUP'
   | 'HARI_TERLALU_LAMA'
-  | 'PILIHAN_TIDAK_VALID';
+  | 'PILIHAN_TIDAK_VALID'
+  | 'BACKUP_TIDAK_VALID';
 
 export interface Berhasil<T> {
   ok: true;
