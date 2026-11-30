@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ikon sementara (placeholder), bukan logo final. Sama dengan scripts/buat-ikon.mjs. -->
+  <rect width="512" height="512" rx="96" fill="#F6F1E7"/>
+  <circle cx="256" cy="256" r="143.36" fill="#C8324F"/>
+  <line x1="191.5" y1="201.5" x2="320.5" y2="201.5" stroke="#F6F1E7" stroke-width="28.7" stroke-linecap="round"/>
+</svg>
