@@ -128,6 +128,8 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
     setSibuk(true);
     try {
       await hapusSemuaData();
+      // Pengaturan ikut terhapus; catat ulang tanggal mulai pakai supaya pengingat backup tetap jalan.
+      await d.ubahAtur({ mulaiPakai: d.hariIni });
       await d.muatUlang();
       window.location.hash = hashUntuk('hari-ini');
     } catch {

@@ -44,8 +44,9 @@ export function LembarTransfer({ onTutup }: { onTutup: () => void }) {
       judul="Sudah transfer ke bank"
       keterangan={`Masih di rumah ${formatRupiah(Math.max(saldo.belumDitransfer, 0))}. Ubah nominalnya bila hanya sebagian yang ditransfer.`}
       onTutup={onTutup}
+      onKeyDown={(e) => tanganiKeyboard(e, tekan)}
     >
-      <div onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+      <div>
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
         </p>

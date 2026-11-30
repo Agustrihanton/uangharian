@@ -85,33 +85,43 @@ function Isi() {
     if (perluTanya && lembar === null && tundaPada !== d.hariIni) setLembar({ jenis: 'tutup-hari', manual: false });
   }, [perluTanya, lembar, tundaPada, d.hariIni]);
 
+  // Bentuk pohon sama dengan atau tanpa periode, supaya layar Atur tidak dipasang ulang (dan pesannya
+  // tidak hilang) saat pemulihan backup membuat periode aktif muncul.
+  let isi: ReactNode;
   if (!periode) {
-    if (layar === 'periode-baru') return <LayarPeriodeBaru />;
-    if (layar === 'atur') return <LayarPengaturan adaPeriode={false} />;
-    return <LayarKosong />;
+    isi =
+      layar === 'periode-baru' ? (
+        <LayarPeriodeBaru />
+      ) : layar === 'atur' ? (
+        <LayarPengaturan adaPeriode={false} />
+      ) : (
+        <LayarKosong />
+      );
+  } else {
+    switch (layar) {
+      case 'amplop':
+        isi = <LayarAmplop periode={periode} />;
+        break;
+      case 'celengan':
+        isi = <LayarCelengan onTransfer={() => setLembar({ jenis: 'transfer' })} />;
+        break;
+      case 'atur':
+        isi = <LayarPengaturan adaPeriode />;
+        break;
+      case 'tutup-periode':
+        isi = <LayarTutupPeriode periode={periode} />;
+        break;
+      default:
+        isi = <LayarBeranda periode={periode} onBuka={setLembar} />;
+    }
   }
 
-  let isi: ReactNode;
-  switch (layar) {
-    case 'amplop':
-      isi = <LayarAmplop periode={periode} />;
-      break;
-    case 'celengan':
-      isi = <LayarCelengan onTransfer={() => setLembar({ jenis: 'transfer' })} />;
-      break;
-    case 'atur':
-      isi = <LayarPengaturan adaPeriode />;
-      break;
-    case 'tutup-periode':
-      return <LayarTutupPeriode periode={periode} />;
-    default:
-      isi = <LayarBeranda periode={periode} onBuka={setLembar} />;
-  }
+  if (!periode) return <>{isi}</>;
 
   return (
     <>
       {isi}
-      <NavBawah aktif={layar === 'periode-baru' ? 'hari-ini' : layar} />
+      {layar === 'tutup-periode' ? null : <NavBawah aktif={layar === 'periode-baru' ? 'hari-ini' : layar} />}
       {lembar?.jenis === 'catat' ? <LembarCatat periode={periode} ubahId={lembar.ubahId} onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'uang-masuk' ? <LembarUangMasuk periode={periode} onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'transfer' ? <LembarTransfer onTutup={tutupLembar} /> : null}

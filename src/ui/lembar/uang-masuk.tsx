@@ -87,8 +87,13 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
   }
 
   return (
-    <Lembar judul="Uang masuk lagi" keterangan="Bonus, THR, atau kiriman di luar gajian." onTutup={onTutup}>
-      <div onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+    <Lembar
+      judul="Uang masuk lagi"
+      keterangan="Bonus, THR, atau kiriman di luar gajian."
+      onTutup={onTutup}
+      onKeyDown={(e) => tanganiKeyboard(e, tekan)}
+    >
+      <div>
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
         </p>

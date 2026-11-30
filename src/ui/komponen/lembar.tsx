@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 /**
  * Lembar bawah berbasis `<dialog>` native: fokus terkunci di dalam, Escape menutup, klik tirai menutup,
@@ -11,11 +11,14 @@ export function Lembar({
   onTutup,
   children,
   keterangan,
+  onKeyDown,
 }: {
   judul: string;
   onTutup: () => void;
   children: ReactNode;
   keterangan?: ReactNode;
+  /** Dipasang di seluruh dialog, termasuk tombol Tutup yang mendapat fokus pertama. */
+  onKeyDown?: (e: KeyboardEvent<HTMLDialogElement>) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const idJudul = useId();
@@ -38,6 +41,7 @@ export function Lembar({
       ref={ref}
       className="lembar"
       aria-labelledby={idJudul}
+      onKeyDown={onKeyDown}
       onCancel={(e) => {
         e.preventDefault();
         tutupRef.current();

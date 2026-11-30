@@ -105,8 +105,8 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
   }
 
   return (
-    <Lembar judul={lama ? 'Ubah catatan' : 'Catat belanja'} onTutup={onTutup}>
-      <div onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+    <Lembar judul={lama ? 'Ubah catatan' : 'Catat belanja'} onTutup={onTutup} onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+      <div>
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
         </p>

@@ -37,7 +37,9 @@ export function Keypad({ onTekan }: { onTekan: (tombol: TombolKeypad) => void })
  */
 export function tanganiKeyboard(e: KeyboardEvent, onTekan: (tombol: TombolKeypad) => void): void {
   const target = e.target;
-  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+  if (target instanceof HTMLTextAreaElement) return;
+  // Chip pilihan (radio/checkbox tersembunyi) tetap meneruskan angka ke keypad; kolom teks tidak.
+  if (target instanceof HTMLInputElement && target.type !== 'radio' && target.type !== 'checkbox') return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tombol = tombolDariKey(e.key);
   if (!tombol) return;
