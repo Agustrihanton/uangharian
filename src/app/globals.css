@@ -1,5 +1,168 @@
 @import "tailwindcss";
 
+/* Token warna: alasan dan rasio kontras ada di docs/DESIGN.md. */
 :root {
   color-scheme: light dark;
+  --latar: #f6f1e7;
+  --permukaan: #fffcf6;
+  --tinta: #1e1b2e;
+  --redup: #5e5869;
+  --garis: #ddd3c2;
+  --garis-kuat: #8a8295;
+  --aksen: #c8324f;
+  --aksen-tekan: #a82a44;
+  --di-aksen: #ffffff;
+  --catatan: #efe6d3;
+  --tirai: rgb(30 27 46 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --latar: #1e1b2e;
+    --permukaan: #26223a;
+    --tinta: #f6f1e7;
+    --redup: #b3acbf;
+    --garis: #3a3452;
+    --garis-kuat: #7d7590;
+    --aksen: #ee5d77;
+    --aksen-tekan: #f27a8f;
+    --di-aksen: #1e1b2e;
+    --catatan: #322d48;
+    --tirai: rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --color-latar: var(--latar);
+  --color-permukaan: var(--permukaan);
+  --color-tinta: var(--tinta);
+  --color-redup: var(--redup);
+  --color-garis: var(--garis);
+  --color-garis-kuat: var(--garis-kuat);
+  --color-aksen: var(--aksen);
+  --color-aksen-tekan: var(--aksen-tekan);
+  --color-di-aksen: var(--di-aksen);
+  --color-catatan: var(--catatan);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--latar);
+    color: var(--tinta);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Halaman tidak ikut bergulir saat lembar bawah terbuka. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]),
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  [role="button"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Fokus keyboard: garis tinta 2px, 14,8:1 terhadap latar di kedua tema. */
+  :focus-visible {
+    outline: 2px solid var(--tinta);
+    outline-offset: 2px;
+  }
+
+  /* Pilihan radio yang disembunyikan: cincin fokus pindah ke chip pembungkusnya. */
+  label:has(> input.sr-only:focus-visible),
+  input.pemilih-file:focus-visible + label {
+    outline: 2px solid var(--tinta);
+    outline-offset: 2px;
+  }
+
+  input[type="date"],
+  input[type="time"] {
+    min-height: 2.75rem;
+  }
+}
+
+@layer components {
+  /* Angka rupiah selalu lebar digit sama supaya tidak bergeser saat berubah. */
+  .angka {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* Pemisah putus-putus ala nota belanja (motif identitas). */
+  .garis-nota > * + * {
+    border-top: 1px dashed var(--garis-kuat);
+  }
+
+  .lembar {
+    width: 100%;
+    max-width: 30rem;
+    max-height: 94dvh;
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--permukaan);
+    color: var(--tinta);
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.18);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .lembar::backdrop {
+    background: var(--tirai);
+  }
+
+  @media (min-width: 40rem) {
+    .lembar {
+      margin: auto;
+      border-radius: 1rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lembar[open] {
+    animation: lembar-naik 180ms ease-out;
+  }
+
+  .transisi-tekan {
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out,
+      color 120ms ease-out;
+  }
+}
+
+@keyframes lembar-naik {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }

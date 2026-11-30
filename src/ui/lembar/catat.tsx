@@ -1,0 +1,182 @@
+'use client';
+
+import { useId, useMemo, useState } from 'react';
+import {
+  catatPengeluaran,
+  formatRupiah,
+  hapusPengeluaran,
+  saldoAmplop,
+  saldoCelengan,
+  ubahPengeluaran,
+  type Periode,
+  type TransaksiPengeluaran,
+} from '@/lib/anggaran';
+import { useData } from '../data/penyedia-data';
+import { AngkaRupiah } from '../komponen/angka';
+import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { Keypad, tanganiKeyboard } from '../komponen/keypad';
+import { Lembar } from '../komponen/lembar';
+import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
+import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
+import { kunciPos, posDariKunci } from '../label';
+
+const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
+
+/** Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. */
+export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ubahId?: string; onTutup: () => void }) {
+  const d = useData();
+  const lama = useMemo(
+    () =>
+      ubahId
+        ? (d.data.transaksi.find((t): t is TransaksiPengeluaran => t.id === ubahId && t.jenis === 'pengeluaran') ?? null)
+        : null,
+    [d.data.transaksi, ubahId],
+  );
+  const [teks, setTeks] = useState(() => teksDariNominal(lama?.nominal ?? 0));
+  const [pos, setPos] = useState(() => (lama ? kunciPos(lama.pos) : 'harian'));
+  const [catatan, setCatatan] = useState(lama?.catatan ?? '');
+  const [bukaCatatan, setBukaCatatan] = useState(Boolean(lama?.catatan));
+  const [galat, setGalat] = useState<string | null>(null);
+  const [menyimpan, setMenyimpan] = useState(false);
+  const [tanyaHapus, setTanyaHapus] = useState(false);
+  const idCatatan = useId();
+
+  const nominal = nominalDariTeks(teks);
+
+  const opsiPos = useMemo<OpsiPilihan<string>[]>(() => {
+    const amplop = saldoAmplop(periode, d.data.transaksi);
+    const celengan = saldoCelengan(d.data.periode, d.data.transaksi);
+    return [
+      { nilai: 'harian', label: 'Uang harian' },
+      ...amplop.map((a) => ({
+        nilai: `amplop:${a.amplopId}`,
+        label: a.nama,
+        keterangan: a.sisa > 0 ? `sisa ${formatRupiah(a.sisa)}` : 'sudah habis',
+      })),
+      {
+        nilai: 'celengan',
+        label: 'Celengan',
+        keterangan: celengan.total > 0 ? `darurat, ada ${formatRupiah(celengan.total)}` : 'masih kosong',
+      },
+    ];
+  }, [periode, d.data]);
+
+  const tekan = (t: TombolKeypad) => {
+    setGalat(null);
+    setTeks((x) => tekanKeypad(x, t));
+  };
+
+  async function simpan() {
+    if (nominal <= 0 || menyimpan) return;
+    const meta = d.meta();
+    const isi = { nominal, pos: posDariKunci(pos), catatan: bukaCatatan ? catatan : undefined };
+    const hasil = lama
+      ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
+      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: d.hariIni }, d.hariIni, meta);
+    if (!hasil.ok) {
+      setGalat(hasil.pesan);
+      return;
+    }
+    setMenyimpan(true);
+    try {
+      await d.simpan({ transaksi: [hasil.nilai] });
+      onTutup();
+    } catch {
+      setGalat(GAGAL_SIMPAN);
+      setMenyimpan(false);
+    }
+  }
+
+  async function hapus() {
+    if (!lama || menyimpan) return;
+    const hasil = hapusPengeluaran(d.data, lama.id, d.meta().waktu);
+    if (!hasil.ok) {
+      setGalat(hasil.pesan);
+      return;
+    }
+    setMenyimpan(true);
+    try {
+      await d.simpan({ transaksi: [hasil.nilai] });
+      onTutup();
+    } catch {
+      setGalat(GAGAL_SIMPAN);
+      setMenyimpan(false);
+    }
+  }
+
+  return (
+    <Lembar judul={lama ? 'Ubah catatan' : 'Catat belanja'} onTutup={onTutup}>
+      <div onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+        <p className="py-1 text-center" aria-live="polite">
+          <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
+        </p>
+
+        <div className="mt-4">
+          <PilihanChip nama="pos" legend="Diambil dari" legendTersembunyi opsi={opsiPos} dipilih={pos} onPilih={setPos} gulir />
+        </div>
+
+        <div className="mt-2">
+          {bukaCatatan ? (
+            <div>
+              <label htmlFor={idCatatan} className="mb-1 block text-sm font-semibold">
+                Catatan (boleh kosong)
+              </label>
+              <input
+                id={idCatatan}
+                type="text"
+                value={catatan}
+                maxLength={80}
+                enterKeyHint="done"
+                onChange={(e) => setCatatan(e.target.value)}
+                placeholder="Misalnya: sayur dan telur"
+                className={INPUT}
+              />
+            </div>
+          ) : (
+            <button type="button" className={TOMBOL_TEKS} onClick={() => setBukaCatatan(true)}>
+              Tambah catatan
+            </button>
+          )}
+        </div>
+
+        <div className="mt-3">
+          <Keypad onTekan={tekan} />
+        </div>
+
+        {galat ? (
+          <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+            {galat}
+          </p>
+        ) : null}
+
+        <div className="sticky bottom-0 -mx-4 mt-3 bg-permukaan px-4 pt-2 pb-1">
+          {tanyaHapus ? (
+            <div className="rounded-xl border border-garis-kuat p-3">
+              <p className="font-semibold">Hapus catatan {formatRupiah(lama?.nominal ?? 0)} ini?</p>
+              <p className={KETERANGAN}>Jatah hari ini akan dihitung tanpa catatan ini.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(false)}>
+                  Batal
+                </button>
+                <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={hapus} disabled={menyimpan}>
+                  Ya, hapus
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className={lama ? 'grid grid-cols-[auto_1fr] gap-2' : ''}>
+              {lama ? (
+                <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(true)}>
+                  Hapus
+                </button>
+              ) : null}
+              <button type="button" className={TOMBOL_UTAMA} onClick={simpan} disabled={nominal <= 0 || menyimpan}>
+                {menyimpan ? 'Menyimpan…' : nominal > 0 ? `Simpan ${formatRupiah(nominal)}` : 'Ketik nominalnya dulu'}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </Lembar>
+  );
+}

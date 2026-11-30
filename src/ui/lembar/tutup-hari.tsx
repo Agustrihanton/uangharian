@@ -1,0 +1,142 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  formatRupiah,
+  hariBelumDitutup,
+  hitungJatahHari,
+  tutupHari,
+  type PilihanTutupHari,
+  type Periode,
+} from '@/lib/anggaran';
+import { useData } from '../data/penyedia-data';
+import { formatTanggal } from '../format';
+import { AngkaRupiah } from '../komponen/angka';
+import { KETERANGAN, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { Lembar } from '../komponen/lembar';
+
+/** Jam yang dipakai tombol manual supaya hari ini ikut masuk antrean walau belum jam 19.00. */
+const JAM_MANUAL = '23:59';
+
+/**
+ * Tutup hari satu per satu dari tanggal terlama. Antrean dihitung ulang dari data setelah setiap
+ * hari ditutup, jadi urutan selalu sama dengan aturan `tutupHari`.
+ */
+export function LembarTutupHari({
+  periode,
+  manual,
+  onSelesai,
+  onTunda,
+}: {
+  periode: Periode;
+  /** Dibuka dari tombol "Tutup hari": hari ini ikut ditanyakan kapan pun. */
+  manual: boolean;
+  onSelesai: () => void;
+  /** "Nanti saja": tidak ditanya lagi sampai aplikasi dibuka besok atau dimuat ulang. */
+  onTunda: () => void;
+}) {
+  const d = useData();
+  const antrean = hariBelumDitutup(periode, d.data.transaksi, d.hariIni, manual ? JAM_MANUAL : d.jam);
+  const [jumlahAwal] = useState(() => Math.max(antrean.length, 1));
+  const [galat, setGalat] = useState<string | null>(null);
+  const [menyimpan, setMenyimpan] = useState(false);
+  const tanggal = antrean[0] ?? null;
+
+  useEffect(() => {
+    if (!tanggal) onSelesai();
+  }, [tanggal, onSelesai]);
+
+  if (!tanggal) return null;
+
+  const jatah = hitungJatahHari(periode, d.data.transaksi, tanggal);
+  const ke = Math.max(jumlahAwal - antrean.length + 1, 1);
+  const hariIni = tanggal === d.hariIni;
+
+  async function pilih(pilihan: PilihanTutupHari) {
+    if (!tanggal || menyimpan) return;
+    const hasil = tutupHari(d.data, { periodeId: periode.id, tanggal, pilihan }, d.hariIni, d.meta());
+    if (!hasil.ok) {
+      setGalat(hasil.pesan);
+      return;
+    }
+    setMenyimpan(true);
+    setGalat(null);
+    try {
+      await d.simpan({ transaksi: [hasil.nilai] });
+    } catch {
+      setGalat('Belum tersimpan. Coba sekali lagi.');
+    } finally {
+      setMenyimpan(false);
+    }
+  }
+
+  const judul = hariIni ? 'Tutup hari ini' : `Tutup ${formatTanggal(tanggal, d.hariIni)}`;
+  const urutan = jumlahAwal > 1 ? `Hari ${ke} dari ${jumlahAwal}. ` : '';
+
+  return (
+    <Lembar
+      judul={judul}
+      keterangan={`${urutan}${hariIni ? formatTanggal(tanggal, d.hariIni) : 'Hari ini belum sempat ditutup.'}`}
+      onTutup={onTunda}
+    >
+      {!jatah.ok ? (
+        <p role="alert" className="rounded-xl bg-catatan px-3 py-2">
+          {jatah.pesan}
+        </p>
+      ) : jatah.nilai.sisaJatah > 0 ? (
+        <div>
+          <p className="text-redup">Sisa jatah</p>
+          <p className="mt-1">
+            <AngkaRupiah nilai={jatah.nilai.sisaJatah} ukuran="keypad" />
+          </p>
+          <p className={`mt-2 ${KETERANGAN}`}>
+            Terpakai {formatRupiah(jatah.nilai.terpakai)} dari jatah {formatRupiah(jatah.nilai.jatah)}.
+          </p>
+          <p className="mt-5 font-semibold">Sisanya mau diapakan?</p>
+          <div className="mt-3 grid gap-2">
+            <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('celengin')} disabled={menyimpan}>
+              Celengin {formatRupiah(jatah.nilai.sisaJatah)}
+            </button>
+            <button type="button" className={TOMBOL_KEDUA} onClick={() => pilih('tambahan')} disabled={menyimpan}>
+              Jadi tambahan besok
+            </button>
+          </div>
+          <p className={`mt-2 ${KETERANGAN}`}>
+            Celengin: uangnya disisihkan ke celengan. Tambahan: jatah hari-hari berikutnya ikut naik sedikit.
+          </p>
+        </div>
+      ) : (
+        <div>
+          <p className="text-redup">Belanja hari ini</p>
+          <p className="mt-1">
+            <AngkaRupiah nilai={jatah.nilai.terpakai} ukuran="keypad" />
+          </p>
+          <p className="mt-3">
+            {jatah.nilai.sisaJatah < 0
+              ? `Lebih ${formatRupiah(-jatah.nilai.sisaJatah)} dari jatah ${formatRupiah(jatah.nilai.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.`
+              : jatah.nilai.saldoHabis
+                ? 'Uang harian sudah habis, jadi tidak ada sisa untuk dicelengin.'
+                : 'Jatah hari ini pas terpakai semua.'}
+          </p>
+          <div className="mt-5">
+            <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('konfirmasi')} disabled={menyimpan}>
+              Tutup hari
+            </button>
+          </div>
+        </div>
+      )}
+
+      {galat ? (
+        <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+          {galat}
+        </p>
+      ) : null}
+
+      <div className="mt-3 flex justify-center">
+        <button type="button" className={TOMBOL_TEKS} onClick={onTunda}>
+          Nanti saja
+        </button>
+      </div>
+    </Lembar>
+  );
+}
