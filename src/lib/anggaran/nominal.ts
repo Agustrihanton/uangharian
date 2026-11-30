@@ -11,8 +11,15 @@ export function apakahNominal(nilai: unknown, bolehNol = false): nilai is number
   );
 }
 
-/** `1480000` menjadi `Rp1.480.000`, `-20667` menjadi `-Rp20.667`. */
+/** Spasi tak-putus supaya "Rp" tidak terpisah dari angkanya saat teks dibungkus. */
+const SPASI_RUPIAH = ' ';
+
+/** Angka dengan titik ribuan tanpa "Rp": `1480000` menjadi `1.480.000`. */
+export function formatAngka(nilai: number): string {
+  return String(Math.abs(nilai)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** `1480000` menjadi `Rp 1.480.000`, `-20667` menjadi `-Rp 20.667` (spasinya U+00A0). */
 export function formatRupiah(nilai: number): string {
-  const angka = String(Math.abs(nilai)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  return (nilai < 0 ? '-Rp' : 'Rp') + angka;
+  return (nilai < 0 ? '-Rp' : 'Rp') + SPASI_RUPIAH + formatAngka(nilai);
 }

@@ -1,0 +1,87 @@
+'use client';
+
+import { formatRupiah, saldoCelengan } from '@/lib/anggaran';
+import { useData } from '../data/penyedia-data';
+import { formatTanggal } from '../format';
+import { AngkaRupiah } from '../komponen/angka';
+import { JUDUL_BAGIAN, KETERANGAN, KOLOM, TOMBOL_UTAMA } from '../komponen/gaya';
+import { riwayatCelengan } from '../label';
+
+const BATAS_RIWAYAT = 30;
+
+/** Saldo celengan: total sebagai angka fokus, dipisah "masih di rumah" dan "sudah di bank". */
+export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
+  const d = useData();
+  const saldo = saldoCelengan(d.data.periode, d.data.transaksi);
+  const riwayat = riwayatCelengan(d.data);
+  const adaDiRumah = saldo.belumDitransfer > 0;
+
+  return (
+    <main className={`${KOLOM} pt-6 pb-32`}>
+      <section aria-labelledby="judul-celengan">
+        <h1 id="judul-celengan" className="font-semibold text-redup">
+          Isi celengan
+        </h1>
+        <p className="mt-2">
+          <AngkaRupiah nilai={Math.max(saldo.total, 0)} />
+        </p>
+      </section>
+
+      <dl className="garis-nota mt-6 rounded-2xl bg-permukaan px-4 py-1">
+        <div className="flex items-baseline justify-between gap-3 py-3">
+          <dt>
+            Masih di rumah
+            <span className="block text-sm text-redup">Belum ditransfer ke bank</span>
+          </dt>
+          <dd className="angka shrink-0 font-semibold">{formatRupiah(Math.max(saldo.belumDitransfer, 0))}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 py-3">
+          <dt>
+            Sudah di bank
+            {saldo.transferTerakhir ? (
+              <span className="block text-sm text-redup">Terakhir {formatTanggal(saldo.transferTerakhir, d.hariIni)}</span>
+            ) : null}
+          </dt>
+          <dd className="angka shrink-0 font-semibold">{formatRupiah(saldo.sudahDitransfer)}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-6">
+        <button type="button" className={TOMBOL_UTAMA} onClick={onTransfer} disabled={!adaDiRumah}>
+          Sudah saya transfer ke bank
+        </button>
+        <p className={`mt-2 ${KETERANGAN}`}>
+          {adaDiRumah
+            ? 'Transfer sendiri lewat bank atau ATM, lalu tandai di sini supaya catatannya sama dengan rekening.'
+            : 'Belum ada uang celengan yang perlu ditransfer.'}
+        </p>
+      </div>
+
+      <section className="mt-10" aria-labelledby="judul-riwayat-celengan">
+        <h2 id="judul-riwayat-celengan" className={JUDUL_BAGIAN}>
+          Riwayat celengan
+        </h2>
+        {riwayat.length === 0 ? (
+          <p className={`mt-2 ${KETERANGAN}`}>
+            Belum ada setoran. Celengan terisi dari nabung di depan, sisa jatah yang dicelengin saat tutup hari, dan uang masuk
+            tambahan.
+          </p>
+        ) : (
+          <ul className="garis-nota mt-2">
+            {riwayat.slice(0, BATAS_RIWAYAT).map((b) => (
+              <li key={b.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block break-words">{b.label}</span>
+                  <span className="block text-sm text-redup">{formatTanggal(b.tanggal, d.hariIni)}</span>
+                </span>
+                <span className={`angka shrink-0 ${b.transfer ? 'text-redup' : 'font-semibold'}`}>
+                  {b.transfer ? `ke bank ${formatRupiah(b.nominal)}` : b.nominal < 0 ? formatRupiah(b.nominal) : `+${formatRupiah(b.nominal)}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

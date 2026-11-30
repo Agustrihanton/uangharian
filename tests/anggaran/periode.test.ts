@@ -10,6 +10,7 @@ import {
   tambahHari,
   tandaiTagihan,
   apakahTanggal,
+  formatAngka,
   formatRupiah,
 } from '@/lib/anggaran';
 import { buatMeta, inputContoh, pastikan } from '../helpers/anggaran';
@@ -38,10 +39,13 @@ describe('tanggal', () => {
     expect(hitungHariBerlaku('2026-12-01', '2026-12-30', [0, 6])).toBe(8);
   });
 
-  it('memformat rupiah dengan titik ribuan', () => {
-    expect(formatRupiah(1_480_000)).toBe('Rp1.480.000');
-    expect(formatRupiah(-20_667)).toBe('-Rp20.667');
-    expect(formatRupiah(0)).toBe('Rp0');
+  it('memformat rupiah dengan titik ribuan dan spasi tak-putus setelah Rp', () => {
+    expect(formatRupiah(1_480_000)).toBe('Rp 1.480.000');
+    expect(formatRupiah(49_333)).toBe('Rp 49.333');
+    expect(formatRupiah(-20_667)).toBe('-Rp 20.667');
+    expect(formatRupiah(0)).toBe('Rp 0');
+    expect(formatAngka(1_480_000)).toBe('1.480.000');
+    expect(formatAngka(-500)).toBe('500');
   });
 });
 
@@ -113,7 +117,7 @@ describe('buatPeriode', () => {
     expect(hasil.ok).toBe(false);
     if (!hasil.ok) {
       expect(hasil.kode).toBe('ALOKASI_MELEBIHI');
-      expect(hasil.pesan).toContain('Rp20.000');
+      expect(hasil.pesan).toContain('Rp 20.000');
     }
   });
 

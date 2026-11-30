@@ -4,6 +4,7 @@ import {
   PENGATURAN_BAWAAN,
   ambilPengaturan,
   ambilPeriode,
+  hapusSemuaData,
   muatData,
   periodeAktif,
   semuaPeriode,
@@ -63,6 +64,25 @@ describe('repository periode dan transaksi', () => {
     const rusak = { jenis: 'pengeluaran' } as unknown as Transaksi;
     await expect(simpanData({ periode: [periode], transaksi: [rusak] })).rejects.toThrow();
     expect(await semuaPeriode()).toEqual([]);
+  });
+
+  it('hapusSemuaData mengosongkan periode, transaksi, dan pengaturan', async () => {
+    const { periode } = skenarioContoh();
+    const t: Transaksi = {
+      id: 't1',
+      periodeId: periode.id,
+      tanggal: '2026-12-01',
+      dibuatPada: 'w',
+      jenis: 'transfer-bank',
+      nominal: 1,
+    };
+    await simpanData({ periode: [periode], transaksi: [t] });
+    await ubahPengaturan({ jamPengingat: '20:00', backupTerakhir: '2026-12-01' });
+
+    await hapusSemuaData();
+
+    expect(await muatData()).toEqual({ periode: [], transaksi: [] });
+    expect(await ambilPengaturan()).toEqual(PENGATURAN_BAWAAN);
   });
 
   it('simpan ulang dengan id sama menimpa record', async () => {

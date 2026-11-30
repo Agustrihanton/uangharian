@@ -1,6 +1,7 @@
 export { NAMA_DB, VERSI_DB, ambilDb, tutupDb } from './koneksi';
 export {
   ambilPeriode,
+  hapusSemuaData,
   muatData,
   periodeAktif,
   semuaPeriode,

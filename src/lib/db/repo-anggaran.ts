@@ -52,6 +52,19 @@ export async function simpanData(perubahan: { periode?: Periode[]; transaksi?: T
   });
 }
 
+/**
+ * Kosongkan semua store (periode, transaksi, pengaturan) dalam satu transaksi DB. Dipakai tombol
+ * "Hapus semua data" di pengaturan; UI wajib meminta konfirmasi lebih dulu.
+ */
+export async function hapusSemuaData(): Promise<void> {
+  await jalankan(['periode', 'transaksi', 'pengaturan'], 'readwrite', (tx) => {
+    tx.objectStore('periode').clear();
+    tx.objectStore('transaksi').clear();
+    tx.objectStore('pengaturan').clear();
+    return () => undefined;
+  });
+}
+
 export async function simpanPeriode(periode: Periode): Promise<void> {
   await simpanData({ periode: [periode] });
 }
