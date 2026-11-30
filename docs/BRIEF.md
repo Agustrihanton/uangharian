@@ -1,0 +1,92 @@
+# Jatah Harian: brief produk
+
+Nama kerja, belum nama final. Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tech lead.
+
+## Keputusan pemilik (2026-12-01)
+
+- P1 Pengguna utama: istri, yang memegang uang belanja rumah. Satu HP, satu orang yang mencatat.
+- P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok".
+- P3 Distribusi: dipakai sendiri di rumah dulu sebagai uji coba. Belum dibagikan ke publik, jadi belum perlu kebijakan privasi publik.
+
+## Masalah
+
+Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.
+
+## Aturan hitung
+
+Semua nominal disimpan sebagai bilangan bulat rupiah. Tidak ada float.
+
+### Periode
+
+- Periode dimulai pada tanggal mulai dan berakhir sehari sebelum tanggal gajian berikutnya.
+- Saat membuat periode baru, pengguna mengisi: uang masuk, tanggal gajian berikutnya.
+- Periode baru boleh menyalin susunan tagihan dan amplop dari periode sebelumnya.
+
+### Alokasi di awal periode
+
+Dari uang masuk, dikurangi berurutan:
+
+1. Tagihan tetap: daftar nama + nominal (listrik, SPP, cicilan, pulsa). Masing-masing bisa ditandai "sudah dibayar". Tidak masuk jatah harian.
+2. Amplop per orang: nama + aturan nominal, salah satu dari:
+   - nominal per periode (misal jajan ibu 300.000), atau
+   - nominal per hari x jumlah hari yang berlaku (misal jajan anak 10.000 x hari Senin sampai Jumat di periode itu). Jumlah hari dihitung otomatis dari kalender periode.
+3. Nabung di depan (opsional): langsung masuk celengan saat periode dibuat.
+
+Sisanya menjadi pos harian (belanja dapur, bensin, dan pengeluaran harian lain).
+
+Bila total alokasi melebihi uang masuk, tampilkan peringatan dan jangan izinkan periode disimpan sampai alokasi dikurangi.
+
+Contoh: uang masuk 3.000.000, 30 hari. Tagihan 800.000, jajan anak 10.000 x 22 hari sekolah = 220.000, jajan ibu 300.000, nabung di depan 200.000. Pos harian = 1.480.000. Jatah hari pertama = 1.480.000 / 30 = 49.333.
+
+### Jatah hari ini
+
+- Jatah hari ini = saldo pos harian di awal hari / sisa hari periode (termasuk hari ini), dibulatkan ke bawah ke rupiah.
+- Angka jatah dikunci untuk hari itu. Pengeluaran hari ini mengurangi "sisa jatah hari ini", bukan menghitung ulang jatah.
+- Bila hari ini melebihi jatah, kelebihan otomatis tersebar ke hari-hari berikutnya lewat rumus yang sama. Contoh: hari pertama belanja 70.000, jatah besok = (1.480.000 - 70.000) / 29 = 48.620.
+- Bila saldo pos harian habis atau minus, jatah hari ini = 0 dan tampilkan pesan yang jelas (bukan angka minus sebagai jatah).
+
+### Tutup hari (setiap malam)
+
+- Mulai pukul 19.00, bila hari itu belum ditutup, aplikasi menampilkan pertanyaan tutup hari saat dibuka. Ada juga tombol "Tutup hari" manual.
+- Bila sisa jatah hari ini positif, pilihan:
+  - Celengin: sisa dipindah dari pos harian ke celengan.
+  - Jadi tambahan besok: sisa tetap di pos harian, jatah besok naik lewat rumus.
+- Bila sisa nol atau minus, tutup hari cukup konfirmasi tanpa pilihan.
+- Bila aplikasi tidak dibuka di malam hari, saat dibuka berikutnya tanyakan hari-hari yang belum ditutup (paling lama 7 hari ke belakang). Hari yang lebih lama otomatis dianggap "jadi tambahan".
+- PWA tidak bisa memberi notifikasi terjadwal tanpa server. Sebagai pengingat, sediakan unduhan file kalender (.ics) acara berulang harian pukul 21.00 "Tutup hari di Jatah Harian". Jam bisa diubah.
+
+### Catat pengeluaran
+
+- Target: selesai di bawah 5 detik. Layar utama punya tombol catat besar. Isi nominal dengan keypad angka, pilih pos (default pos harian), catatan opsional, simpan.
+- Pos yang bisa dipilih: pos harian, salah satu amplop, atau celengan (untuk pengeluaran darurat).
+- Riwayat hari ini tampil di layar utama. Pengeluaran bisa diubah atau dihapus.
+
+### Uang masuk tambahan
+
+Tombol "Uang masuk tambahan" (bonus, THR, kiriman). Pengguna memilih: tambah ke pos harian (jatah naik) atau langsung ke celengan.
+
+### Celengan
+
+- Saldo celengan bertambah dari nabung di depan, sisa harian yang dicelengin, uang masuk tambahan, dan sisa amplop di akhir periode.
+- Aplikasi tidak bisa memindahkan uang di rekening bank. Alurnya: pengguna transfer sendiri, lalu menandai "Sudah ditransfer ke bank Rp X". Aplikasi memisahkan saldo "belum ditransfer" dan "sudah ditransfer".
+- Bila saldo belum ditransfer lebih dari 0 dan transfer terakhir lebih dari 7 hari lalu, tampilkan pengingat di layar utama.
+
+### Akhir periode
+
+Saat tanggal gajian tiba, aplikasi meminta menutup periode: sisa pos harian dan sisa amplop ditawarkan untuk dicelengin, lalu membuat periode baru.
+
+## Data dan privasi
+
+- Semua data hanya di perangkat (IndexedDB). Tidak ada akun, server, atau login bank.
+- Minta penyimpanan persisten (`navigator.storage.persist()`).
+- Backup: ekspor ke file JSON dan impor kembali. Pengingat backup bila backup terakhir lebih dari 14 hari lalu.
+
+## Di luar lingkup MVP
+
+Sinkron suami-istri, akun, grafik, kategori detail, scan struk, push notification, multi-mata uang.
+
+## Pertanyaan terbuka (untuk setelah uji coba)
+
+- Gajian yang cair lebih awal karena tanggalnya jatuh di akhir pekan.
+- Apakah perlu batas mingguan selain harian.
+- Nama produk final.
