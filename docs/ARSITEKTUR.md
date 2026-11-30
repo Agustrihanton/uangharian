@@ -17,8 +17,19 @@ Pegangan untuk membangun layar di atas fondasi ini. Aturan bisnis lengkap ada di
 src/
   app/                  Next.js App Router (static export)
     layout.tsx          <html lang="id">, metadata, manifest, registrasi service worker
-    page.tsx            Placeholder, diganti kartu UI
+    page.tsx            Merender <Aplikasi /> (client component)
     daftar-sw.tsx       Mendaftarkan /sw.js hanya di production
+    globals.css         Token warna/tipografi (lihat docs/DESIGN.md), fokus, reduced-motion
+  ui/                   Lapisan tampilan (client): hanya memanggil lib, tidak menghitung uang
+    aplikasi.tsx        Kerangka: layar berbasis hash, antrean tutup hari otomatis, lembar bawah
+    data/               PenyediaData (context data + simpan + muat ulang), waktu (hariIni/jam, buatId, meta)
+    layar/              Beranda, amplop, celengan, pengaturan, form periode, tutup periode, keadaan (memuat/galat/kosong)
+    lembar/             Lembar bawah: catat, uang masuk, tutup hari, transfer
+    komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, nav bawah
+    format.ts           Teks tanggal Indonesia, sisa hari, hari berlaku, peta hash ke layar
+    keypad-nilai.ts     Logika keypad angka
+    label.ts            Nama pos dan riwayat celengan untuk ditampilkan
+    pratinjau.ts        Pratinjau alokasi + jatah awal lewat buatPeriode/tutupPeriode dengan meta sementara
   lib/
     anggaran/           Mesin hitung: fungsi murni, tanpa DOM/IndexedDB/Date.now
       tipe.ts           Tipe data (Periode, Transaksi, DataAnggaran, Meta)
@@ -48,10 +59,17 @@ tests/                  Vitest; tests/helpers berisi fixture dan fake IndexedDB
 ## Aturan dependensi
 
 ```
-app (UI)  ->  lib/db  ->  lib/anggaran
-app (UI)  ->  lib/anggaran
-app (UI)  ->  lib/pengingat  ->  lib/anggaran
+app  ->  ui
+ui   ->  lib/db  ->  lib/anggaran
+ui   ->  lib/anggaran
+ui   ->  lib/pengingat  ->  lib/anggaran
 ```
+
+### Navigasi
+
+Satu route `/` (satu `index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#atur`, `#periode-baru`, `#tutup-periode`. Tombol kembali Android berpindah antar hash. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
+
+Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam HP (lihat `src/ui/data/waktu.ts`) untuk mencoba hari kedua, jam 19.00, atau hari gajian.
 
 - `lib/anggaran` tidak mengimpor apa pun dari `lib/db`, `lib/pengingat`, React, atau API browser. Semua fungsinya deterministik.
 - Fungsi mesin hitung tidak memanggil `Date.now()`, `new Date()`, atau `crypto`. UI memberikan `hariIni`, `jam`, dan `Meta` (sumber id + waktu).
@@ -154,7 +172,8 @@ Perubahan skema berikutnya: naikkan `VERSI_DB` di `db/koneksi.ts`, tambah langka
 | `apakahTanggal(x)`, `apakahJam(x)`, `apakahNominal(x, bolehNol?)` | Type guard validasi |
 | `tambahHari(t, n)`, `selisihHari(dari, sampai)`, `daftarTanggal(mulai, akhir)`, `hariDalamMinggu(t)` | Aritmetika tanggal |
 | `hitungHariBerlaku(mulai, akhir, hari[])` | Jumlah hari tertentu (misal Senin-Jumat) di rentang |
-| `formatRupiah(n)` | `1480000` menjadi `Rp1.480.000` |
+| `formatRupiah(n)` | `1480000` menjadi `Rp 1.480.000` (spasi tak-putus U+00A0), `-20667` menjadi `-Rp 20.667` |
+| `formatAngka(n)` | `1480000` menjadi `1.480.000` tanpa "Rp" dan tanpa tanda minus |
 
 **Periode**
 
@@ -234,6 +253,7 @@ Semua fungsi async dan hanya berjalan di browser (client component).
 | `eksporBackup(waktu, hariIni): Promise<{ teks, namaFile }>` | JSON backup siap diunduh; mencatat `backupTerakhir` |
 | `imporBackup(teks): Promise<Hasil<{ jumlahPeriode, jumlahTransaksi }>>` | Validasi penuh lalu ganti semua data dalam satu transaksi. Gagal = data lama utuh |
 | `parseBackup(teks): Hasil<FileBackup>` | Validasi saja (murni), untuk pratinjau sebelum impor |
+| `hapusSemuaData()` | Kosongkan periode, transaksi, dan pengaturan dalam satu transaksi DB. UI wajib konfirmasi dulu |
 | `tutupDb()` | Menutup koneksi (dipakai test) |
 
 Format file backup: `{ app: 'jatah-harian', versiSkema: 1, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`.
@@ -245,7 +265,7 @@ Format file backup: `{ app: 'jatah-harian', versiSkema: 1, diekspor, periode[], 
 | `buatIcsTutupHari({ mulai, jam?, uid, dibuatPada }): Hasil<string>` | Acara harian berulang "Tutup hari di Jatah Harian" dengan alarm. `jam` bawaan `'21:00'` |
 | `NAMA_FILE_ICS` | `jatah-harian-tutup-hari.ics` |
 
-Gunakan `uid` yang sama (simpan di pengaturan bila perlu) supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan.
+Gunakan `uid` yang sama supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. UI memakai uid tetap `tutup-hari@jatah-harian` (satu HP, satu acara), jadi tidak perlu field baru di pengaturan.
 
 ## Contoh alur
 
@@ -369,5 +389,6 @@ Aturan BRIEF yang ambigu, beserta tafsiran yang dipakai. Semua bisa diubah di sa
 ## Keterbatasan yang diketahui
 
 - Hanya pengeluaran yang bisa diubah dan dihapus. Uang masuk tambahan, tutup hari, dan transfer belum punya fungsi koreksi.
-- Manifest belum punya ikon, jadi Chrome Android belum menawarkan instal sebagai aplikasi.
+- Ikon di manifest masih placeholder (lihat DESIGN.md), bukan logo final.
+- Uang masuk tambahan memakai langkah konfirmasi, dan tombol transfer serta tutup hari menyebut nominalnya, karena record-record itu belum bisa dikoreksi.
 - Service worker precache semua file `out/` dan melayani cache dulu. Payload RSC Next 16 untuk navigasi klien belum diuji offline; navigasi penuh (`index.html`) sudah dilayani dari cache.
