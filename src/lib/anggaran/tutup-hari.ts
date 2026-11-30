@@ -1,0 +1,116 @@
+import { berhasil, gagal, type Hasil } from './hasil';
+import { hitungJatahHari } from './jatah';
+import { akhirPeriode } from './periode';
+import { transaksiPeriode } from './saldo';
+import { apakahJam, apakahTanggal, daftarTanggal, selisihHari, tambahHari } from './tanggal';
+import type { DataAnggaran, Meta, Periode, PilihanTutupHari, Tanggal, Transaksi, TransaksiTutupHari } from './tipe';
+import { periodeUntukDicatat } from './validasi';
+
+/** Mulai jam ini, hari ini ikut ditanyakan untuk ditutup. */
+export const JAM_TANYA_TUTUP_HARI = '19:00';
+/** Hari yang lebih lama dari ini tidak ditanyakan lagi dan otomatis dianggap "jadi tambahan". */
+export const BATAS_HARI_KE_BELAKANG = 7;
+
+function tanggalSudahDitutup(periode: Periode, transaksi: readonly Transaksi[]): Set<Tanggal> {
+  return new Set(
+    transaksiPeriode(transaksi, periode.id)
+      .filter((t) => t.jenis === 'tutup-hari')
+      .map((t) => t.tanggal),
+  );
+}
+
+/** Hari kemarin sampai 7 hari ke belakang (di dalam periode) yang belum ditutup, urut dari yang terlama. */
+function hariLaluBelumDitutup(periode: Periode, transaksi: readonly Transaksi[], hariIni: Tanggal): Tanggal[] {
+  const batasLama = tambahHari(hariIni, -BATAS_HARI_KE_BELAKANG);
+  const kemarin = tambahHari(hariIni, -1);
+  const akhir = akhirPeriode(periode);
+  const dari = periode.mulai > batasLama ? periode.mulai : batasLama;
+  const sampai = akhir < kemarin ? akhir : kemarin;
+  if (dari > sampai) return [];
+  const tertutup = tanggalSudahDitutup(periode, transaksi);
+  return daftarTanggal(dari, sampai).filter((t) => !tertutup.has(t));
+}
+
+/**
+ * Hari yang perlu ditanyakan untuk ditutup saat aplikasi dibuka: hari-hari lalu (maksimal 7 ke belakang)
+ * yang belum ditutup, ditambah hari ini bila `jam` sudah >= 19:00. Urut dari yang terlama.
+ */
+export function hariBelumDitutup(
+  periode: Periode,
+  transaksi: readonly Transaksi[],
+  hariIni: Tanggal,
+  jam: string,
+): Tanggal[] {
+  if (periode.status !== 'aktif' || !apakahTanggal(hariIni) || !apakahJam(jam)) return [];
+  const hasil = hariLaluBelumDitutup(periode, transaksi, hariIni);
+  const hariIniDalamPeriode = hariIni >= periode.mulai && hariIni <= akhirPeriode(periode);
+  if (jam >= JAM_TANYA_TUTUP_HARI && hariIniDalamPeriode && !tanggalSudahDitutup(periode, transaksi).has(hariIni)) {
+    hasil.push(hariIni);
+  }
+  return hasil;
+}
+
+export function harusTanyaTutupHari(
+  periode: Periode,
+  transaksi: readonly Transaksi[],
+  hariIni: Tanggal,
+  jam: string,
+): boolean {
+  return hariBelumDitutup(periode, transaksi, hariIni, jam).length > 0;
+}
+
+export interface InputTutupHari {
+  periodeId: string;
+  tanggal: Tanggal;
+  /** `celengin` atau `tambahan` bila sisa jatah positif; `konfirmasi` bila sisa nol atau minus. */
+  pilihan: PilihanTutupHari;
+}
+
+/**
+ * Tutup satu hari. Hari harus ditutup berurutan dari yang terlama supaya jatah hari yang sudah
+ * ditutup tidak berubah. Tombol manual boleh menutup hari ini sebelum jam 19:00.
+ */
+export function tutupHari(
+  data: DataAnggaran,
+  input: InputTutupHari,
+  hariIni: Tanggal,
+  meta: Meta,
+): Hasil<TransaksiTutupHari> {
+  const cek = periodeUntukDicatat(data, input.periodeId, input.tanggal, hariIni);
+  if (!cek.ok) return cek;
+  const periode = cek.nilai;
+  if (selisihHari(input.tanggal, hariIni) > BATAS_HARI_KE_BELAKANG) {
+    return gagal(
+      'HARI_TERLALU_LAMA',
+      `Hari lebih dari ${BATAS_HARI_KE_BELAKANG} hari lalu otomatis dianggap jadi tambahan dan tidak perlu ditutup.`,
+    );
+  }
+  if (tanggalSudahDitutup(periode, data.transaksi).has(input.tanggal)) {
+    return gagal('HARI_SUDAH_DITUTUP', 'Hari ini sudah ditutup.');
+  }
+  const sebelumnya = hariLaluBelumDitutup(periode, data.transaksi, hariIni).filter((t) => t < input.tanggal);
+  if (sebelumnya.length > 0) {
+    return gagal('HARI_SEBELUMNYA_BELUM_DITUTUP', `Tutup dulu tanggal ${sebelumnya[0]}.`);
+  }
+
+  const jatah = hitungJatahHari(periode, data.transaksi, input.tanggal);
+  if (!jatah.ok) return jatah;
+  const sisa = jatah.nilai.sisaJatah;
+  if (sisa > 0 && input.pilihan !== 'celengin' && input.pilihan !== 'tambahan') {
+    return gagal('PILIHAN_TIDAK_VALID', 'Pilih celengin atau jadi tambahan besok.');
+  }
+  if (sisa <= 0 && input.pilihan !== 'konfirmasi') {
+    return gagal('PILIHAN_TIDAK_VALID', 'Sisa jatah hari ini kosong, cukup konfirmasi.');
+  }
+
+  // sisaJatah <= saldoAkhirHari karena jatah = floor(saldo / sisa hari), jadi celengin tidak pernah membuat pos harian minus.
+  return berhasil({
+    id: meta.buatId(),
+    jenis: 'tutup-hari',
+    periodeId: periode.id,
+    tanggal: input.tanggal,
+    pilihan: input.pilihan,
+    nominalDicelengin: input.pilihan === 'celengin' ? sisa : 0,
+    dibuatPada: meta.waktu,
+  });
+}
