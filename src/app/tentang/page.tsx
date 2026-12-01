@@ -4,6 +4,7 @@ import { AngkaRupiah } from '@/ui/komponen/angka';
 import { TOMBOL_KEDUA, TOMBOL_UTAMA } from '@/ui/komponen/gaya';
 import { MeterSisa } from '@/ui/komponen/meter';
 import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from '../seo';
+import { Simulasi } from './simulasi';
 
 const JUDUL = `${NAMA_PRODUK}: hari ini boleh belanja berapa?`;
 
@@ -237,13 +238,25 @@ export default function HalamanTentang() {
               <a href="/" className={TOMBOL_UTAMA}>
                 Coba sekarang
               </a>
-              <a href="#cara-kerja" className={`${TOMBOL_KEDUA} min-h-14`}>
-                Lihat cara kerjanya
+              <a href="#hitung" className={`${TOMBOL_KEDUA} min-h-14`}>
+                Hitung punya Anda
               </a>
             </div>
             <p className="mt-4 text-sm text-redup">Langsung jalan di browser HP. Bisa dipasang di layar utama dan dipakai tanpa internet.</p>
           </div>
           <ContohLayar />
+        </section>
+
+        <section id="hitung" className={`${LEBAR} scroll-mt-4 pb-16`} aria-labelledby="judul-hitung">
+          <h2 id="judul-hitung" className={JUDUL_BAGIAN}>
+            Hitung punya Anda
+          </h2>
+          <p className="mt-3 max-w-[40rem] text-lg leading-relaxed">
+            Masukkan angka kira-kira. Lihat jatah belanja per hari dan berapa yang bisa disisihkan bulan ini.
+          </p>
+          <div className="mt-8">
+            <Simulasi />
+          </div>
         </section>
 
         <section className="bg-catatan py-16" aria-labelledby="judul-masalah">
