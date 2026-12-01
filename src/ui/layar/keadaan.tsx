@@ -44,6 +44,9 @@ export function LayarKosong() {
         rata menjadi jatah harian sampai gajian.
       </p>
       <p className="mt-3 text-sm text-redup">Semua catatan hanya tersimpan di HP ini. Tidak perlu akun.</p>
+      <a href="/tentang/" className={`${TOMBOL_TEKS} -ml-1 self-start`}>
+        Kenapa cara ini berhasil?
+      </a>
       <div className="mt-8 grid gap-3">
         <a href={hashUntuk('periode-baru')} className={TOMBOL_UTAMA}>
           Atur uang sampai gajian
