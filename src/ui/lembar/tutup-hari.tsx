@@ -124,6 +124,7 @@ export function LembarTutupHari({
             </div>
           )}
           <p className="mt-5 font-semibold">Sisanya mau diapakan?</p>
+          <p className={KETERANGAN}>Yang dicelengin bisa jadi tabungan atau uang untuk keperluan sendiri.</p>
           {/* Untuk hari lalu, "tambahan" jadi pilihan utama: belanja yang terlupa masih bisa tertutup sisanya. */}
           <div className="mt-3 grid gap-2">
             {(hariIni ? (['celengin', 'tambahan'] as const) : (['tambahan', 'celengin'] as const)).map((p, i) => (

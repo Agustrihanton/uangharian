@@ -12,6 +12,7 @@ Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tec
 - P6 Nama produk (2026-12-01): **Uang Harian**, sama dengan domain. Pengenal internal (database IndexedDB `jatah-harian`, kode backup `app: 'jatah-harian'`, prefix cache service worker, UID acara kalender) tidak diganti supaya data, backup lama, dan pengingat yang sudah terpasang tetap jalan.
 - P7 Landing dan gaya (2026-12-01): `/` adalah landing page, aplikasi pindah ke `/app/` (`/tentang/` dialihkan ke `/`). Gaya diganti menjadi manis dan lucu (pastel pink, maskot celengan, huruf membulat) untuk pengguna perempuan pemegang uang rumah, sudah berkeluarga maupun belum.
 - P8 Kirim ke WhatsApp (2026-12-01): ringkasan belanja hari ini bisa dibuka di WhatsApp lewat tautan `wa.me`. Pengguna sendiri yang memilih kontak dan menekan kirim; aplikasi tidak mengirim apa pun otomatis.
+- P9 Sisa jatah untuk diri sendiri (2026-12-01): sisa jatah harian yang dicelengin diposisikan sebagai uang milik pemegang uang belanja (tabungan, skincare, jajan), supaya ia semangat berhemat dan tidak takut kekurangan. Landing page menyediakan pesan usulan siap kirim lewat WhatsApp untuk menyepakatinya dengan pasangan atau keluarga.
 
 ## Masalah
 

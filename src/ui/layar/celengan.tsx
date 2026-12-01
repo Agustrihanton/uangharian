@@ -57,7 +57,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
 
       {sisihan ? (
         <section className="relative mt-6 rounded-3xl bg-catatan px-4 py-4" aria-labelledby="judul-sisihan">
-          <MaskotCelengan hidup className="gerak-ayun absolute -top-6 right-3 w-20" />
+          <MaskotCelengan hidup className="absolute -top-6 right-3 w-20" />
           <h2 id="judul-sisihan" className="font-semibold text-redup">
             Disisihkan periode ini
           </h2>
@@ -65,6 +65,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
             <AngkaRupiah nilai={sisihan.total} ukuran="keypad" />
           </p>
           {rincian.length > 0 ? <p className={`mt-2 ${KETERANGAN}`}>Dari {rincian.join(', ')}.</p> : null}
+          <p className="mt-2 text-sm font-bold">Hasil hemat sendiri: mau ditabung atau untuk keperluan sendiri, bebas.</p>
           {sisihan.perkiraanAkhir !== null && sisihan.rataPerHari !== null && sisihan.rataPerHari > 0 ? (
             <p className="mt-3 leading-snug">
               Rata-rata {formatRupiah(sisihan.rataPerHari)} sisa harian dicelengin per hari. Kalau terus begini, sampai

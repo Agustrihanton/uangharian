@@ -90,6 +90,7 @@ export function Simulasi() {
               <p className="mt-2 text-sm text-redup">
                 Nabung di depan {formatRupiah(nabung ?? 0)} + {formatRupiah(celenginPerHari)} × {jumlahHari} hari dicelengin.
               </p>
+              <p className="mt-1 text-sm font-bold">Buat tabungan, skincare, atau jajanmu sendiri.</p>
             </div>
             <div className="rounded-3xl bg-mentega p-5 sm:p-6">
               <p className="font-bold text-redup">Kalau dijalani setahun</p>

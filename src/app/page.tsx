@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AngkaRupiah } from '@/ui/komponen/angka';
 import { MaskotCelengan } from '@/ui/komponen/maskot';
+import { KoinTerbang } from '@/ui/komponen/koin-terbang';
 import { MeterSisa } from '@/ui/komponen/meter';
 import { AlihkanTerpasang } from './_landing/alihkan-terpasang';
 import { Simulasi } from './_landing/simulasi';
@@ -23,6 +24,25 @@ const TOMBOL_BESAR =
 const TOMBOL_LEMBUT =
   'transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-7 text-center text-[1.0625rem] font-extrabold hover:bg-catatan';
 const APP = '/app/';
+
+/** Pesan usulan ke pasangan/keluarga. Pengguna sendiri yang memilih kontak dan menekan kirim di WhatsApp. */
+const TEKS_USULAN = [
+  'Hai, aku mau coba atur uang belanja pakai Uang Harian.',
+  '',
+  'Tagihan dan kebutuhan tetap dikunci dulu di awal bulan, sisanya dibagi jadi jatah per hari sampai gajian. Jadi uang rumah tetap aman sampai gajian.',
+  '',
+  'Usulanku: kalau tiap malam ada sisa jatah, sisanya boleh jadi tabunganku atau buat keperluanku sendiri ya, misalnya skincare atau jajan. Biar aku makin semangat hemat.',
+  '',
+  'Ini aplikasinya: https://uangharian.vercel.app',
+].join('\n');
+const TAUTAN_USULAN = `https://wa.me/?text=${encodeURIComponent(TEKS_USULAN)}`;
+
+const IDE_SISA: { judul: string; isi: string; warna: string }[] = [
+  { judul: 'Tabungan sendiri', isi: 'Pegangan kalau ada keperluan mendadak, tanpa harus minta lagi.', warna: 'bg-mint' },
+  { judul: 'Skincare', isi: 'Rawat diri dari hasil hemat sendiri, tanpa rasa bersalah.', warna: 'bg-catatan' },
+  { judul: 'Jajan kesukaan', isi: 'Boba, bakso, atau kopi sore. Tenang, memang dari sisa jatahmu.', warna: 'bg-mentega' },
+  { judul: 'Hadiah kecil', isi: 'Buat diri sendiri, anak, atau orang tua di akhir bulan.', warna: 'bg-lila' },
+];
 
 const COCOK = ['Ibu rumah tangga', 'Ibu bekerja', 'Pengantin baru', 'Anak kos', 'Yang pegang uang belanja keluarga'];
 
@@ -156,6 +176,11 @@ const TANYA: { tanya: string; jawab: string }[] = [
       'Setiap malam aplikasi bertanya: sisanya dicelengin atau jadi tambahan jatah besok. Kalau dicelengin, jatah besok tidak turun, karena yang ditabung hanya sisa yang memang tidak terpakai.',
   },
   {
+    tanya: 'Sisa jatah boleh dipakai untuk diri sendiri?',
+    jawab:
+      'Boleh, justru itu tujuannya. Tagihan dan kebutuhan rumah sudah dikunci di awal, jadi sisa jatah harian yang kamu celengin aman dipakai untuk tabungan, skincare, atau jajanmu sendiri. Supaya jelas, sepakati dulu dengan pasangan; ada pesan usulan siap kirim lewat WhatsApp di halaman ini.',
+  },
+  {
     tanya: 'Bisa kirim catatan belanja ke WhatsApp?',
     jawab:
       'Bisa. Di layar Hari ini ada tombol Kirim ke WhatsApp. Ringkasan belanja hari ini terbuka di WhatsApp dan kamu tinggal pilih mau dikirim ke siapa. Tidak ada yang terkirim tanpa kamu tekan kirim sendiri.',
@@ -215,7 +240,7 @@ function ContohLayar() {
           <p className="text-sm text-redup">Selasa, 1 Desember</p>
           <p className="text-sm font-bold">30 hari lagi sampai gajian</p>
           <p className="mt-5 text-sm font-bold text-redup">Sisa jatah hari ini</p>
-          <p className="mt-1">
+          <p className="mt-1" data-koin-asal="">
             <AngkaRupiah nilai={29_333} ukuran="keypad" />
           </p>
           <div className="mt-3">
@@ -238,13 +263,14 @@ function ContohLayar() {
         </div>
       </div>
       {/* Label melayang di luar tepi layar contoh, supaya tidak menutupi isinya. */}
-      <div aria-hidden="true" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-mint px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" data-koin-sorot="" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-mint px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
         +Rp 12.000 dicelengin
       </div>
       <div aria-hidden="true" className="gerak-melayang-lambat absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-mentega px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
         Terkirim ke WhatsApp
       </div>
-      <MaskotCelengan hidup className="gerak-ayun absolute -bottom-10 -left-10 w-28 sm:-left-16 sm:w-32" />
+      <MaskotCelengan koin={false} hidup sasaranKoin className="absolute -bottom-10 -left-10 z-10 w-28 sm:-left-16 sm:w-32" />
+      <KoinTerbang asal="[data-koin-asal]" tujuan="[data-koin-tujuan]" celengan="[data-koin-celengan]" sorot="[data-koin-sorot]" />
       <figcaption className="sr-only">Satu angka besar: sisa jatah hari ini.</figcaption>
     </figure>
   );
@@ -299,7 +325,7 @@ export default function HalamanUtama() {
             </h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-relaxed">
               Uang Harian membagi uang belanja sampai gajian jadi satu angka per hari. Tagihan dan jajan anak disisihkan
-              dulu, sisanya jadi jatah harian. Ada sisa? Tinggal dicelengin.
+              dulu, sisanya jadi jatah harian. Ada sisa? Celengin buat tabungan, skincare, atau jajanmu sendiri.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href={APP} className={TOMBOL_BESAR}>
@@ -402,6 +428,56 @@ export default function HalamanUtama() {
                 Hari pertama belanja Rp&nbsp;70.000? Jatah besok otomatis jadi (1.480.000 − 70.000) ÷ 29 = Rp&nbsp;48.620.
                 Tidak perlu menghitung sendiri.
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-catatan/60 py-20" aria-labelledby="judul-sisa">
+          <div className={LEBAR}>
+            <div className="grid items-start gap-10 md:grid-cols-[1.1fr_1fr]">
+              <div>
+                <h2 id="judul-sisa" className={JUDUL_BAGIAN}>
+                  Sisa jatah harian, uang buat kamu sendiri
+                </h2>
+                <p className="mt-4 text-lg leading-relaxed">
+                  Hemat tidak harus berarti menahan diri terus. Setiap malam, sisa jatah hari itu bisa kamu celengin. Mau
+                  jadi tabungan, beli skincare, jajan kesukaan, atau hadiah kecil, kamu yang tentukan.
+                </p>
+                <p className="mt-4 inline-flex flex-wrap items-baseline gap-x-2 rounded-2xl bg-permukaan px-5 py-3 text-lg">
+                  Sisa <strong className="angka">Rp 10.000</strong> sehari jadi{' '}
+                  <strong className="angka font-judul text-2xl">Rp 300.000</strong> sebulan.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {IDE_SISA.map((ide) => (
+                    <li key={ide.judul} className={`rounded-3xl p-5 ${ide.warna}`}>
+                      <span className="block font-judul text-lg font-semibold">{ide.judul}</span>
+                      <span className="mt-1 block leading-relaxed">{ide.isi}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-[2rem] bg-permukaan p-6 sm:p-8">
+                <h3 className="font-judul text-2xl leading-snug font-semibold">Sepakati dulu dengan pasangan</h3>
+                <p className="mt-3 leading-relaxed">
+                  Ajak suami atau keluarga sepakat: tagihan dan kebutuhan rumah tetap aman, sisa jatah harian jadi hak
+                  kamu. Kamu jadi semangat hemat, uang rumah tidak takut kurang sampai gajian.
+                </p>
+                <div className="mt-5 rounded-2xl rounded-tr-md bg-[#d9fdd3] px-4 py-3 text-sm leading-relaxed text-[#1f2a24] dark:bg-[#1d4a3a] dark:text-[#e9f7ef]">
+                  <p>Hai, aku mau coba atur uang belanja pakai Uang Harian. &hellip;</p>
+                  <p className="mt-2">
+                    Usulanku: kalau tiap malam ada sisa jatah, sisanya boleh jadi tabunganku atau buat keperluanku sendiri
+                    ya, misalnya skincare atau jajan. Biar aku makin semangat hemat.
+                  </p>
+                </div>
+                <a href={TAUTAN_USULAN} target="_blank" rel="noopener noreferrer" className="transisi-tekan mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-aksen px-4 text-center text-base font-extrabold text-di-aksen shadow-[0_10px_24px_-12px_var(--aksen)] hover:bg-aksen-tekan sm:px-7 sm:text-[1.0625rem]">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z" />
+                    <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
+                  </svg>
+                  Kirim usulan lewat WhatsApp
+                </a>
+                <p className="mt-3 text-center text-sm text-redup">Pesannya bisa kamu ubah dulu sebelum dikirim.</p>
+              </div>
             </div>
           </div>
         </section>
@@ -531,7 +607,10 @@ export default function HalamanUtama() {
 
         <section className={`${LEBAR} pb-8`} aria-labelledby="judul-ajak">
           <div className="relative overflow-hidden rounded-[2.5rem] bg-catatan px-6 py-14 text-center sm:px-12">
-            <MaskotCelengan hidup className="gerak-ayun mx-auto w-36" />
+            <div className="relative mx-auto w-36">
+              <MaskotCelengan koin={false} hidup sasaranKoin className="w-36" />
+              <KoinTerbang tujuan="[data-koin-tujuan]" celengan="[data-koin-celengan]" tinggiHujan={110} jeda={1400} ukuran={30} />
+            </div>
             <h2 id="judul-ajak" className={`${JUDUL_BAGIAN} mt-4`}>
               Coba sampai gajian berikutnya, yuk
             </h2>
