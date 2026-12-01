@@ -16,12 +16,12 @@ import {
 import { formatTanggal } from '../format';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
-import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
-import { kunciPos, posDariKunci } from '../label';
+import { kunciPos, posDariKunci, saranCatatan } from '../label';
 
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
@@ -51,7 +51,6 @@ export function LembarCatat({
   const [teks, setTeks] = useState(() => teksDariNominal(lama?.nominal ?? 0));
   const [pos, setPos] = useState(() => (lama ? kunciPos(lama.pos) : 'harian'));
   const [catatan, setCatatan] = useState(lama?.catatan ?? '');
-  const [bukaCatatan, setBukaCatatan] = useState(Boolean(lama?.catatan));
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
   const [tanyaHapus, setTanyaHapus] = useState(false);
@@ -81,6 +80,8 @@ export function LembarCatat({
     ];
   }, [periode, d.data]);
 
+  const saran = useMemo(() => saranCatatan(d.data.transaksi), [d.data.transaksi]);
+
   const tekan = (t: TombolKeypad) => {
     setGalat(null);
     setTeks((x) => tekanKeypad(x, t));
@@ -89,7 +90,7 @@ export function LembarCatat({
   async function simpan() {
     if (nominal <= 0 || menyimpan) return;
     const meta = d.meta();
-    const isi = { nominal, pos: posDariKunci(pos), catatan: bukaCatatan ? catatan : undefined };
+    const isi = { nominal, pos: posDariKunci(pos), catatan };
     const hasil = lama
       ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
       : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
@@ -142,31 +143,42 @@ export function LembarCatat({
         </p>
 
         <div className="mt-4">
-          <PilihanChip nama="pos" legend="Diambil dari" legendTersembunyi opsi={opsiPos} dipilih={pos} onPilih={setPos} gulir />
+          <label htmlFor={idCatatan} className="mb-2 block font-semibold">
+            Belanja apa? <span className="font-normal text-redup">(boleh kosong)</span>
+          </label>
+          <input
+            id={idCatatan}
+            type="text"
+            value={catatan}
+            maxLength={80}
+            enterKeyHint="done"
+            autoComplete="off"
+            onChange={(e) => setCatatan(e.target.value)}
+            placeholder="Misalnya: sayur dan telur"
+            className={INPUT}
+          />
+          <div role="group" aria-label="Pilihan cepat belanja apa" className="tanpa-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
+            {saran.map((teks) => {
+              const aktif = catatan.trim().toLocaleLowerCase('id-ID') === teks.toLocaleLowerCase('id-ID');
+              return (
+                <button
+                  key={teks}
+                  type="button"
+                  aria-pressed={aktif}
+                  onClick={() => setCatatan(aktif ? '' : teks)}
+                  className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${
+                    aktif ? 'border-aksen bg-aksen text-di-aksen' : 'border-garis-kuat bg-permukaan text-tinta hover:bg-catatan'
+                  }`}
+                >
+                  {teks}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-2">
-          {bukaCatatan ? (
-            <div>
-              <label htmlFor={idCatatan} className="mb-1 block text-sm font-semibold">
-                Catatan (boleh kosong)
-              </label>
-              <input
-                id={idCatatan}
-                type="text"
-                value={catatan}
-                maxLength={80}
-                enterKeyHint="done"
-                onChange={(e) => setCatatan(e.target.value)}
-                placeholder="Misalnya: sayur dan telur"
-                className={INPUT}
-              />
-            </div>
-          ) : (
-            <button type="button" className={TOMBOL_TEKS} onClick={() => setBukaCatatan(true)}>
-              Tambah catatan
-            </button>
-          )}
+        <div className="mt-4">
+          <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={setPos} gulir />
         </div>
 
         <div className="mt-3">

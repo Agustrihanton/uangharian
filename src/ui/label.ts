@@ -1,5 +1,5 @@
 // Teks tampilan untuk record mesin hitung. Hanya memberi nama; tidak menghitung saldo.
-import { jamLokal, transaksiAktif, type DataAnggaran, type Periode, type Pos, type Tanggal } from '@/lib/anggaran';
+import { jamLokal, transaksiAktif, type DataAnggaran, type Periode, type Pos, type Tanggal, type Transaksi } from '@/lib/anggaran';
 
 export function labelPos(periode: Periode, pos: Pos): string {
   if (pos.jenis === 'harian') return 'Uang harian';
@@ -16,6 +16,34 @@ export function posDariKunci(kunci: string): Pos {
   if (kunci === 'celengan') return { jenis: 'celengan' };
   if (kunci.startsWith('amplop:')) return { jenis: 'amplop', amplopId: kunci.slice('amplop:'.length) };
   return { jenis: 'harian' };
+}
+
+/** Pilihan cepat "Belanja apa?" untuk catatan yang belum pernah diisi. */
+export const CATATAN_BAWAAN = ['Sayur dan lauk', 'Beras dan sembako', 'Jajan', 'Bensin dan ongkos', 'Gas dan galon', 'Pulsa dan data'] as const;
+
+/**
+ * Pilihan cepat "Belanja apa?": catatan belanja yang terakhir dipakai lebih dulu (paling banyak 3),
+ * lalu pilihan bawaan, tanpa dobel (huruf besar kecil diabaikan).
+ */
+export function saranCatatan(transaksi: readonly Transaksi[], batas = 7): string[] {
+  const terbaru = transaksiAktif(transaksi)
+    .filter((t): t is Extract<Transaksi, { jenis: 'pengeluaran' }> => t.jenis === 'pengeluaran' && Boolean(t.catatan?.trim()))
+    .sort((a, b) => (a.dibuatPada < b.dibuatPada ? 1 : -1))
+    .map((t) => t.catatan!.trim());
+  const hasil: string[] = [];
+  const sudah = new Set<string>();
+  const tambah = (teks: string) => {
+    const kunci = teks.toLocaleLowerCase('id-ID');
+    if (sudah.has(kunci) || hasil.length >= batas) return;
+    sudah.add(kunci);
+    hasil.push(teks);
+  };
+  for (const teks of terbaru) {
+    if (hasil.length >= 3) break;
+    tambah(teks);
+  }
+  for (const teks of CATATAN_BAWAAN) tambah(teks);
+  return hasil;
 }
 
 /** Jam lokal `HH:MM` dari waktu ISO record, atau teks kosong bila tidak valid. */
