@@ -1,4 +1,4 @@
-# Arah desain Jatah Harian
+# Arah desain Uang Harian
 
 Pegangan visual untuk semua layar. Token warna ada di `src/app/globals.css`; dokumen ini menjelaskan alasannya. Setiap keputusan di bawah punya alasan satu baris. Bila ingin mengubah keputusan, ubah alasannya juga.
 

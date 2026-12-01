@@ -37,7 +37,7 @@ export function LayarGalat({ pesan, onCobaLagi }: { pesan: string; onCobaLagi: (
 export function LayarKosong() {
   return (
     <main className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10`}>
-      <p className="font-semibold text-redup">Jatah Harian</p>
+      <p className="font-semibold text-redup">Uang Harian</p>
       <h1 className="mt-2 text-[1.75rem] leading-tight font-bold">Hari ini boleh belanja berapa?</h1>
       <p className="mt-4">
         Isi uang yang masuk dan tanggal gajian berikutnya. Tagihan dan uang per orang disisihkan dulu, sisanya dibagi

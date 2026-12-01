@@ -1,4 +1,4 @@
-# Arsitektur Jatah Harian
+# Arsitektur Uang Harian
 
 Pegangan untuk membangun layar di atas fondasi ini. Aturan bisnis lengkap ada di [BRIEF.md](BRIEF.md); dokumen ini menjelaskan bagaimana aturan itu dipetakan ke kode dan API apa yang dipakai UI.
 
@@ -263,8 +263,8 @@ Format file backup: `{ app: 'jatah-harian', versiSkema: 1, diekspor, periode[], 
 
 | Fungsi | Keterangan |
 |---|---|
-| `buatIcsTutupHari({ mulai, jam?, uid, dibuatPada }): Hasil<string>` | Acara harian berulang "Tutup hari di Jatah Harian" dengan alarm. `jam` bawaan `'21:00'` |
-| `NAMA_FILE_ICS` | `jatah-harian-tutup-hari.ics` |
+| `buatIcsTutupHari({ mulai, jam?, uid, dibuatPada }): Hasil<string>` | Acara harian berulang "Tutup hari di Uang Harian" dengan alarm. `jam` bawaan `'21:00'` |
+| `NAMA_FILE_ICS` | `uang-harian-tutup-hari.ics` |
 
 Gunakan `uid` yang sama supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. UI memakai uid tetap `tutup-hari@jatah-harian` (satu HP, satu acara), jadi tidak perlu field baru di pengaturan.
 

@@ -5,14 +5,14 @@ import { TOMBOL_KEDUA, TOMBOL_UTAMA } from '@/ui/komponen/gaya';
 import { MeterSisa } from '@/ui/komponen/meter';
 
 export const metadata: Metadata = {
-  title: 'Jatah Harian: hari ini boleh belanja berapa?',
+  title: 'Uang Harian: hari ini boleh belanja berapa?',
   description:
     'Uang belanja sampai gajian dibagi jadi satu angka per hari. Tagihan dan uang jajan disisihkan dulu, sisanya jadi jatah harian. Gratis, tanpa akun, data tetap di HP.',
   alternates: { canonical: '/tentang/' },
   openGraph: {
     url: '/tentang/',
-    siteName: 'Jatah Harian',
-    title: 'Jatah Harian: hari ini boleh belanja berapa?',
+    siteName: 'Uang Harian',
+    title: 'Uang Harian: hari ini boleh belanja berapa?',
     description: 'Uang belanja sampai gajian, dibagi jadi satu angka per hari. Gratis, tanpa akun, data tetap di HP.',
     locale: 'id_ID',
     type: 'website',
@@ -188,7 +188,7 @@ export default function HalamanTentang() {
       <header className={`${LEBAR} flex items-center justify-between py-4`}>
         <a href="/tentang/" className="flex items-center gap-2 font-bold">
           <img src="/ikon.svg" alt="" width={28} height={28} className="rounded-md" />
-          Jatah Harian
+          Uang Harian
         </a>
         <a href="/" className="inline-flex min-h-11 items-center font-semibold underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
           Buka aplikasi
@@ -203,7 +203,7 @@ export default function HalamanTentang() {
               Hari ini boleh belanja berapa?
             </h1>
             <p className="mt-5 max-w-[34rem] text-lg leading-relaxed">
-              Jatah Harian membagi uang belanja sampai gajian menjadi satu angka per hari. Tagihan dan uang jajan
+              Uang Harian membagi uang belanja sampai gajian menjadi satu angka per hari. Tagihan dan uang jajan
               disisihkan dulu, sisanya dibagi rata. Kalau hari ini lebih, jatah besok menyesuaikan sendiri.
             </p>
             <div className="mt-8 grid max-w-[26rem] gap-3 sm:grid-cols-2">
@@ -295,7 +295,7 @@ export default function HalamanTentang() {
               Kenapa cara ini masuk akal
             </h2>
             <p className="mt-4 max-w-[44rem] text-lg leading-relaxed">
-              Jatah Harian tidak menemukan cara baru. Aplikasi ini menggabungkan beberapa temuan ekonomi perilaku yang
+              Uang Harian tidak menemukan cara baru. Aplikasi ini menggabungkan beberapa temuan ekonomi perilaku yang
               sudah lama diteliti, lalu membuatnya praktis untuk uang belanja rumah.
             </p>
             <ul className="mt-10 grid gap-x-10 gap-y-10 md:grid-cols-2">
@@ -312,7 +312,7 @@ export default function HalamanTentang() {
               ))}
             </ul>
             <p className="mt-10 max-w-[44rem] rounded-xl bg-catatan px-4 py-3 text-sm leading-relaxed">
-              Penelitian di atas menguji prinsipnya, bukan aplikasi ini. Jatah Harian sendiri masih dalam tahap uji coba
+              Penelitian di atas menguji prinsipnya, bukan aplikasi ini. Uang Harian sendiri masih dalam tahap uji coba
               di rumah tangga. Hasil tiap keluarga bisa berbeda.
             </p>
           </div>
@@ -417,7 +417,7 @@ export default function HalamanTentang() {
       </main>
 
       <footer className={`${LEBAR} mt-12 border-t border-garis pt-6 text-sm text-redup`}>
-        <p>Jatah Harian oleh Humaira Labs. Masih dalam tahap uji coba.</p>
+        <p>Uang Harian oleh Humaira Labs. Masih dalam tahap uji coba.</p>
       </footer>
     </div>
   );

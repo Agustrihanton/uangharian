@@ -47,7 +47,7 @@ export function buatTeksBackup(data: DataAnggaran, pengaturan: PengaturanBackup,
 }
 
 export function namaFileBackup(hariIni: Tanggal): string {
-  return `jatah-harian-backup-${hariIni}.json`;
+  return `uang-harian-backup-${hariIni}.json`;
 }
 
 class DataRusak extends Error {}
@@ -250,10 +250,10 @@ export function parseBackup(teksFile: string): Hasil<FileBackup> {
   try {
     mentah = JSON.parse(teksFile);
   } catch {
-    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan JSON yang valid, jadi bukan file backup Jatah Harian.');
+    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan JSON yang valid, jadi bukan file backup Uang Harian.');
   }
   if (!apakahObjek(mentah) || mentah.app !== APP_BACKUP) {
-    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan backup dari Jatah Harian.');
+    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan backup dari Uang Harian.');
   }
   const versi = mentah.versiSkema;
   if (typeof versi !== 'number' || !Number.isInteger(versi) || versi < 1) {

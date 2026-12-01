@@ -8,14 +8,14 @@ const ALAMAT_SITUS = 'https://uangharian.vercel.app';
 
 export const metadata: Metadata = {
   metadataBase: new URL(ALAMAT_SITUS),
-  title: 'Jatah Harian',
+  title: 'Uang Harian',
   description: 'Atur uang belanja rumah sampai gajian berikutnya.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/ikon.svg', type: 'image/svg+xml' }],
     apple: '/apple-touch-icon.png',
   },
-  appleWebApp: { capable: true, title: 'Jatah Harian', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'Uang Harian', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {

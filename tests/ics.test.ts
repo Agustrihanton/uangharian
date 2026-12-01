@@ -15,7 +15,7 @@ describe('buatIcsTutupHari', () => {
     expect(isi[0]).toBe('BEGIN:VCALENDAR');
     expect(isi).toContain('DTSTART:20261201T210000');
     expect(isi).toContain('RRULE:FREQ=DAILY');
-    expect(isi).toContain('SUMMARY:Tutup hari di Jatah Harian');
+    expect(isi).toContain('SUMMARY:Tutup hari di Uang Harian');
     expect(isi).toContain('UID:abc-123@jatah-harian');
     expect(isi).toContain('DTSTAMP:20261201T081530Z');
     expect(isi).toContain('BEGIN:VALARM');

@@ -183,7 +183,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
           Pulihkan dari file backup
         </h2>
         <p className={`mt-1 ${KETERANGAN}`}>
-          Pilih file yang namanya diawali jatah-harian-backup. Isinya dicek dulu sebelum apa pun diganti.
+          Pilih file yang namanya diawali uang-harian-backup (atau jatah-harian-backup untuk file lama). Isinya dicek dulu sebelum apa pun diganti.
         </p>
         <input
           id={`${id}-file`}

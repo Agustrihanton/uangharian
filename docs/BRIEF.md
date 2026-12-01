@@ -1,6 +1,6 @@
-# Jatah Harian: brief produk
+# Uang Harian: brief produk
 
-Nama kerja, belum nama final. Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tech lead.
+Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tech lead.
 
 ## Keputusan pemilik (2026-12-01)
 
@@ -9,6 +9,7 @@ Nama kerja, belum nama final. Project pertama Humaira Labs. Disusun 2026-12-01 d
 - P3 Distribusi: dipakai sendiri di rumah dulu sebagai uji coba. Belum dibagikan ke publik, jadi belum perlu kebijakan privasi publik.
 - P4 Ubah periode (2026-12-01): susunan periode yang sedang berjalan boleh diubah, termasuk tanggal mulai. Catatan belanja tidak berubah; jatah, termasuk jatah hari ini, dihitung ulang dari susunan baru.
 - P5 Hosting (2026-12-01): aplikasi dan halaman perkenalan dipasang di `https://uangharian.vercel.app` (`/` aplikasi, `/tentang/` perkenalan). Kebijakan privasi publik perlu dibuat sebelum disebar luas.
+- P6 Nama produk (2026-12-01): **Uang Harian**, sama dengan domain. Pengenal internal (database IndexedDB `jatah-harian`, kode backup `app: 'jatah-harian'`, prefix cache service worker, UID acara kalender) tidak diganti supaya data, backup lama, dan pengingat yang sudah terpasang tetap jalan.
 
 ## Masalah
 
@@ -55,7 +56,7 @@ Contoh: uang masuk 3.000.000, 30 hari. Tagihan 800.000, jajan anak 10.000 x 22 h
   - Jadi tambahan besok: sisa tetap di pos harian, jatah besok naik lewat rumus.
 - Bila sisa nol atau minus, tutup hari cukup konfirmasi tanpa pilihan.
 - Bila aplikasi tidak dibuka di malam hari, saat dibuka berikutnya tanyakan hari-hari yang belum ditutup (paling lama 7 hari ke belakang). Hari yang lebih lama otomatis dianggap "jadi tambahan".
-- PWA tidak bisa memberi notifikasi terjadwal tanpa server. Sebagai pengingat, sediakan unduhan file kalender (.ics) acara berulang harian pukul 21.00 "Tutup hari di Jatah Harian". Jam bisa diubah.
+- PWA tidak bisa memberi notifikasi terjadwal tanpa server. Sebagai pengingat, sediakan unduhan file kalender (.ics) acara berulang harian pukul 21.00 "Tutup hari di Uang Harian". Jam bisa diubah.
 
 ### Catat pengeluaran
 
@@ -91,4 +92,3 @@ Sinkron suami-istri, akun, grafik, kategori detail, scan struk, push notificatio
 
 - Gajian yang cair lebih awal karena tanggalnya jatuh di akhir pekan.
 - Apakah perlu batas mingguan selain harian.
-- Nama produk final.

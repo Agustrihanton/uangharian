@@ -66,11 +66,11 @@ describe('parseBackup', () => {
     expect(hasil.nilai.pengaturan).toEqual(PENGATURAN);
   });
 
-  it('menolak file kosong, bukan JSON, dan bukan backup Jatah Harian', () => {
+  it('menolak file kosong, bukan JSON, dan bukan backup Uang Harian', () => {
     expect(pesanGagal('')).toBe('File backup kosong.');
     expect(pesanGagal('bukan json')).toContain('bukan JSON');
-    expect(pesanGagal(JSON.stringify({ app: 'aplikasi-lain', versiSkema: 1 }))).toContain('bukan backup dari Jatah Harian');
-    expect(pesanGagal('[]')).toContain('bukan backup dari Jatah Harian');
+    expect(pesanGagal(JSON.stringify({ app: 'aplikasi-lain', versiSkema: 1 }))).toContain('bukan backup dari Uang Harian');
+    expect(pesanGagal('[]')).toContain('bukan backup dari Uang Harian');
   });
 
   it('menolak versi skema yang lebih baru', () => {
@@ -122,7 +122,7 @@ describe('ekspor dan impor', () => {
     await ubahPengaturan({ jamPengingat: '20:00', mulaiPakai: '2026-12-01' });
 
     const { teks, namaFile } = await eksporBackup('2026-12-02T10:00:00.000Z', '2026-12-02');
-    expect(namaFile).toBe('jatah-harian-backup-2026-12-02.json');
+    expect(namaFile).toBe('uang-harian-backup-2026-12-02.json');
     expect((await ambilPengaturan()).backupTerakhir).toBe('2026-12-02');
 
     await simpanData({ periode: [{ ...data.periode[0]!, status: 'ditutup' }] });
