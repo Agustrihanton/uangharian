@@ -24,6 +24,7 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 - P15 Tutup hari ikut jam pengingat dan bisa dibatalkan (2026-12-01): pertanyaan tutup hari otomatis muncul mulai jam pengingat (bawaan 21.00), bukan 19.00. Tutup hari terakhir boleh dibatalkan selama hari sesudahnya belum ditutup. Belanja yang dicatat untuk hari terakhir yang sudah ditutup lebih dulu mengurangi celengin hari itu.
 - P16 Tanggal gajian ditentukan pengguna (2026-12-01): tanggal gajian berikutnya adalah perkiraan yang diisi pengguna. Gaji yang cair lebih awal atau telat ditangani dengan mengubah tanggal itu lewat ubah periode. Tidak ada fitur khusus gaji maju atau telat.
 - P17 Tagihan adalah perkiraan pengguna (2026-12-01): nominal tagihan diisi pengguna sebagai perkiraan dan dianggap sudah final. Aplikasi tidak mencatat nominal nyata, selisih, atau tunggakan tagihan.
+- P18 Palet arah A, satu warna satu arti (2026-12-01, merapikan P7): pink tetap jadi identitas tetapi hanya untuk aksi, pilihan aktif, dan maskot. Latar tidak lagi blush. Hijau hanya untuk uang tersisih (nabung di depan, sisa dicelengin, kartu Disisihkan), lila hanya untuk belanja yang melebihi jatah atau isi amplop, galat dibedakan lewat tepi tinta tanpa hue baru. Pastel hiasan (persik, mint, lila, mentega) dihapus. Dasarnya audit warna T-528. Maskot belum diganti; penggantinya menunggu uji pilihan.
 
 ## Masalah
 

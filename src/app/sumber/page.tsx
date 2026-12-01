@@ -60,8 +60,8 @@ export default function HalamanSumber() {
         Penelitian yang memakai data survei menunjukkan hubungan, belum tentu sebab-akibat.
       </p>
 
-      <Daftar judul="Penelitian di Indonesia" isi={DI_INDONESIA} warna="bg-mint" />
-      <Daftar judul="Penelitian di negara lain" isi={NEGARA_LAIN} warna="bg-lila" />
+      <Daftar judul="Penelitian di Indonesia" isi={DI_INDONESIA} warna="bg-catatan" />
+      <Daftar judul="Penelitian di negara lain" isi={NEGARA_LAIN} warna="bg-catatan" />
 
       <p className="mt-10">
         <a

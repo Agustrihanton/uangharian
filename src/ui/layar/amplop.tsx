@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { formatRupiah, ringkasanPeriode, tandaiTagihan, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { hashUntuk, teksHariBerlaku } from '../format';
-import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA } from '../komponen/gaya';
+import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOTAK_GALAT, KOLOM_LEBAR, TOMBOL_KEDUA } from '../komponen/gaya';
+import { IkonLebih } from '../komponen/kotak-status';
 import { MeterSisa } from '../komponen/meter';
 
 /** Tagihan tetap (tandai sudah dibayar) dan sisa tiap amplop. */
@@ -73,7 +74,7 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
             </ul>
           )}
           {galat ? (
-            <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+            <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
               {galat}
             </p>
           ) : null}
@@ -99,14 +100,21 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
                     <div className="mt-2">
                       <MeterSisa sisa={a.sisa} dari={a.nominal} />
                     </div>
-                    <p className={`mt-2 ${KETERANGAN}`}>
-                      {a.sisa < 0
-                        ? `Terpakai ${formatRupiah(a.terpakai)}, lebih ${formatRupiah(-a.sisa)} dari isi amplop ${formatRupiah(a.nominal)}.`
-                        : `Sisa dari ${formatRupiah(a.nominal)}${
+                    <p className={`mt-2 ${a.sisa < 0 ? 'flex items-start gap-1.5 text-sm font-semibold text-lebih-kuat' : KETERANGAN}`}>
+                      {a.sisa < 0 ? (
+                        <>
+                          <IkonLebih className="mt-0.5 size-4 shrink-0" />
+                          <span>
+                            Terpakai {formatRupiah(a.terpakai)}, lebih {formatRupiah(-a.sisa)} dari isi amplop {formatRupiah(a.nominal)}.
+                          </span>
+                        </>
+                      ) : (
+                        `Sisa dari ${formatRupiah(a.nominal)}${
                             aturan?.jenis === 'per-hari'
                               ? ` (${formatRupiah(aturan.nominalPerHari)} per hari, ${teksHariBerlaku(aturan.hariBerlaku)})`
                               : ''
-                          }. Terpakai ${formatRupiah(a.terpakai)}.`}
+                          }. Terpakai ${formatRupiah(a.terpakai)}.`
+                      )}
                     </p>
                   </li>
                 );

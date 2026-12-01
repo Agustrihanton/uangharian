@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { formatRupiah, saldoCelengan, tandaiTransfer } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
-import { KETERANGAN, TOMBOL_UTAMA } from '../komponen/gaya';
+import { KETERANGAN, KOTAK_GALAT, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
 import { Lembar } from '../komponen/lembar';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
@@ -54,7 +54,7 @@ export function LembarTransfer({ onTutup }: { onTutup: () => void }) {
           <Keypad onTekan={tekan} />
         </div>
         {galat ? (
-          <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
             {galat}
           </p>
         ) : null}

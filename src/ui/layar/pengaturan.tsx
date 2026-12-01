@@ -14,7 +14,7 @@ import {
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
 import { umumkanPerubahan, useData } from '../data/penyedia-data';
 import { formatTanggal, hashUntuk } from '../format';
-import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, KOTAK_INFO, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -58,7 +58,7 @@ type Pesan = { jenis: 'info' | 'galat'; teks: string } | null;
 function KotakPesan({ pesan }: { pesan: Pesan }) {
   if (!pesan) return null;
   return (
-    <p role={pesan.jenis === 'galat' ? 'alert' : 'status'} className="mt-3 rounded-xl bg-catatan px-3 py-2">
+    <p role={pesan.jenis === 'galat' ? 'alert' : 'status'} className={`mt-3 ${pesan.jenis === 'galat' ? KOTAK_GALAT : KOTAK_INFO}`}>
       {pesan.teks}
     </p>
   );
