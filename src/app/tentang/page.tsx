@@ -3,20 +3,15 @@ import type { ReactNode } from 'react';
 import { AngkaRupiah } from '@/ui/komponen/angka';
 import { TOMBOL_KEDUA, TOMBOL_UTAMA } from '@/ui/komponen/gaya';
 import { MeterSisa } from '@/ui/komponen/meter';
+import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from '../seo';
+
+const JUDUL = `${NAMA_PRODUK}: hari ini boleh belanja berapa?`;
 
 export const metadata: Metadata = {
-  title: 'Uang Harian: hari ini boleh belanja berapa?',
-  description:
-    'Uang belanja sampai gajian dibagi jadi satu angka per hari. Tagihan dan uang jajan disisihkan dulu, sisanya jadi jatah harian. Gratis, tanpa akun, data tetap di HP.',
+  title: { absolute: JUDUL },
+  description: DESKRIPSI,
   alternates: { canonical: '/tentang/' },
-  openGraph: {
-    url: '/tentang/',
-    siteName: 'Uang Harian',
-    title: 'Uang Harian: hari ini boleh belanja berapa?',
-    description: 'Uang belanja sampai gajian, dibagi jadi satu angka per hari. Gratis, tanpa akun, data tetap di HP.',
-    locale: 'id_ID',
-    type: 'website',
-  },
+  ...metaBerbagi(JUDUL, DESKRIPSI, '/tentang/'),
 };
 
 const LEBAR = 'mx-auto w-full max-w-5xl px-4 sm:px-6';
@@ -182,9 +177,41 @@ function ContohLayar() {
   );
 }
 
+/** Data terstruktur untuk mesin pencari: aplikasi web gratis dan daftar tanya jawab di halaman ini. */
+function dataTerstruktur(): string {
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: NAMA_PRODUK,
+        url: `${ALAMAT_SITUS}/`,
+        description: DESKRIPSI,
+        applicationCategory: 'FinanceApplication',
+        operatingSystem: 'Android, iOS, browser',
+        inLanguage: 'id-ID',
+        isAccessibleForFree: true,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+      },
+      {
+        '@type': 'FAQPage',
+        inLanguage: 'id-ID',
+        mainEntity: TANYA.map((t) => ({
+          '@type': 'Question',
+          name: t.tanya,
+          acceptedAnswer: { '@type': 'Answer', text: t.jawab },
+        })),
+      },
+    ],
+  };
+  // `<` di-escape supaya isi JSON tidak bisa menutup tag <script>.
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
 export default function HalamanTentang() {
   return (
     <div className="pb-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: dataTerstruktur() }} />
       <header className={`${LEBAR} flex items-center justify-between py-4`}>
         <a href="/tentang/" className="flex items-center gap-2 font-bold">
           <img src="/ikon.svg" alt="" width={28} height={28} className="rounded-md" />
@@ -360,10 +387,13 @@ export default function HalamanTentang() {
               <div className="rounded-2xl bg-permukaan p-5">
                 <h3 className="text-lg font-bold">iPhone (Safari)</h3>
                 <ol className="mt-3 list-decimal space-y-1 pl-5 leading-relaxed">
-                  <li>Buka aplikasi lewat tombol &ldquo;Coba sekarang&rdquo;.</li>
-                  <li>Ketuk tombol Bagikan di bawah layar.</li>
-                  <li>Pilih &ldquo;Tambah ke Layar Utama&rdquo;.</li>
+                  <li>Buka aplikasi lewat tombol &ldquo;Coba sekarang&rdquo;, tapi jangan isi apa pun dulu.</li>
+                  <li>Ketuk tombol Bagikan di bawah layar, lalu pilih &ldquo;Tambah ke Layar Utama&rdquo;.</li>
+                  <li>Buka Uang Harian dari ikon di layar utama, baru mulai mengisi.</li>
                 </ol>
+                <p className="mt-3 text-sm leading-relaxed text-redup">
+                  Di iPhone, catatan yang diisi di Safari tidak ikut pindah ke aplikasi di layar utama.
+                </p>
               </div>
             </div>
           </div>
@@ -417,7 +447,12 @@ export default function HalamanTentang() {
       </main>
 
       <footer className={`${LEBAR} mt-12 border-t border-garis pt-6 text-sm text-redup`}>
-        <p>Uang Harian oleh Humaira Labs. Masih dalam tahap uji coba.</p>
+        <p>Uang Harian oleh Humaira Labs. Masih dalam tahap uji coba dan bukan nasihat keuangan profesional.</p>
+        <p className="mt-2">
+          <a href="/privasi/" className="underline decoration-garis-kuat underline-offset-4 hover:decoration-tinta">
+            Kebijakan privasi
+          </a>
+        </p>
       </footer>
     </div>
   );

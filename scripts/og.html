@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Template gambar pratinjau berbagi (public/og.png, 1200x630).
+  Buat ulang: buka file ini di Chrome dengan ukuran jendela 1200x630, lalu tangkap layar,
+  atau lewat Playwright: page.setViewportSize({ width: 1200, height: 630 }) lalu page.screenshot().
+-->
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        width: 1200px; height: 630px; overflow: hidden;
+        background: #f6f1e7; color: #1e1b2e;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center;
+        padding: 72px 80px;
+      }
+      .merek { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; }
+      h1 { margin-top: 36px; font-size: 76px; line-height: 1.02; letter-spacing: -1.5px; }
+      p.sub { margin-top: 28px; font-size: 30px; line-height: 1.35; color: #5e5869; }
+      .kartu {
+        background: #fffcf6; border: 2px solid #ddd3c2; border-radius: 36px; padding: 44px 40px;
+        box-shadow: 0 30px 60px -30px rgba(30, 27, 46, 0.35);
+      }
+      .label { font-size: 24px; font-weight: 600; color: #5e5869; }
+      .angka { margin-top: 10px; font-size: 92px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+      .angka small { font-size: 40px; font-weight: 600; margin-right: 6px; }
+      .batang { margin-top: 26px; height: 16px; border-radius: 99px; background: #ddd3c2; overflow: hidden; }
+      .batang div { width: 60%; height: 100%; background: #1e1b2e; border-radius: 99px; }
+      .tombol {
+        margin-top: 30px; height: 68px; border-radius: 18px; background: #c8324f; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700;
+      }
+      .ciri { margin-top: 22px; font-size: 22px; color: #5e5869; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="merek">
+        <svg width="52" height="52" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="96" fill="#F6F1E7" />
+          <circle cx="256" cy="256" r="143.36" fill="#C8324F" />
+          <line x1="191.5" y1="201.5" x2="320.5" y2="201.5" stroke="#F6F1E7" stroke-width="28.7" stroke-linecap="round" />
+        </svg>
+        Uang Harian
+      </div>
+      <h1>Hari ini boleh belanja berapa?</h1>
+      <p class="sub">Uang belanja sampai gajian, dibagi jadi satu angka per hari.</p>
+    </div>
+    <div class="kartu">
+      <div class="label">Sisa jatah hari ini</div>
+      <div class="angka"><small>Rp</small>29.333</div>
+      <div class="batang"><div></div></div>
+      <div class="tombol">Catat belanja</div>
+      <div class="ciri">Gratis · tanpa akun · data tetap di HP</div>
+    </div>
+  </body>
+</html>
