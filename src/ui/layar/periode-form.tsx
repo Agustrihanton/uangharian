@@ -1,118 +1,41 @@
 'use client';
 
 import { useId, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { formatRupiah, type Alokasi, type InputPeriode, type Periode, type Tanggal } from '@/lib/anggaran';
+import { formatTanggal, formatTanggalPendek, HARI_SEKOLAH, NAMA_HARI_PENDEK, teksHariBerlaku, URUTAN_HARI } from '../format';
 import {
-  formatRupiah,
-  salinSusunan,
-  type Alokasi,
-  type InputPeriode,
-  type InputUbahAmplop,
-  type InputUbahPeriode,
-  type Periode,
-  type Tanggal,
-} from '@/lib/anggaran';
-import { buatId } from '../data/waktu';
-import { bulanDepan, formatTanggal, formatTanggalPendek, HARI_SEKOLAH, NAMA_HARI_PENDEK, teksHariBerlaku, URUTAN_HARI } from '../format';
+  alokasiSampai,
+  amplopKosong,
+  isiDariPeriode,
+  LABEL_LANGKAH,
+  tagihanKosong,
+  type BarisAmplop,
+  type BarisTagihan,
+  type IsiForm,
+  type LangkahIsi,
+} from '../isi-periode';
 import { AngkaRupiah } from '../komponen/angka';
-import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, KETERANGAN, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { InputRupiah } from '../komponen/input-rupiah';
 import { CentangChip, PilihanChip } from '../komponen/pilihan';
+import { BilahLangkah, KerangkaWizard } from '../komponen/wizard';
 import type { Pratinjau } from '../pratinjau';
 
-export interface BarisTagihan {
-  kunci: string;
-  /** Terisi untuk tagihan yang sudah tersimpan (layar ubah periode). */
-  id?: string;
-  sudahDibayar?: boolean;
-  nama: string;
-  nominal: number | null;
-}
+export const labelLangkah = (langkah: string): string => LABEL_LANGKAH[langkah] ?? langkah;
 
-export interface BarisAmplop {
-  kunci: string;
-  /** Terisi untuk amplop yang sudah tersimpan supaya catatan belanjanya tetap tersambung. */
-  id?: string;
-  nama: string;
-  jenis: 'per-periode' | 'per-hari';
-  nominal: number | null;
-  hari: number[];
-}
+const JUDUL_LANGKAH: Record<LangkahIsi, string> = {
+  uang: 'Uang masuk dan tanggal gajian',
+  tagihan: 'Tagihan tetap',
+  amplop: 'Uang per orang (amplop)',
+  nabung: 'Nabung di depan',
+};
 
-export interface IsiForm {
-  mulai: Tanggal;
-  gajian: Tanggal;
-  uangMasuk: number | null;
-  tagihan: BarisTagihan[];
-  amplop: BarisAmplop[];
-  nabung: number | null;
-}
-
-const tagihanKosong = (): BarisTagihan => ({ kunci: buatId(), nama: '', nominal: null });
-const amplopKosong = (): BarisAmplop => ({ kunci: buatId(), nama: '', jenis: 'per-periode', nominal: null, hari: [...HARI_SEKOLAH] });
-
-export function isiAwal(mulai: Tanggal, gajian: Tanggal = bulanDepan(mulai)): IsiForm {
-  return { mulai, gajian, uangMasuk: null, tagihan: [tagihanKosong()], amplop: [amplopKosong()], nabung: null };
-}
-
-/** Isi form dari susunan periode lama (`salinSusunan`). Uang masuk dan tanggal tidak disalin. */
-export function isiDariPeriode(isi: IsiForm, periode: Periode): IsiForm {
-  const susunan = salinSusunan(periode);
-  return {
-    ...isi,
-    tagihan: susunan.tagihan.map((t) => ({ kunci: buatId(), nama: t.nama, nominal: t.nominal })),
-    amplop: susunan.amplop.map((a): BarisAmplop =>
-      a.aturan.jenis === 'per-periode'
-        ? { kunci: buatId(), nama: a.nama, jenis: 'per-periode', nominal: a.aturan.nominal, hari: [...HARI_SEKOLAH] }
-        : { kunci: buatId(), nama: a.nama, jenis: 'per-hari', nominal: a.aturan.nominalPerHari, hari: [...a.aturan.hariBerlaku] },
-    ),
-    nabung: susunan.nabungDiDepan > 0 ? susunan.nabungDiDepan : null,
-  };
-}
-
-/** Isi form dari periode yang sedang berjalan, lengkap dengan id supaya bisa diubah di tempat. */
-export function isiUntukUbah(periode: Periode): IsiForm {
-  return {
-    mulai: periode.mulai,
-    gajian: periode.gajianBerikutnya,
-    uangMasuk: periode.uangMasuk,
-    tagihan: periode.tagihan.map((t) => ({ kunci: t.id, id: t.id, sudahDibayar: t.sudahDibayar, nama: t.nama, nominal: t.nominal })),
-    amplop: periode.amplop.map((a): BarisAmplop =>
-      a.aturan.jenis === 'per-periode'
-        ? { kunci: a.id, id: a.id, nama: a.nama, jenis: 'per-periode', nominal: a.aturan.nominal, hari: [...HARI_SEKOLAH] }
-        : { kunci: a.id, id: a.id, nama: a.nama, jenis: 'per-hari', nominal: a.aturan.nominalPerHari, hari: [...a.aturan.hariBerlaku] },
-    ),
-    nabung: periode.nabungDiDepan > 0 ? periode.nabungDiDepan : null,
-  };
-}
-
-const barisKosong = (b: { nama: string; nominal: number | null }) => b.nama.trim() === '' && b.nominal === null;
-
-/** Form menjadi `InputPeriode`. Baris yang sama sekali kosong diabaikan; sisanya divalidasi mesin hitung. */
-export function keInput(isi: IsiForm): { ok: true; input: InputUbahPeriode; kunciAmplop: string[] } | { ok: false; pesan: string } {
-  if (isi.uangMasuk === null) return { ok: false, pesan: 'Isi dulu uang yang masuk.' };
-  const amplop = isi.amplop.filter((a) => !barisKosong(a));
-  return {
-    ok: true,
-    kunciAmplop: amplop.map((a) => a.kunci),
-    input: {
-      mulai: isi.mulai,
-      gajianBerikutnya: isi.gajian,
-      uangMasuk: isi.uangMasuk,
-      tagihan: isi.tagihan
-        .filter((t) => !barisKosong(t))
-        .map((t) => ({ id: t.id, sudahDibayar: t.sudahDibayar, nama: t.nama, nominal: t.nominal ?? 0 })),
-      amplop: amplop.map((a): InputUbahAmplop => ({
-        id: a.id,
-        nama: a.nama,
-        aturan:
-          a.jenis === 'per-periode'
-            ? { jenis: 'per-periode', nominal: a.nominal ?? 0 }
-            : { jenis: 'per-hari', nominalPerHari: a.nominal ?? 0, hariBerlaku: [...a.hari].sort((x, y) => x - y) },
-      })),
-      nabungDiDepan: isi.nabung ?? 0,
-    },
-  };
-}
+const PENGANTAR_LANGKAH: Record<LangkahIsi, string> = {
+  uang: 'Uang yang masuk dibagi rata menjadi jatah harian sampai sehari sebelum gajian berikutnya.',
+  tagihan: 'Listrik, SPP, cicilan, pulsa. Disisihkan dulu, tidak masuk jatah harian. Boleh dikosongkan.',
+  amplop: 'Jajan anak, uang saku, uang pribadi. Disisihkan di depan dan dicatat terpisah. Boleh dikosongkan.',
+  nabung: 'Langsung masuk celengan sebelum sisanya dibagi menjadi jatah harian. Boleh dikosongkan.',
+};
 
 function TombolHapusBaris({ label, onHapus }: { label: string; onHapus: () => void }) {
   return (
@@ -134,285 +57,338 @@ const OPSI_JENIS = [
   { nilai: 'per-hari', label: 'Per hari' },
 ] as const;
 
-export function FormPeriode({
-  judul,
+/**
+ * Satu langkah form periode. Layar pemanggil memegang isian dan langkah (lewat `useLangkah`), lalu
+ * menyerahkan `galat` langkah ini: selama ada galat, tombol Lanjut nonaktif dan alasannya tampil di bilah.
+ */
+export function FormPeriode<T extends string>({
+  alur,
   pengantar,
+  langkah,
+  urutan,
+  onPindah,
+  bolehSampai,
+  galat,
   isi,
   setIsi,
   pratinjau,
   minMulai,
   periodeLalu,
-  labelLanjut,
-  onLanjut,
+  labelCek,
   atas,
 }: {
-  judul: string;
-  pengantar: string;
+  alur: string;
+  /** Pengantar layar, tampil di langkah pertama form menggantikan pengantar bawaan langkah itu. */
+  pengantar?: string;
+  langkah: LangkahIsi & T;
+  urutan: readonly T[];
+  onPindah: (langkah: T) => void;
+  bolehSampai: number;
+  galat: string | null;
   isi: IsiForm;
   setIsi: Dispatch<SetStateAction<IsiForm>>;
-  /** Hasil pratinjau untuk isi sekarang, atau pesan bila belum lengkap. */
+  /** Pratinjau penuh layar untuk isian sekarang (sama dengan saat menyimpan). */
   pratinjau: Pratinjau;
   minMulai?: Tanggal;
   periodeLalu?: Periode | null;
-  labelLanjut: string;
-  onLanjut: () => void;
+  /** Label tombol Lanjut di langkah terakhir sebelum cek, misalnya "Cek rinciannya". */
+  labelCek: string;
   atas?: ReactNode;
 }) {
-  const id = useId();
-  const alokasi = pratinjau.alokasi;
-  const kunciAmplop = (() => {
-    const hasil = keInput(isi);
-    return hasil.ok ? hasil.kunciAmplop : [];
-  })();
-
-  const ubahTagihan = (kunci: string, ubah: Partial<BarisTagihan>) =>
-    setIsi((x) => ({ ...x, tagihan: x.tagihan.map((t) => (t.kunci === kunci ? { ...t, ...ubah } : t)) }));
-  const ubahAmplop = (kunci: string, ubah: Partial<BarisAmplop>) =>
-    setIsi((x) => ({ ...x, amplop: x.amplop.map((a) => (a.kunci === kunci ? { ...a, ...ubah } : a)) }));
+  const ke = urutan.indexOf(langkah);
+  const sebelumnya = ke > 0 ? urutan[ke - 1] : undefined;
+  const berikutnya = urutan[ke + 1];
+  const keCek = berikutnya !== undefined && berikutnya === urutan[urutan.length - 1];
 
   return (
-    <main className={`${KOLOM} pt-4 pb-56`}>
-      {atas}
-      <h1 className={`${JUDUL_LAYAR} mt-2`}>{judul}</h1>
-      <p className="mt-2 text-redup">{pengantar}</p>
+    <KerangkaWizard
+      atas={atas}
+      alur={alur}
+      urutan={urutan}
+      aktif={langkah}
+      label={labelLangkah}
+      onPindah={onPindah}
+      bolehSampai={bolehSampai}
+      judul={JUDUL_LANGKAH[langkah]}
+      pengantar={langkah === 'uang' && pengantar ? pengantar : PENGANTAR_LANGKAH[langkah]}
+      sisi={
+        <BilahLangkah
+          status={<StatusJatah galat={galat} pratinjau={pratinjau} />}
+          rincian={<RincianSementara isi={isi} langkah={langkah} pratinjau={pratinjau} />}
+          labelLanjut={keCek ? labelCek : 'Lanjut'}
+          bisaLanjut={galat === null && berikutnya !== undefined}
+          onLanjut={() => {
+            if (berikutnya !== undefined) onPindah(berikutnya);
+          }}
+          onKembali={sebelumnya !== undefined ? () => onPindah(sebelumnya) : undefined}
+        />
+      }
+    >
+      {langkah === 'uang' ? <LangkahUang isi={isi} setIsi={setIsi} minMulai={minMulai} /> : null}
+      {langkah === 'tagihan' ? <LangkahTagihan isi={isi} setIsi={setIsi} periodeLalu={periodeLalu} /> : null}
+      {langkah === 'amplop' ? <LangkahAmplop isi={isi} setIsi={setIsi} /> : null}
+      {langkah === 'nabung' ? <LangkahNabung isi={isi} setIsi={setIsi} /> : null}
+    </KerangkaWizard>
+  );
+}
 
+type PropsLangkah = { isi: IsiForm; setIsi: Dispatch<SetStateAction<IsiForm>> };
+
+function LangkahUang({ isi, setIsi, minMulai }: PropsLangkah & { minMulai?: Tanggal }) {
+  const id = useId();
+  const hasil = alokasiSampai(isi, 'uang');
+  return (
+    <div className="mt-6 grid gap-4">
+      <InputRupiah
+        id={`${id}-uang-masuk`}
+        label="Uang yang masuk periode ini"
+        nilai={isi.uangMasuk}
+        onUbah={(v) => setIsi((x) => ({ ...x, uangMasuk: v }))}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0">
+          <label htmlFor={`${id}-mulai`} className={LABEL}>
+            Mulai
+          </label>
+          <input
+            id={`${id}-mulai`}
+            type="date"
+            min={minMulai}
+            value={isi.mulai}
+            onChange={(e) => setIsi((x) => ({ ...x, mulai: e.target.value }))}
+            className={INPUT}
+          />
+        </div>
+        <div className="min-w-0">
+          <label htmlFor={`${id}-gajian`} className={LABEL}>
+            Gajian berikutnya
+          </label>
+          <input
+            id={`${id}-gajian`}
+            type="date"
+            value={isi.gajian}
+            onChange={(e) => setIsi((x) => ({ ...x, gajian: e.target.value }))}
+            className={INPUT}
+          />
+        </div>
+      </div>
+      {hasil ? (
+        <p className={KETERANGAN}>
+          Dibagi untuk {hasil.alokasi.jumlahHari} hari, {formatTanggal(isi.mulai)} sampai {formatTanggal(hasil.alokasi.akhir, isi.mulai)}.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function LangkahTagihan({ isi, setIsi, periodeLalu }: PropsLangkah & { periodeLalu?: Periode | null }) {
+  const id = useId();
+  const hasil = alokasiSampai(isi, 'tagihan');
+  const ubahTagihan = (kunci: string, ubah: Partial<BarisTagihan>) =>
+    setIsi((x) => ({ ...x, tagihan: x.tagihan.map((t) => (t.kunci === kunci ? { ...t, ...ubah } : t)) }));
+
+  return (
+    <>
       {periodeLalu ? (
-        <div className="mt-4 rounded-2xl bg-catatan px-4 py-3">
-          <p>Tagihan dan amplop bisa disalin dari periode {formatTanggalPendek(periodeLalu.mulai)} lalu.</p>
+        <div className="mt-5 rounded-2xl bg-catatan px-4 py-3">
+          <p>Tagihan, amplop, dan nabung bisa disalin dari periode {formatTanggalPendek(periodeLalu.mulai)} lalu.</p>
           <button type="button" className={TOMBOL_TEKS} onClick={() => setIsi((x) => isiDariPeriode(x, periodeLalu))}>
             Pakai susunan periode lalu
           </button>
         </div>
       ) : null}
-
-      <section className="mt-8" aria-labelledby={`${id}-uang`}>
-        <h2 id={`${id}-uang`} className={JUDUL_BAGIAN}>
-          Uang masuk
-        </h2>
-        <div className="mt-3 grid gap-4">
-          <InputRupiah
-            id={`${id}-uang-masuk`}
-            label="Uang yang masuk periode ini"
-            nilai={isi.uangMasuk}
-            onUbah={(v) => setIsi((x) => ({ ...x, uangMasuk: v }))}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0">
-              <label htmlFor={`${id}-mulai`} className={LABEL}>
-                Mulai
-              </label>
-              <input
-                id={`${id}-mulai`}
-                type="date"
-                min={minMulai}
-                value={isi.mulai}
-                onChange={(e) => setIsi((x) => ({ ...x, mulai: e.target.value }))}
-                className={INPUT}
-              />
-            </div>
-            <div className="min-w-0">
-              <label htmlFor={`${id}-gajian`} className={LABEL}>
-                Gajian berikutnya
-              </label>
-              <input
-                id={`${id}-gajian`}
-                type="date"
-                value={isi.gajian}
-                onChange={(e) => setIsi((x) => ({ ...x, gajian: e.target.value }))}
-                className={INPUT}
-              />
-            </div>
-          </div>
-          {alokasi ? (
-            <p className={KETERANGAN}>
-              Dibagi untuk {alokasi.jumlahHari} hari, {formatTanggal(isi.mulai)} sampai {formatTanggal(alokasi.akhir, isi.mulai)}.
-            </p>
-          ) : null}
-        </div>
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-tagihan`}>
-        <h2 id={`${id}-tagihan`} className={JUDUL_BAGIAN}>
-          Tagihan tetap
-        </h2>
-        <p className={`mt-1 ${KETERANGAN}`}>Listrik, SPP, cicilan, pulsa. Disisihkan dulu, tidak masuk jatah harian.</p>
-        <ul className="garis-nota mt-3">
-          {isi.tagihan.map((t, i) => (
-            <li key={t.kunci} className="flex items-end gap-2 py-3">
-              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,9rem)] items-end gap-2">
-                <div className="min-w-0">
-                  <label htmlFor={`${id}-tn-${t.kunci}`} className={LABEL}>
-                    Nama
-                  </label>
-                  <input
-                    id={`${id}-tn-${t.kunci}`}
-                    type="text"
-                    value={t.nama}
-                    maxLength={40}
-                    placeholder={i === 0 ? 'Listrik' : ''}
-                    onChange={(e) => ubahTagihan(t.kunci, { nama: e.target.value })}
-                    className={INPUT}
-                  />
-                </div>
-                <InputRupiah
-                  id={`${id}-tr-${t.kunci}`}
-                  label="Nominal"
-                  nilai={t.nominal}
-                  onUbah={(v) => ubahTagihan(t.kunci, { nominal: v })}
+      <ul className="garis-nota mt-4">
+        {isi.tagihan.map((t, i) => (
+          <li key={t.kunci} className="flex items-end gap-2 py-3">
+            <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,9rem)] items-end gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]">
+              <div className="min-w-0">
+                <label htmlFor={`${id}-tn-${t.kunci}`} className={LABEL}>
+                  Nama
+                </label>
+                <input
+                  id={`${id}-tn-${t.kunci}`}
+                  type="text"
+                  value={t.nama}
+                  maxLength={40}
+                  placeholder={i === 0 ? 'Listrik' : ''}
+                  onChange={(e) => ubahTagihan(t.kunci, { nama: e.target.value })}
+                  className={INPUT}
                 />
               </div>
-              <TombolHapusBaris
-                label={`Hapus tagihan ${t.nama || 'ini'}`}
-                onHapus={() => setIsi((x) => ({ ...x, tagihan: x.tagihan.filter((y) => y.kunci !== t.kunci) }))}
-              />
-            </li>
-          ))}
-        </ul>
-        <button type="button" className={`${TOMBOL_KEDUA} mt-2 w-full`} onClick={() => setIsi((x) => ({ ...x, tagihan: [...x.tagihan, tagihanKosong()] }))}>
-          Tambah tagihan
-        </button>
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-amplop`}>
-        <h2 id={`${id}-amplop`} className={JUDUL_BAGIAN}>
-          Uang per orang (amplop)
-        </h2>
-        <p className={`mt-1 ${KETERANGAN}`}>Jajan anak, uang saku, uang pribadi. Disisihkan di depan, dicatat terpisah.</p>
-        <ul className="garis-nota mt-3">
-          {isi.amplop.map((a) => {
-            const ke = kunciAmplop.indexOf(a.kunci);
-            const rincian = ke >= 0 ? alokasi?.rincianAmplop[ke] : undefined;
-            return (
-              <li key={a.kunci} className="py-4">
-                <div className="flex items-end gap-2">
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor={`${id}-an-${a.kunci}`} className={LABEL}>
-                      Untuk siapa atau apa
-                    </label>
-                    <input
-                      id={`${id}-an-${a.kunci}`}
-                      type="text"
-                      value={a.nama}
-                      maxLength={40}
-                      placeholder="Jajan anak"
-                      onChange={(e) => ubahAmplop(a.kunci, { nama: e.target.value })}
-                      className={INPUT}
-                    />
-                  </div>
-                  <TombolHapusBaris
-                    label={`Hapus amplop ${a.nama || 'ini'}`}
-                    onHapus={() => setIsi((x) => ({ ...x, amplop: x.amplop.filter((y) => y.kunci !== a.kunci) }))}
-                  />
-                </div>
-                <div className="mt-3">
-                  <PilihanChip
-                    nama={`${id}-jenis-${a.kunci}`}
-                    legend="Cara menghitung"
-                    opsi={OPSI_JENIS}
-                    dipilih={a.jenis}
-                    onPilih={(jenis) => ubahAmplop(a.kunci, { jenis })}
-                  />
-                </div>
-                <div className="mt-3 pr-14">
-                  <InputRupiah
-                    id={`${id}-ar-${a.kunci}`}
-                    label={a.jenis === 'per-hari' ? 'Nominal per hari' : 'Nominal untuk satu periode'}
-                    nilai={a.nominal}
-                    onUbah={(v) => ubahAmplop(a.kunci, { nominal: v })}
-                  />
-                </div>
-                {a.jenis === 'per-hari' ? (
-                  <fieldset className="mt-3 min-w-0">
-                    <legend className="mb-2 font-semibold">Berlaku hari</legend>
-                    <div className="flex flex-wrap gap-2">
-                      {URUTAN_HARI.map((h) => (
-                        <CentangChip
-                          key={h}
-                          label={NAMA_HARI_PENDEK[h]}
-                          aktif={a.hari.includes(h)}
-                          onUbah={(aktif) =>
-                            ubahAmplop(a.kunci, { hari: aktif ? [...a.hari, h] : a.hari.filter((x) => x !== h) })
-                          }
-                        />
-                      ))}
-                    </div>
-                    <button type="button" className={`${TOMBOL_TEKS} mt-1`} onClick={() => ubahAmplop(a.kunci, { hari: [...HARI_SEKOLAH] })}>
-                      Hari sekolah saja (Senin sampai Jumat)
-                    </button>
-                  </fieldset>
-                ) : null}
-                {rincian ? (
-                  <p className={`mt-2 ${KETERANGAN}`}>
-                    {rincian.jumlahHari !== null
-                      ? `${rincian.jumlahHari} hari (${teksHariBerlaku(a.hari)}), total ${formatRupiah(rincian.nominal)}.`
-                      : `Total ${formatRupiah(rincian.nominal)}.`}
-                  </p>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-        <button type="button" className={`${TOMBOL_KEDUA} mt-2 w-full`} onClick={() => setIsi((x) => ({ ...x, amplop: [...x.amplop, amplopKosong()] }))}>
-          Tambah amplop
-        </button>
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-nabung`}>
-        <h2 id={`${id}-nabung`} className={JUDUL_BAGIAN}>
-          Nabung di depan
-        </h2>
-        <div className="mt-3">
-          <InputRupiah
-            id={`${id}-nabung-isi`}
-            label="Langsung masuk celengan (boleh kosong)"
-            nilai={isi.nabung}
-            onUbah={(v) => setIsi((x) => ({ ...x, nabung: v }))}
-          />
-        </div>
-      </section>
-
-      <BilahJatah pratinjau={pratinjau} labelLanjut={labelLanjut} onLanjut={onLanjut} />
-    </main>
+              <InputRupiah id={`${id}-tr-${t.kunci}`} label="Nominal" nilai={t.nominal} onUbah={(v) => ubahTagihan(t.kunci, { nominal: v })} />
+            </div>
+            <TombolHapusBaris
+              label={`Hapus tagihan ${t.nama || 'ini'}`}
+              onHapus={() => setIsi((x) => ({ ...x, tagihan: x.tagihan.filter((y) => y.kunci !== t.kunci) }))}
+            />
+          </li>
+        ))}
+      </ul>
+      <button type="button" className={`${TOMBOL_KEDUA} mt-2 w-full`} onClick={() => setIsi((x) => ({ ...x, tagihan: [...x.tagihan, tagihanKosong()] }))}>
+        Tambah tagihan
+      </button>
+      {hasil && hasil.alokasi.totalTagihan > 0 ? (
+        <p className={`mt-3 ${KETERANGAN}`}>Total tagihan {formatRupiah(hasil.alokasi.totalTagihan)}.</p>
+      ) : null}
+    </>
   );
 }
 
-/** Bilah bawah yang menempel: jatah harian awal langsung terlihat saat form diisi. */
-function BilahJatah({ pratinjau, labelLanjut, onLanjut }: { pratinjau: Pratinjau; labelLanjut: string; onLanjut: () => void }) {
-  const kurang = !pratinjau.ok && pratinjau.alokasi && !pratinjau.alokasi.cukup ? -pratinjau.alokasi.posHarian : 0;
-  const idStatus = useId();
+function LangkahAmplop({ isi, setIsi }: PropsLangkah) {
+  const id = useId();
+  const hasil = alokasiSampai(isi, 'amplop');
+  const ubahAmplop = (kunci: string, ubah: Partial<BarisAmplop>) =>
+    setIsi((x) => ({ ...x, amplop: x.amplop.map((a) => (a.kunci === kunci ? { ...a, ...ubah } : a)) }));
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-latar pb-[env(safe-area-inset-bottom)]">
-      <div className={`${KOLOM} py-3`}>
-        <div id={idStatus} aria-live="polite" className="min-h-12">
-          {pratinjau.ok ? (
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-redup">Jatah per hari</span>
-              <AngkaRupiah nilai={pratinjau.jatahAwal} ukuran="sedang" />
-            </div>
-          ) : kurang > 0 ? (
-            <p className="leading-snug">
-              <span className="font-bold">Kurang {formatRupiah(kurang)}.</span> Kurangi tagihan, amplop, atau tabungan dulu.
-            </p>
-          ) : (
-            <p className="leading-snug">{pratinjau.pesan}</p>
-          )}
-        </div>
-        <button
-          type="button"
-          className={`${TOMBOL_UTAMA} mt-2`}
-          onClick={onLanjut}
-          disabled={!pratinjau.ok}
-          aria-describedby={idStatus}
-        >
-          {labelLanjut}
-        </button>
-      </div>
+    <>
+      <ul className="garis-nota mt-4">
+        {isi.amplop.map((a) => {
+          const ke = hasil ? hasil.kunciAmplop.indexOf(a.kunci) : -1;
+          const rincian = ke >= 0 ? hasil?.alokasi.rincianAmplop[ke] : undefined;
+          return (
+            <li key={a.kunci} className="py-4">
+              <div className="flex items-end gap-2">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`${id}-an-${a.kunci}`} className={LABEL}>
+                    Untuk siapa atau apa
+                  </label>
+                  <input
+                    id={`${id}-an-${a.kunci}`}
+                    type="text"
+                    value={a.nama}
+                    maxLength={40}
+                    placeholder="Jajan anak"
+                    onChange={(e) => ubahAmplop(a.kunci, { nama: e.target.value })}
+                    className={INPUT}
+                  />
+                </div>
+                <TombolHapusBaris
+                  label={`Hapus amplop ${a.nama || 'ini'}`}
+                  onHapus={() => setIsi((x) => ({ ...x, amplop: x.amplop.filter((y) => y.kunci !== a.kunci) }))}
+                />
+              </div>
+              <div className="mt-3">
+                <PilihanChip
+                  nama={`${id}-jenis-${a.kunci}`}
+                  legend="Cara menghitung"
+                  opsi={OPSI_JENIS}
+                  dipilih={a.jenis}
+                  onPilih={(jenis) => ubahAmplop(a.kunci, { jenis })}
+                />
+              </div>
+              <div className="mt-3 pr-14 lg:max-w-[24rem] lg:pr-0">
+                <InputRupiah
+                  id={`${id}-ar-${a.kunci}`}
+                  label={a.jenis === 'per-hari' ? 'Nominal per hari' : 'Nominal untuk satu periode'}
+                  nilai={a.nominal}
+                  onUbah={(v) => ubahAmplop(a.kunci, { nominal: v })}
+                />
+              </div>
+              {a.jenis === 'per-hari' ? (
+                <fieldset className="mt-3 min-w-0">
+                  <legend className="mb-2 font-semibold">Berlaku hari</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {URUTAN_HARI.map((h) => (
+                      <CentangChip
+                        key={h}
+                        label={NAMA_HARI_PENDEK[h]}
+                        aktif={a.hari.includes(h)}
+                        onUbah={(aktif) => ubahAmplop(a.kunci, { hari: aktif ? [...a.hari, h] : a.hari.filter((x) => x !== h) })}
+                      />
+                    ))}
+                  </div>
+                  <button type="button" className={`${TOMBOL_TEKS} mt-1`} onClick={() => ubahAmplop(a.kunci, { hari: [...HARI_SEKOLAH] })}>
+                    Hari sekolah saja (Senin sampai Jumat)
+                  </button>
+                </fieldset>
+              ) : null}
+              {rincian ? (
+                <p className={`mt-2 ${KETERANGAN}`}>
+                  {rincian.jumlahHari !== null
+                    ? `${rincian.jumlahHari} hari (${teksHariBerlaku(a.hari)}), total ${formatRupiah(rincian.nominal)}.`
+                    : `Total ${formatRupiah(rincian.nominal)}.`}
+                </p>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className={`${TOMBOL_KEDUA} mt-2 w-full`} onClick={() => setIsi((x) => ({ ...x, amplop: [...x.amplop, amplopKosong()] }))}>
+        Tambah amplop
+      </button>
+    </>
+  );
+}
+
+function LangkahNabung({ isi, setIsi }: PropsLangkah) {
+  const id = useId();
+  const sebelum = alokasiSampai(isi, 'amplop');
+  return (
+    <div className="mt-6 grid gap-3 lg:max-w-[24rem]">
+      {sebelum && sebelum.alokasi.cukup ? (
+        <p className="rounded-2xl bg-catatan px-4 py-3">
+          Setelah tagihan dan amplop, tersisa <strong className="angka">{formatRupiah(sebelum.alokasi.posHarian)}</strong> untuk{' '}
+          {sebelum.alokasi.jumlahHari} hari.
+        </p>
+      ) : null}
+      <InputRupiah
+        id={`${id}-nabung-isi`}
+        label="Langsung masuk celengan (boleh kosong)"
+        nilai={isi.nabung}
+        onUbah={(v) => setIsi((x) => ({ ...x, nabung: v }))}
+      />
     </div>
   );
 }
 
-/** Layar cek alokasi sebelum menyimpan: jatah per hari di atas, rinciannya seperti nota di bawah. */
-export function RingkasanAlokasi({
+/** Isi bilah: alasan belum bisa lanjut, atau jatah per hari dari pratinjau penuh. */
+function StatusJatah({ galat, pratinjau }: { galat: string | null; pratinjau: Pratinjau }) {
+  if (galat) return <p className="leading-snug font-semibold">{galat}</p>;
+  if (pratinjau.ok) {
+    return (
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-redup">Jatah per hari</span>
+        <AngkaRupiah nilai={pratinjau.jatahAwal} ukuran="sedang" />
+      </div>
+    );
+  }
+  return <p className="leading-snug text-redup">Jatah per hari muncul setelah semua langkah lengkap.</p>;
+}
+
+/** Nota kecil di kolom kanan layar komputer: uang masuk dikurangi isian sejauh ini. */
+function RincianSementara({ isi, langkah, pratinjau }: { isi: IsiForm; langkah: LangkahIsi; pratinjau: Pratinjau }) {
+  const alokasi: Alokasi | null = pratinjau.alokasi ?? alokasiSampai(isi, langkah)?.alokasi ?? null;
+  if (!alokasi || isi.uangMasuk === null) return null;
+  const sisaDibawa = pratinjau.ok ? pratinjau.sisaDibawa : 0;
+  return (
+    <section aria-label="Ringkasan sementara">
+      <p className="text-sm font-semibold text-redup">Ringkasan sementara</p>
+      <dl className="garis-nota mt-1 text-[0.9375rem]">
+        <BarisNota label="Uang masuk" nilai={formatRupiah(isi.uangMasuk)} rapat />
+        {alokasi.totalTagihan > 0 ? <BarisNota label="Tagihan" nilai={formatRupiah(-alokasi.totalTagihan)} rapat /> : null}
+        {alokasi.totalAmplop > 0 ? <BarisNota label="Amplop" nilai={formatRupiah(-alokasi.totalAmplop)} rapat /> : null}
+        {alokasi.nabungDiDepan > 0 ? <BarisNota label="Nabung" nilai={formatRupiah(-alokasi.nabungDiDepan)} rapat /> : null}
+        {sisaDibawa > 0 ? <BarisNota label="Sisa periode lalu" nilai={`+${formatRupiah(sisaDibawa)}`} rapat /> : null}
+        <BarisNota
+          label="Uang harian"
+          keterangan={`Untuk ${alokasi.jumlahHari} hari`}
+          nilai={formatRupiah(alokasi.posHarian + sisaDibawa)}
+          tebal
+          rapat
+        />
+      </dl>
+    </section>
+  );
+}
+
+/** Langkah cek sebelum menyimpan: jatah per hari di atas, rinciannya seperti nota di bawah. */
+export function RingkasanAlokasi<T extends string>({
+  alur,
+  urutan,
+  aktif,
+  onPindah,
+  bolehSampai,
   input,
   alokasi,
   jatahAwal,
@@ -427,6 +403,11 @@ export function RingkasanAlokasi({
   keteranganJatah,
   pengantar,
 }: {
+  alur: string;
+  urutan: readonly T[];
+  aktif: T;
+  onPindah: (langkah: T) => void;
+  bolehSampai: number;
   input: InputPeriode;
   alokasi: Alokasi;
   jatahAwal: number;
@@ -443,11 +424,37 @@ export function RingkasanAlokasi({
   pengantar?: string;
 }) {
   return (
-    <main className={`${KOLOM} pt-4 pb-12`}>
-      {atas}
-      <h1 className={`${JUDUL_LAYAR} mt-2`}>Cek dulu sebelum disimpan</h1>
-      {pengantar ? <p className="mt-2 text-redup">{pengantar}</p> : null}
-
+    <KerangkaWizard
+      atas={atas}
+      alur={alur}
+      urutan={urutan}
+      aktif={aktif}
+      label={labelLangkah}
+      onPindah={(l) => {
+        if (!menyimpan) onPindah(l);
+      }}
+      bolehSampai={bolehSampai}
+      judul="Cek dulu sebelum disimpan"
+      pengantar={pengantar}
+      bilahMenempel={false}
+      sisi={
+        <div className="mt-8 lg:mt-4 lg:rounded-3xl lg:bg-permukaan lg:p-5">
+          {galat ? (
+            <p role="alert" className="mb-3 rounded-xl bg-catatan px-3 py-2">
+              {galat}
+            </p>
+          ) : null}
+          <div className="grid gap-2">
+            <button type="button" className={TOMBOL_UTAMA} onClick={onSimpan} disabled={menyimpan}>
+              {menyimpan ? 'Menyimpan…' : labelSimpan}
+            </button>
+            <button type="button" className={`${TOMBOL_KEDUA} w-full`} onClick={onUbah} disabled={menyimpan}>
+              Ubah lagi
+            </button>
+          </div>
+        </div>
+      }
+    >
       <section className="mt-6" aria-label="Jatah per hari">
         <p className="text-redup">{labelJatah ?? `Jatah per hari mulai ${formatTanggal(input.mulai)}`}</p>
         <p className="mt-2">
@@ -472,9 +479,7 @@ export function RingkasanAlokasi({
                 key={`a${i}`}
                 label={a.nama}
                 keterangan={
-                  aturan?.jenis === 'per-hari' && a.jumlahHari !== null
-                    ? `${formatRupiah(aturan.nominalPerHari)} × ${a.jumlahHari} hari`
-                    : 'Amplop'
+                  aturan?.jenis === 'per-hari' && a.jumlahHari !== null ? `${formatRupiah(aturan.nominalPerHari)} × ${a.jumlahHari} hari` : 'Amplop'
                 }
                 nilai={formatRupiah(-a.nominal)}
               />
@@ -484,33 +489,28 @@ export function RingkasanAlokasi({
             <BarisNota label="Nabung di depan" keterangan="Masuk celengan" nilai={formatRupiah(-alokasi.nabungDiDepan)} />
           ) : null}
           <BarisNota label="Uang harian" nilai={formatRupiah(alokasi.posHarian)} tebal />
-          {sisaDibawa > 0 ? (
-            <BarisNota label="Ditambah sisa periode lalu" nilai={`+${formatRupiah(sisaDibawa)}`} />
-          ) : null}
+          {sisaDibawa > 0 ? <BarisNota label="Ditambah sisa periode lalu" nilai={`+${formatRupiah(sisaDibawa)}`} /> : null}
         </dl>
       </section>
-
-      {galat ? (
-        <p role="alert" className="mt-4 rounded-xl bg-catatan px-3 py-2">
-          {galat}
-        </p>
-      ) : null}
-
-      <div className="mt-8 grid gap-2">
-        <button type="button" className={TOMBOL_UTAMA} onClick={onSimpan} disabled={menyimpan}>
-          {menyimpan ? 'Menyimpan…' : labelSimpan}
-        </button>
-        <button type="button" className={TOMBOL_KEDUA} onClick={onUbah} disabled={menyimpan}>
-          Ubah lagi
-        </button>
-      </div>
-    </main>
+    </KerangkaWizard>
   );
 }
 
-function BarisNota({ label, nilai, keterangan, tebal = false }: { label: string; nilai: string; keterangan?: string; tebal?: boolean }) {
+function BarisNota({
+  label,
+  nilai,
+  keterangan,
+  tebal = false,
+  rapat = false,
+}: {
+  label: string;
+  nilai: string;
+  keterangan?: string;
+  tebal?: boolean;
+  rapat?: boolean;
+}) {
   return (
-    <div className={`flex items-baseline justify-between gap-4 py-3 ${tebal ? 'font-bold' : ''}`}>
+    <div className={`flex items-baseline justify-between gap-4 ${rapat ? 'py-2' : 'py-3'} ${tebal ? 'font-bold' : ''}`}>
       <dt className="min-w-0 break-words">
         {label}
         {keterangan ? <span className="block text-sm font-normal text-redup">{keterangan}</span> : null}

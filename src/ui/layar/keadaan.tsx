@@ -59,34 +59,38 @@ function useIphoneBelumDipasang(): boolean {
 export function LayarKosong() {
   const iphoneBelumDipasang = useIphoneBelumDipasang();
   return (
-    <main className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10`}>
-      <div className="relative w-32">
-        <MaskotCelengan koin={false} hidup sasaranKoin className="w-32" />
+    <main
+      className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10 lg:grid lg:max-w-[60rem] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:px-10`}
+    >
+      <div className="relative w-32 lg:w-full lg:max-w-[18rem] lg:justify-self-center">
+        <MaskotCelengan koin={false} hidup sasaranKoin className="w-full" />
         <KoinTerbang tujuan="[data-koin-tujuan]" celengan="[data-koin-celengan]" tinggiHujan={90} jeda={1900} ukuran={28} />
       </div>
-      <p className="mt-4 font-bold text-redup">Uang Harian</p>
-      <h1 className="mt-2 text-[1.75rem] leading-tight font-bold">Hari ini boleh belanja berapa?</h1>
-      <p className="mt-4">
-        Isi uang yang masuk dan tanggal gajian berikutnya. Tagihan dan uang per orang disisihkan dulu, sisanya dibagi
-        rata menjadi jatah harian sampai gajian.
-      </p>
-      <p className="mt-3 text-sm text-redup">Semua catatan hanya tersimpan di HP ini. Tidak perlu akun.</p>
-      {iphoneBelumDipasang ? (
-        <p className="mt-4 rounded-xl bg-catatan px-3 py-2 text-sm leading-snug">
-          Di iPhone, pasang dulu ke layar utama sebelum mulai mengisi: ketuk tombol Bagikan, lalu &ldquo;Tambah ke Layar
-          Utama&rdquo;. Catatan yang diisi di Safari tidak ikut pindah ke aplikasi di layar utama.
+      <div className="flex flex-col">
+        <p className="mt-4 font-bold text-redup">Uang Harian</p>
+        <h1 className="mt-2 text-[1.75rem] leading-tight font-bold">Hari ini boleh belanja berapa?</h1>
+        <p className="mt-4">
+          Isi uang yang masuk dan tanggal gajian berikutnya. Tagihan dan uang per orang disisihkan dulu, sisanya dibagi
+          rata menjadi jatah harian sampai gajian.
         </p>
-      ) : null}
-      <a href="/" className={`${TOMBOL_TEKS} -ml-1 self-start`}>
-        Kenapa cara ini berhasil?
-      </a>
-      <div className="mt-8 grid gap-3">
-        <a href={hashUntuk('periode-baru')} className={TOMBOL_UTAMA}>
-          Atur uang sampai gajian
+        <p className="mt-3 text-sm text-redup">Semua catatan hanya tersimpan di HP ini. Tidak perlu akun.</p>
+        {iphoneBelumDipasang ? (
+          <p className="mt-4 rounded-xl bg-catatan px-3 py-2 text-sm leading-snug">
+            Di iPhone, pasang dulu ke layar utama sebelum mulai mengisi: ketuk tombol Bagikan, lalu &ldquo;Tambah ke Layar
+            Utama&rdquo;. Catatan yang diisi di Safari tidak ikut pindah ke aplikasi di layar utama.
+          </p>
+        ) : null}
+        <a href="/" className={`${TOMBOL_TEKS} -ml-1 self-start`}>
+          Kenapa cara ini berhasil?
         </a>
-        <a href={hashUntuk('atur')} className={`${TOMBOL_KEDUA} w-full`}>
-          Pulihkan dari file backup
-        </a>
+        <div className="mt-8 grid gap-3">
+          <a href={hashUntuk('periode-baru')} className={TOMBOL_UTAMA}>
+            Atur uang sampai gajian
+          </a>
+          <a href={hashUntuk('atur')} className={`${TOMBOL_KEDUA} w-full`}>
+            Pulihkan dari file backup
+          </a>
+        </div>
       </div>
     </main>
   );

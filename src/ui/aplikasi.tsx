@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import { harusTanyaTutupHari } from '@/lib/anggaran';
 import { PenyediaData, useData } from './data/penyedia-data';
 import type { Layar } from './format';
-import { NavBawah } from './komponen/nav-bawah';
+import { NavUtama } from './komponen/nav-utama';
 import { LayarAmplop } from './layar/amplop';
 import { LayarBeranda, type BukaLembar } from './layar/beranda';
 import { LayarCelengan } from './layar/celengan';
@@ -153,16 +153,19 @@ function Isi() {
     }
   }
 
-  if (!periode) return <>{isi}</>;
+  // Wizard (ubah dan tutup periode) tampil tanpa menu supaya fokus pada isian.
+  const adaMenu = periode !== null && layar !== 'tutup-periode' && layar !== 'ubah-periode';
 
   return (
     <>
-      {isi}
-      {layar === 'tutup-periode' || layar === 'ubah-periode' ? null : <NavBawah aktif={layar === 'periode-baru' ? 'hari-ini' : layar} />}
-      {lembar?.jenis === 'catat' ? <LembarCatat periode={periode} ubahId={lembar.ubahId} tanggal={lembar.tanggal} onTutup={tutupLembar} /> : null}
-      {lembar?.jenis === 'uang-masuk' ? <LembarUangMasuk periode={periode} onTutup={tutupLembar} /> : null}
-      {lembar?.jenis === 'transfer' ? <LembarTransfer onTutup={tutupLembar} /> : null}
-      {lembar?.jenis === 'tutup-hari' ? (
+      <div className={adaMenu ? 'lg:pl-64' : undefined}>{isi}</div>
+      {adaMenu ? <NavUtama aktif={layar === 'periode-baru' ? 'hari-ini' : layar} /> : null}
+      {periode && lembar?.jenis === 'catat' ? (
+        <LembarCatat periode={periode} ubahId={lembar.ubahId} tanggal={lembar.tanggal} onTutup={tutupLembar} />
+      ) : null}
+      {periode && lembar?.jenis === 'uang-masuk' ? <LembarUangMasuk periode={periode} onTutup={tutupLembar} /> : null}
+      {periode && lembar?.jenis === 'transfer' ? <LembarTransfer onTutup={tutupLembar} /> : null}
+      {periode && lembar?.jenis === 'tutup-hari' ? (
         <LembarTutupHari
           periode={periode}
           manual={lembar.manual}

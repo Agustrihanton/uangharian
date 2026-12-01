@@ -22,6 +22,9 @@ export const KETERANGAN = 'text-sm text-redup';
 /** Kolom halaman: satu kolom sempit di tengah (lihat DESIGN.md, Layout). */
 export const KOLOM = 'mx-auto w-full max-w-[30rem] px-4';
 
+/** Kolom layar utama dan wizard: sama dengan `KOLOM` di HP, melebar di layar komputer untuk tata dua kolom. */
+export const KOLOM_LEBAR = 'mx-auto w-full max-w-[30rem] px-4 lg:max-w-[68rem] lg:px-10';
+
 export const JUDUL_LAYAR = 'text-[1.375rem] font-bold leading-tight';
 
 export const JUDUL_BAGIAN = 'text-[1.0625rem] font-bold';

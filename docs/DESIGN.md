@@ -83,6 +83,26 @@ Fokus keyboard memakai garis 2px warna `tinta` dengan jarak 2px.
 - **Target sentuh** minimal 44px, tombol utama 56px, dan tombol keypad 56px.
 - **Bayangan lembut** hanya pada tombol utama landing, contoh layar HP, dan lembar bawah.
 
+## Layout
+
+Satu kode untuk HP dan komputer. Batasnya `lg` (1024px): di bawah itu tampilan HP, di atasnya tampilan komputer. Tablet tetap memakai tampilan HP di tengah layar.
+
+- **HP: satu kolom sempit** (`KOLOM`, maksimal 30rem) dan menu di bawah. Alasan: dipegang satu tangan, jempol dekat menu.
+- **Komputer: menu menjadi kolom kiri** (lebar 16rem) dengan maskot dan nama aplikasi. Isi memakai `KOLOM_LEBAR` (maksimal 68rem) dan dibagi dua kolom. Alasan: layar lebar kosong bila isinya tetap 30rem.
+  - Hari ini: jatah dan tombol catat di kartu kiri, catatan hari ini dan "Sampai gajian" di kanan.
+  - Amplop: tagihan di kiri, amplop di kanan. Celengan: saldo di kiri, riwayat di kanan. Atur: backup di kiri, pengingat dan hapus di kanan.
+- **Lembar bawah** di komputer muncul sebagai kotak di tengah layar, bukan dari bawah.
+
+### Form periode bertahap (stepper)
+
+Atur uang sampai gajian, ubah periode, dan tutup periode diisi per langkah: Uang masuk, Tagihan, Amplop, Nabung, lalu Cek dan simpan. Tutup periode punya satu langkah di depan: Sisa uang. Alasan: satu layar panjang berisi semua isian terasa berat di HP.
+
+- Satu langkah, satu judul `h1`. Nama alurnya ditulis kecil di atas judul.
+- **Lanjut nonaktif** selama isian langkah itu belum lengkap, dan alasannya tertulis tepat di atas tombol. Baris yang sama sekali kosong boleh dilewati.
+- **Jatah per hari selalu terlihat**: di HP di bilah bawah yang menempel, di komputer di kartu kanan bersama ringkasan sementara.
+- **Stepper**: di HP berupa bulatan bernomor di atas judul; di komputer berupa daftar bernama di kolom kanan yang ikut bergulir. Langkah yang sudah lewat, dan langkah berikutnya yang isian sebelumnya sudah lengkap, bisa diketuk untuk pindah ke sana.
+- Tombol kembali HP mundur satu langkah, sama dengan tombol Kembali di layar.
+
 ## Motif identitas
 
 - **Maskot celengan babi** dengan koin bergambar hati (`src/ui/komponen/maskot.tsx`), digambar sebagai SVG inline. Maskot muncul di header landing, contoh layar, ajakan penutup, layar pertama aplikasi, ikon PWA, dan gambar berbagi. Maskot ini selalu dekoratif (`aria-hidden`).

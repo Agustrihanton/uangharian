@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { ubahPeriode, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { formatTanggal } from '../format';
+import { apakahLangkahIsi, batasLangkah, galatSemuaLangkah, isiUntukUbah, keInput, type IsiForm } from '../isi-periode';
 import { gantiLayar, useLangkah } from '../navigasi';
 import { pratinjauUbahPeriode } from '../pratinjau';
 import { TautanKembali } from './keadaan';
-import { FormPeriode, isiUntukUbah, keInput, RingkasanAlokasi, type IsiForm } from './periode-form';
+import { FormPeriode, RingkasanAlokasi } from './periode-form';
 
-const LANGKAH = ['isi', 'cek'] as const;
+const LANGKAH = ['uang', 'tagihan', 'amplop', 'nabung', 'cek'] as const;
+const ALUR = 'Ubah periode ini';
 
 /**
  * Ubah susunan periode yang sedang berjalan: uang masuk, tanggal, tagihan, amplop, dan nabung.
@@ -18,7 +20,6 @@ const LANGKAH = ['isi', 'cek'] as const;
 export function LayarUbahPeriode({ periode }: { periode: Periode }) {
   const d = useData();
   const [isi, setIsi] = useState<IsiForm>(() => isiUntukUbah(periode));
-  const [langkah, setLangkah] = useLangkah('ubah-periode', LANGKAH);
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
 
@@ -26,6 +27,14 @@ export function LayarUbahPeriode({ periode }: { periode: Periode }) {
   const pratinjau = hasilInput.ok
     ? pratinjauUbahPeriode(d.data, periode.id, hasilInput.input, d.hariIni)
     : { ok: false as const, pesan: hasilInput.pesan, alokasi: null };
+  const galatLangkah = galatSemuaLangkah(isi, pratinjau);
+  const batas = batasLangkah(LANGKAH, galatLangkah);
+  const [langkah, setLangkah] = useLangkah('ubah-periode', LANGKAH, batas);
+
+  const pindah = (l: (typeof LANGKAH)[number]) => {
+    setGalat(null);
+    setLangkah(l);
+  };
 
   async function simpan() {
     if (!hasilInput.ok) return;
@@ -44,10 +53,18 @@ export function LayarUbahPeriode({ periode }: { periode: Periode }) {
     }
   }
 
+  const atas = <TautanKembali label="Batal" />;
+
   if (langkah === 'cek' && hasilInput.ok && pratinjau.ok) {
     const tanggal = pratinjau.tanggalJatah ?? hasilInput.input.mulai;
     return (
       <RingkasanAlokasi
+        atas={atas}
+        alur={ALUR}
+        urutan={LANGKAH}
+        aktif="cek"
+        onPindah={pindah}
+        bolehSampai={batas}
         input={hasilInput.input}
         alokasi={pratinjau.alokasi}
         jatahAwal={pratinjau.jatahAwal}
@@ -59,27 +76,26 @@ export function LayarUbahPeriode({ periode }: { periode: Periode }) {
         labelJatah={tanggal === d.hariIni ? 'Jatah hari ini jadi' : `Jatah ${formatTanggal(tanggal, d.hariIni)} jadi`}
         keteranganJatah={`Dihitung dari uang harian yang tersisa dibagi sisa hari sampai ${formatTanggal(pratinjau.alokasi.akhir, d.hariIni)}.`}
         onSimpan={simpan}
-        onUbah={() => {
-          setGalat(null);
-          setLangkah('isi');
-        }}
+        onUbah={() => pindah('nabung')}
       />
     );
   }
 
+  const langkahIsi = apakahLangkahIsi(langkah) ? langkah : 'uang';
   return (
     <FormPeriode
-      atas={<TautanKembali />}
-      judul="Ubah periode ini"
+      atas={atas}
+      alur={ALUR}
       pengantar="Ubah uang masuk, tanggal, tagihan, atau amplop. Catatan belanja tetap aman, dan jatah dihitung ulang mulai hari ini."
+      langkah={langkahIsi}
+      urutan={LANGKAH}
+      onPindah={pindah}
+      bolehSampai={batas}
+      galat={galatLangkah[langkahIsi]}
       isi={isi}
       setIsi={setIsi}
       pratinjau={pratinjau}
-      labelLanjut="Lanjut, cek perubahannya"
-      onLanjut={() => {
-        setGalat(null);
-        setLangkah('cek');
-      }}
+      labelCek="Cek perubahannya"
     />
   );
 }

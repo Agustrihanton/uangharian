@@ -12,6 +12,7 @@ import {
   type DataAnggaran,
   type InputPeriode,
   type InputUbahPeriode,
+  type KodeGalat,
   type PilihanTutupPeriode,
   type Tanggal,
   type Transaksi,
@@ -20,15 +21,18 @@ import { META_PRATINJAU } from './data/waktu';
 
 export type Pratinjau =
   | { ok: true; alokasi: Alokasi; jatahAwal: number; sisaDibawa: number }
-  /** `alokasi` terisi bila input lengkap tapi alokasinya melebihi uang masuk. */
-  | { ok: false; pesan: string; alokasi: Alokasi | null };
+  /**
+   * `alokasi` terisi bila input lengkap tapi alokasinya melebihi uang masuk. `kode` dari mesin hitung
+   * dipakai wizard untuk menampilkan galat di langkah tempat isiannya.
+   */
+  | { ok: false; pesan: string; alokasi: Alokasi | null; kode?: KodeGalat };
 
 /** Pratinjau periode pertama (atau periode baru tanpa tutup periode). */
 export function pratinjauPeriode(input: InputPeriode): Pratinjau {
   const alokasi = hitungAlokasi(input);
-  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, alokasi: null };
+  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, kode: alokasi.kode, alokasi: null };
   const hasil = buatPeriode(input, [], META_PRATINJAU);
-  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, alokasi: alokasi.nilai };
+  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, kode: hasil.kode, alokasi: alokasi.nilai };
   const jatah = hitungJatahHari(hasil.nilai.periode, [], hasil.nilai.periode.mulai);
   return {
     ok: true,
@@ -47,9 +51,9 @@ export function pratinjauTutupPeriode(
   hariIni: Tanggal,
 ): Pratinjau {
   const alokasi = hitungAlokasi(input);
-  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, alokasi: null };
+  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, kode: alokasi.kode, alokasi: null };
   const hasil = tutupPeriode(data, periodeId, pilihan, input, hariIni, META_PRATINJAU);
-  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, alokasi: alokasi.nilai };
+  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, kode: hasil.kode, alokasi: alokasi.nilai };
   const { periodeBaru, transaksi, alokasiBaru } = hasil.nilai;
   const milikBaru: Transaksi[] = transaksi.filter((t) => t.periodeId === periodeBaru.id);
   const jatah = hitungJatahHari(periodeBaru, milikBaru, periodeBaru.mulai);
@@ -73,9 +77,9 @@ export function pratinjauUbahPeriode(
   hariIni: Tanggal,
 ): Pratinjau & { tanggalJatah?: Tanggal } {
   const alokasi = hitungAlokasi(input);
-  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, alokasi: null };
+  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, kode: alokasi.kode, alokasi: null };
   const hasil = ubahPeriode(data, periodeId, input, META_PRATINJAU);
-  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, alokasi: alokasi.nilai };
+  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, kode: hasil.kode, alokasi: alokasi.nilai };
   const { periode, transaksi } = hasil.nilai;
   const semua = data.transaksi.map((t) => transaksi.find((x) => x.id === t.id) ?? t);
   const akhir = akhirPeriode(periode);

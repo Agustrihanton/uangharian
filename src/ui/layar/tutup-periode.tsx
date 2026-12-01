@@ -10,21 +10,23 @@ import {
   type PilihanTutupPeriode,
 } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
-import { gantiLayar, useLangkah } from '../navigasi';
-import { bulanDepan, formatTanggal, hashUntuk } from '../format';
-import { JUDUL_LAYAR, KETERANGAN, KOLOM, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { bulanDepan, formatTanggal } from '../format';
+import { apakahLangkahIsi, batasLangkah, galatSemuaLangkah, isiAwal, isiDariPeriode, keInput, type IsiForm } from '../isi-periode';
+import { JUDUL_LAYAR, KOLOM, TOMBOL_TEKS } from '../komponen/gaya';
 import { InputRupiah } from '../komponen/input-rupiah';
+import { BilahLangkah, KerangkaWizard } from '../komponen/wizard';
+import { gantiLayar, useLangkah } from '../navigasi';
 import { pratinjauTutupPeriode, type Pratinjau } from '../pratinjau';
 import { TautanKembali } from './keadaan';
-import { FormPeriode, isiAwal, isiDariPeriode, keInput, RingkasanAlokasi, type IsiForm } from './periode-form';
+import { FormPeriode, labelLangkah, RingkasanAlokasi } from './periode-form';
 
-const LANGKAH = ['sisa', 'isi', 'cek'] as const;
+const LANGKAH = ['sisa', 'uang', 'tagihan', 'amplop', 'nabung', 'cek'] as const;
+const ALUR = 'Tutup periode dan mulai baru';
 
 /** Akhir periode: sisihkan sisa ke celengan, lalu atur periode baru. Semua tersimpan sekaligus. */
 export function LayarTutupPeriode({ periode }: { periode: Periode }) {
   const d = useData();
   const ringkasan = ringkasanTutupPeriode(periode, d.data.transaksi, d.hariIni);
-  const [langkah, setLangkah] = useLangkah('tutup-periode', LANGKAH);
   const [harian, setHarian] = useState<number | null>(() => Math.max(ringkasan.sisaHarian, 0));
   const [amplop, setAmplop] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(ringkasan.amplop.map((a) => [a.amplopId, Math.max(a.sisa, 0)])),
@@ -34,19 +36,6 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
   );
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
-
-  if (!perluTutupPeriode(periode, d.hariIni)) {
-    return (
-      <main className={`${KOLOM} pt-4 pb-12`}>
-        <TautanKembali />
-        <h1 className={`${JUDUL_LAYAR} mt-2`}>Periode masih berjalan</h1>
-        <p className="mt-3">
-          Periode ini berakhir {formatTanggal(ringkasan.akhir, d.hariIni)}. Tutup periode bisa dilakukan mulai hari gajian,{' '}
-          {formatTanggal(periode.gajianBerikutnya, d.hariIni)}.
-        </p>
-      </main>
-    );
-  }
 
   const pilihan: PilihanTutupPeriode = {
     harianDicelengin: harian ?? 0,
@@ -72,6 +61,28 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
       })),
   ];
   const kelebihan = sisaPositif.find((s) => (s.nilai ?? 0) > s.sisa);
+  const galatSisa = kelebihan ? `Nominal celengin ${kelebihan.nama.toLowerCase()} lebih besar dari sisanya.` : null;
+  const galatLangkah = { sisa: galatSisa, ...galatSemuaLangkah(isi, pratinjau) };
+  const batas = batasLangkah(LANGKAH, galatLangkah);
+  const [langkah, setLangkah] = useLangkah('tutup-periode', LANGKAH, batas);
+
+  const pindah = (l: (typeof LANGKAH)[number]) => {
+    setGalat(null);
+    setLangkah(l);
+  };
+
+  if (!perluTutupPeriode(periode, d.hariIni)) {
+    return (
+      <main className={`${KOLOM} pt-4 pb-12`}>
+        <TautanKembali />
+        <h1 className={`${JUDUL_LAYAR} mt-2`}>Periode masih berjalan</h1>
+        <p className="mt-3">
+          Periode ini berakhir {formatTanggal(ringkasan.akhir, d.hariIni)}. Tutup periode bisa dilakukan mulai hari gajian,{' '}
+          {formatTanggal(periode.gajianBerikutnya, d.hariIni)}.
+        </p>
+      </main>
+    );
+  }
 
   async function simpan() {
     if (!hasilInput.ok) return;
@@ -91,9 +102,17 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
     }
   }
 
+  const atas = <TautanKembali label="Batal" />;
+
   if (langkah === 'cek' && hasilInput.ok && pratinjau.ok) {
     return (
       <RingkasanAlokasi
+        atas={atas}
+        alur={ALUR}
+        urutan={LANGKAH}
+        aktif="cek"
+        onPindah={pindah}
+        bolehSampai={batas}
         input={hasilInput.input}
         alokasi={pratinjau.alokasi}
         jatahAwal={pratinjau.jatahAwal}
@@ -102,45 +121,57 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
         menyimpan={menyimpan}
         labelSimpan="Tutup periode lama dan mulai"
         onSimpan={simpan}
-        onUbah={() => {
-          setGalat(null);
-          setLangkah('isi');
-        }}
+        onUbah={() => pindah('nabung')}
       />
     );
   }
 
-  if (langkah === 'isi') {
+  if (apakahLangkahIsi(langkah)) {
     return (
       <FormPeriode
-        atas={
-          <button type="button" className={`${TOMBOL_TEKS} -ml-1`} onClick={() => setLangkah('sisa')}>
-            Kembali ke sisa uang
-          </button>
-        }
-        judul="Atur uang gajian baru"
+        atas={atas}
+        alur={ALUR}
         pengantar="Tagihan dan amplop sudah disalin dari periode lalu. Ubah yang berbeda bulan ini."
+        langkah={langkah}
+        urutan={LANGKAH}
+        onPindah={pindah}
+        bolehSampai={batas}
+        galat={galatLangkah[langkah]}
         isi={isi}
         setIsi={setIsi}
         pratinjau={pratinjau}
         minMulai={periode.gajianBerikutnya}
-        labelLanjut="Lanjut, cek rinciannya"
-        onLanjut={() => {
-          setGalat(null);
-          setLangkah('cek');
-        }}
+        labelCek="Cek rinciannya"
       />
     );
   }
 
   return (
-    <main className={`${KOLOM} pt-4 pb-12`}>
-      <TautanKembali />
-      <h1 className={`${JUDUL_LAYAR} mt-2`}>Sisa uang periode ini</h1>
-      <p className="mt-2 text-redup">
-        Periode {formatTanggal(periode.mulai, d.hariIni)} sampai {formatTanggal(ringkasan.akhir, d.hariIni)} sudah selesai.
-      </p>
-
+    <KerangkaWizard
+      atas={atas}
+      alur={ALUR}
+      urutan={LANGKAH}
+      aktif="sisa"
+      label={labelLangkah}
+      onPindah={pindah}
+      bolehSampai={batas}
+      judul="Sisa uang periode ini"
+      pengantar={`Periode ${formatTanggal(periode.mulai, d.hariIni)} sampai ${formatTanggal(ringkasan.akhir, d.hariIni)} sudah selesai.`}
+      sisi={
+        <BilahLangkah
+          status={
+            galatSisa ? (
+              <p className="leading-snug font-semibold">{galatSisa}</p>
+            ) : (
+              <p className="leading-snug text-redup">Belum ada yang disimpan sampai langkah terakhir.</p>
+            )
+          }
+          labelLanjut="Lanjut"
+          bisaLanjut={galatSisa === null}
+          onLanjut={() => pindah('uang')}
+        />
+      }
+    >
       {sisaPositif.length === 0 ? (
         <p className="mt-6">Tidak ada sisa uang harian atau amplop. Lanjut atur uang gajian yang baru.</p>
       ) : (
@@ -155,7 +186,7 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
                   <span className="min-w-0 font-semibold break-words">{s.nama}</span>
                   <span className="angka shrink-0">sisa {formatRupiah(s.sisa)}</span>
                 </div>
-                <div className="mt-2">
+                <div className="mt-2 lg:max-w-[24rem]">
                   <InputRupiah
                     id={`celengin-${s.kunci}`}
                     label={`Dicelengin dari ${s.nama.toLowerCase()}`}
@@ -181,24 +212,6 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
           </ul>
         </>
       )}
-
-      {kelebihan ? (
-        <p role="alert" className="mt-4 rounded-xl bg-catatan px-3 py-2">
-          Nominal celengin {kelebihan.nama.toLowerCase()} lebih besar dari sisanya.
-        </p>
-      ) : null}
-
-      <p className={`mt-6 ${KETERANGAN}`}>Belum ada yang disimpan sampai langkah terakhir.</p>
-      <button
-        type="button"
-        className={`${TOMBOL_UTAMA} mt-3`}
-        disabled={Boolean(kelebihan)}
-        onClick={() => {
-          setLangkah('isi');
-        }}
-      >
-        Lanjut atur gajian baru
-      </button>
-    </main>
+    </KerangkaWizard>
   );
 }

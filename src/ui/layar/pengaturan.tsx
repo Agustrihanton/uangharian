@@ -14,7 +14,7 @@ import {
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
 import { umumkanPerubahan, useData } from '../data/penyedia-data';
 import { formatTanggal, hashUntuk } from '../format';
-import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -196,160 +196,168 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
   const transaksiAktifImpor = calonImpor ? calonImpor.isi.transaksi.filter((t) => !t.dihapusPada).length : 0;
 
   return (
-    <main className={`${KOLOM} pt-6 pb-32`}>
+    <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:pt-10 lg:pb-16`}>
       {adaPeriode ? null : <TautanKembali />}
       <h1 className={`${JUDUL_LAYAR} ${adaPeriode ? '' : 'mt-2'}`}>Atur</h1>
 
-      {d.periode ? (
-        <section className="mt-8" aria-labelledby={`${id}-periode`}>
-          <h2 id={`${id}-periode`} className={JUDUL_BAGIAN}>
-            Periode ini
-          </h2>
-          <p className={`mt-1 ${KETERANGAN}`}>
-            {formatTanggal(d.periode.mulai, d.hariIni)} sampai {formatTanggal(akhirPeriode(d.periode), d.hariIni)}. Salah isi uang masuk,
-            tanggal, tagihan, atau amplop? Ubah di sini tanpa menghapus catatan belanja.
-          </p>
-          <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-3 w-full`}>
-            Ubah periode ini
-          </a>
-        </section>
-      ) : null}
+      {/* Di komputer: data dan backup di kiri, pengingat dan hapus di kanan. */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
+        <div>
+          {d.periode ? (
+            <section className="mt-8" aria-labelledby={`${id}-periode`}>
+              <h2 id={`${id}-periode`} className={JUDUL_BAGIAN}>
+                Periode ini
+              </h2>
+              <p className={`mt-1 ${KETERANGAN}`}>
+                {formatTanggal(d.periode.mulai, d.hariIni)} sampai {formatTanggal(akhirPeriode(d.periode), d.hariIni)}. Salah isi uang masuk,
+                tanggal, tagihan, atau amplop? Ubah di sini tanpa menghapus catatan belanja.
+              </p>
+              <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-3 w-full`}>
+                Ubah periode ini
+              </a>
+            </section>
+          ) : null}
 
-      <section className="mt-8" aria-labelledby={`${id}-backup`}>
-        <h2 id={`${id}-backup`} className={JUDUL_BAGIAN}>
-          Backup catatan
-        </h2>
-        <p className={`mt-1 ${KETERANGAN}`}>
-          {d.pengaturan.backupTerakhir
-            ? `Backup terakhir ${formatTanggal(d.pengaturan.backupTerakhir, d.hariIni)}.`
-            : 'Belum pernah backup.'}{' '}
-          Catatan hanya ada di HP ini; file backup menyelamatkannya kalau HP rusak atau ganti HP.
-        </p>
-        <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={ekspor} disabled={sibuk || !adaData}>
-          Simpan file backup
-        </button>
-        {!adaData ? <p className={`mt-1 ${KETERANGAN}`}>Belum ada catatan untuk di-backup.</p> : null}
-        <KotakPesan pesan={pesanBackup} />
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-pulihkan`}>
-        <h2 id={`${id}-pulihkan`} className={JUDUL_BAGIAN}>
-          Pulihkan dari file backup
-        </h2>
-        <p className={`mt-1 ${KETERANGAN}`}>
-          Pilih file yang namanya diawali uang-harian-backup (atau jatah-harian-backup untuk file lama). Isinya dicek dulu sebelum apa pun diganti.
-        </p>
-        <input
-          id={`${id}-file`}
-          type="file"
-          accept=".json,application/json,text/plain,application/octet-stream"
-          className="pemilih-file sr-only"
-          onChange={(e) => void pilihFile(e)}
-        />
-        <label htmlFor={`${id}-file`} className={`${TOMBOL_KEDUA} mt-3 w-full`}>
-          Pilih file backup
-        </label>
-        {calonImpor ? (
-          <div className="mt-3 rounded-2xl border border-garis-kuat p-4">
-            <p className="font-semibold break-words">{calonImpor.namaFile}</p>
-            <p className={KETERANGAN}>
-              {calonImpor.isi.diekspor ? `Dibuat ${formatTanggal(calonImpor.isi.diekspor.slice(0, 10), d.hariIni)}. ` : ''}
-              Berisi {calonImpor.isi.periode.length} periode dan {transaksiAktifImpor} catatan.
+          <section className="mt-8" aria-labelledby={`${id}-backup`}>
+            <h2 id={`${id}-backup`} className={JUDUL_BAGIAN}>
+              Backup catatan
+            </h2>
+            <p className={`mt-1 ${KETERANGAN}`}>
+              {d.pengaturan.backupTerakhir
+                ? `Backup terakhir ${formatTanggal(d.pengaturan.backupTerakhir, d.hariIni)}.`
+                : 'Belum pernah backup.'}{' '}
+              Catatan hanya ada di HP ini; file backup menyelamatkannya kalau HP rusak atau ganti HP.
             </p>
-            <p className="mt-3">
-              {adaData
-                ? 'Semua data di HP ini akan diganti dengan isi file ini.'
-                : 'Isi file ini akan dipakai di HP ini.'}
-            </p>
-            <div className="mt-3 grid gap-2">
-              <button type="button" className={TOMBOL_UTAMA} onClick={impor} disabled={sibuk}>
-                {adaData ? 'Ganti semua data di HP ini' : 'Pulihkan'}
-              </button>
-              <button type="button" className={TOMBOL_KEDUA} onClick={() => setCalonImpor(null)} disabled={sibuk}>
-                Batal
-              </button>
-            </div>
-          </div>
-        ) : null}
-        <KotakPesan pesan={pesanImpor} />
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-pengingat`}>
-        <h2 id={`${id}-pengingat`} className={JUDUL_BAGIAN}>
-          Pengingat tutup hari
-        </h2>
-        <p className={`mt-1 ${KETERANGAN}`}>
-          Aplikasi ini tidak bisa mengirim notifikasi. Sebagai gantinya, pasang acara harian di kalender HP.
-        </p>
-        <div className="mt-3 max-w-[12rem]">
-          <label htmlFor={`${id}-jam`} className={LABEL}>
-            Jam pengingat
-          </label>
-          <input id={`${id}-jam`} type="time" value={jam} onChange={(e) => void simpanJam(e.target.value)} className={INPUT} />
-        </div>
-        <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={unduhPengingat} disabled={!apakahJam(jam)}>
-          Unduh file pengingat kalender
-        </button>
-        <KotakPesan pesan={pesanJam} />
-        <div className="mt-4 rounded-2xl bg-permukaan px-4 py-3">
-          <p className="font-semibold">Cara memasang</p>
-          <ol className="mt-1 list-decimal space-y-1 pl-5">
-            <li>Unduh filenya, lalu buka dari notifikasi unduhan atau aplikasi File.</li>
-            <li>Pilih aplikasi kalender (Google Kalender, Samsung Kalender, atau Kalender di iPhone), lalu simpan.</li>
-            <li>Bila HP tidak menawarkan kalender, buka calendar.google.com di komputer: Setelan, Impor, lalu pilih file ini.</li>
-          </ol>
-          <p className={`mt-2 ${KETERANGAN}`}>
-            Ganti jam lalu unduh dan buka lagi untuk memperbarui acara yang sama. Langkahnya bisa sedikit berbeda di tiap HP.
-          </p>
-        </div>
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-simpan`}>
-        <h2 id={`${id}-simpan`} className={JUDUL_BAGIAN}>
-          Penyimpanan
-        </h2>
-        <p className={`mt-1 ${KETERANGAN}`}>
-          {d.persisten
-            ? 'Browser sudah menjaga catatan ini supaya tidak terhapus otomatis.'
-            : 'Browser belum menjamin catatan tidak terhapus saat memori HP penuh. Backup rutin supaya aman.'}
-        </p>
-      </section>
-
-      <section className="mt-10" aria-labelledby={`${id}-hapus`}>
-        <h2 id={`${id}-hapus`} className={JUDUL_BAGIAN}>
-          Hapus semua data
-        </h2>
-        {tanyaHapus ? (
-          <div className="mt-3 rounded-2xl border-2 border-tinta p-4">
-            <p className="font-semibold">Hapus semua periode, catatan, dan celengan di HP ini?</p>
-            <p className="mt-1">Ini tidak bisa dibatalkan. Simpan file backup dulu bila masih perlu.</p>
-            <div className="mt-3 grid gap-2">
-              <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(false)} disabled={sibuk}>
-                Batal
-              </button>
-              <button type="button" className={`${TOMBOL_KEDUA} border-2 border-tinta`} onClick={hapusSemua} disabled={sibuk}>
-                Ya, hapus semuanya
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <p className={`mt-1 ${KETERANGAN}`}>Untuk mulai dari nol atau sebelum memberikan HP ke orang lain.</p>
-            <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={() => setTanyaHapus(true)} disabled={!adaData}>
-              Hapus semua data
+            <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={ekspor} disabled={sibuk || !adaData}>
+              Simpan file backup
             </button>
-          </>
-        )}
-      </section>
+            {!adaData ? <p className={`mt-1 ${KETERANGAN}`}>Belum ada catatan untuk di-backup.</p> : null}
+            <KotakPesan pesan={pesanBackup} />
+          </section>
 
-      <nav aria-label="Tentang aplikasi" className="mt-10 flex flex-wrap gap-x-6">
-        <a href="/" className={TOMBOL_TEKS}>
-          Tentang Uang Harian
-        </a>
-        <a href="/privasi/" className={TOMBOL_TEKS}>
-          Kebijakan privasi
-        </a>
-      </nav>
+          <section className="mt-10" aria-labelledby={`${id}-pulihkan`}>
+            <h2 id={`${id}-pulihkan`} className={JUDUL_BAGIAN}>
+              Pulihkan dari file backup
+            </h2>
+            <p className={`mt-1 ${KETERANGAN}`}>
+              Pilih file yang namanya diawali uang-harian-backup (atau jatah-harian-backup untuk file lama). Isinya dicek dulu sebelum apa pun diganti.
+            </p>
+            <input
+              id={`${id}-file`}
+              type="file"
+              accept=".json,application/json,text/plain,application/octet-stream"
+              className="pemilih-file sr-only"
+              onChange={(e) => void pilihFile(e)}
+            />
+            <label htmlFor={`${id}-file`} className={`${TOMBOL_KEDUA} mt-3 w-full`}>
+              Pilih file backup
+            </label>
+            {calonImpor ? (
+              <div className="mt-3 rounded-2xl border border-garis-kuat p-4">
+                <p className="font-semibold break-words">{calonImpor.namaFile}</p>
+                <p className={KETERANGAN}>
+                  {calonImpor.isi.diekspor ? `Dibuat ${formatTanggal(calonImpor.isi.diekspor.slice(0, 10), d.hariIni)}. ` : ''}
+                  Berisi {calonImpor.isi.periode.length} periode dan {transaksiAktifImpor} catatan.
+                </p>
+                <p className="mt-3">
+                  {adaData
+                    ? 'Semua data di HP ini akan diganti dengan isi file ini.'
+                    : 'Isi file ini akan dipakai di HP ini.'}
+                </p>
+                <div className="mt-3 grid gap-2">
+                  <button type="button" className={TOMBOL_UTAMA} onClick={impor} disabled={sibuk}>
+                    {adaData ? 'Ganti semua data di HP ini' : 'Pulihkan'}
+                  </button>
+                  <button type="button" className={TOMBOL_KEDUA} onClick={() => setCalonImpor(null)} disabled={sibuk}>
+                    Batal
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            <KotakPesan pesan={pesanImpor} />
+          </section>
+
+        </div>
+
+        <div>
+          <section className="mt-10 lg:mt-8" aria-labelledby={`${id}-pengingat`}>
+            <h2 id={`${id}-pengingat`} className={JUDUL_BAGIAN}>
+              Pengingat tutup hari
+            </h2>
+            <p className={`mt-1 ${KETERANGAN}`}>
+              Aplikasi ini tidak bisa mengirim notifikasi. Sebagai gantinya, pasang acara harian di kalender HP.
+            </p>
+            <div className="mt-3 max-w-[12rem]">
+              <label htmlFor={`${id}-jam`} className={LABEL}>
+                Jam pengingat
+              </label>
+              <input id={`${id}-jam`} type="time" value={jam} onChange={(e) => void simpanJam(e.target.value)} className={INPUT} />
+            </div>
+            <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={unduhPengingat} disabled={!apakahJam(jam)}>
+              Unduh file pengingat kalender
+            </button>
+            <KotakPesan pesan={pesanJam} />
+            <div className="mt-4 rounded-2xl bg-permukaan px-4 py-3">
+              <p className="font-semibold">Cara memasang</p>
+              <ol className="mt-1 list-decimal space-y-1 pl-5">
+                <li>Unduh filenya, lalu buka dari notifikasi unduhan atau aplikasi File.</li>
+                <li>Pilih aplikasi kalender (Google Kalender, Samsung Kalender, atau Kalender di iPhone), lalu simpan.</li>
+                <li>Bila HP tidak menawarkan kalender, buka calendar.google.com di komputer: Setelan, Impor, lalu pilih file ini.</li>
+              </ol>
+              <p className={`mt-2 ${KETERANGAN}`}>
+                Ganti jam lalu unduh dan buka lagi untuk memperbarui acara yang sama. Langkahnya bisa sedikit berbeda di tiap HP.
+              </p>
+            </div>
+          </section>
+
+          <section className="mt-10" aria-labelledby={`${id}-simpan`}>
+            <h2 id={`${id}-simpan`} className={JUDUL_BAGIAN}>
+              Penyimpanan
+            </h2>
+            <p className={`mt-1 ${KETERANGAN}`}>
+              {d.persisten
+                ? 'Browser sudah menjaga catatan ini supaya tidak terhapus otomatis.'
+                : 'Browser belum menjamin catatan tidak terhapus saat memori HP penuh. Backup rutin supaya aman.'}
+            </p>
+          </section>
+
+          <section className="mt-10" aria-labelledby={`${id}-hapus`}>
+            <h2 id={`${id}-hapus`} className={JUDUL_BAGIAN}>
+              Hapus semua data
+            </h2>
+            {tanyaHapus ? (
+              <div className="mt-3 rounded-2xl border-2 border-tinta p-4">
+                <p className="font-semibold">Hapus semua periode, catatan, dan celengan di HP ini?</p>
+                <p className="mt-1">Ini tidak bisa dibatalkan. Simpan file backup dulu bila masih perlu.</p>
+                <div className="mt-3 grid gap-2">
+                  <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(false)} disabled={sibuk}>
+                    Batal
+                  </button>
+                  <button type="button" className={`${TOMBOL_KEDUA} border-2 border-tinta`} onClick={hapusSemua} disabled={sibuk}>
+                    Ya, hapus semuanya
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className={`mt-1 ${KETERANGAN}`}>Untuk mulai dari nol atau sebelum memberikan HP ke orang lain.</p>
+                <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={() => setTanyaHapus(true)} disabled={!adaData}>
+                  Hapus semua data
+                </button>
+              </>
+            )}
+          </section>
+
+          <nav aria-label="Tentang aplikasi" className="mt-10 flex flex-wrap gap-x-6">
+            <a href="/" className={TOMBOL_TEKS}>
+              Tentang Uang Harian
+            </a>
+            <a href="/privasi/" className={TOMBOL_TEKS}>
+              Kebijakan privasi
+            </a>
+          </nav>
+        </div>
+      </div>
     </main>
   );
 }
