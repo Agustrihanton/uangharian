@@ -19,6 +19,7 @@ import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
 import { MeterSisa } from '../komponen/meter';
 import { KETERANGAN, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
 import { jamDari, labelPos } from '../label';
 
 export type BukaLembar =
@@ -229,6 +230,20 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
                 )}
               </ul>
             )}
+            {riwayat.some((t) => t.jenis === 'pengeluaran') ? (
+              <a
+                href={tautanWhatsApp(teksRingkasanHari(periode, d.data.transaksi, d.hariIni, d.hariIni))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${TOMBOL_KEDUA} mt-3 w-full gap-2`}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z" />
+                  <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
+                </svg>
+                Kirim catatan hari ini ke WhatsApp
+              </a>
+            ) : null}
           </section>
 
           <section className="mt-10" aria-labelledby="judul-sampai-gajian">

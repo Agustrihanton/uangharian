@@ -28,7 +28,7 @@ export default function HalamanPrivasi() {
   return (
     <main className="mx-auto w-full max-w-[42rem] px-4 pt-6 pb-20 sm:px-6">
       <a
-        href="/tentang/"
+        href="/"
         className="inline-flex min-h-11 items-center font-semibold underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta"
       >
         Uang Harian
@@ -57,6 +57,14 @@ export default function HalamanPrivasi() {
           File backup (.json) dan file pengingat kalender (.ics) dibuat langsung di HP Anda dan diunduh ke HP Anda. Ke
           mana file itu disimpan atau dibagikan, misalnya Google Drive atau WhatsApp, sepenuhnya pilihan Anda dan
           mengikuti kebijakan layanan tersebut.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Kirim ke WhatsApp">
+        <p>
+          Tombol &ldquo;Kirim catatan hari ini ke WhatsApp&rdquo; membuka WhatsApp dengan ringkasan belanja hari itu yang
+          sudah terisi. Tidak ada yang terkirim sampai Anda sendiri memilih kontak dan menekan kirim. Pesan yang dikirim
+          mengikuti kebijakan privasi WhatsApp, dan kami tidak menerima salinannya.
         </p>
       </Bagian>
 
