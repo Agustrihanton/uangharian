@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFF4F6",
-  "theme_color": "#FFF4F6",
+  "background_color": "#FAF7F5",
+  "theme_color": "#FAF7F5",
   "categories": [
     "finance",
     "lifestyle",

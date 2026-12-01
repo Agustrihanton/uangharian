@@ -31,7 +31,7 @@ export function NavUtama({ aktif }: { aktif: Layar }) {
                 href={hashUntuk(t.layar)}
                 aria-current={sekarang ? 'page' : undefined}
                 className={`transisi-tekan flex min-h-14 flex-col items-center justify-center px-1 text-center text-[0.9375rem] leading-tight lg:min-h-12 lg:flex-row lg:justify-start lg:rounded-full lg:px-4 lg:text-left lg:text-base ${
-                  sekarang ? 'font-bold text-tinta lg:bg-catatan' : 'font-medium text-redup hover:text-tinta lg:hover:bg-catatan'
+                  sekarang ? 'font-bold text-tinta lg:bg-sorot' : 'font-medium text-redup hover:text-tinta lg:hover:bg-sorot'
                 }`}
               >
                 {t.label}

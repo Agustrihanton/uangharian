@@ -15,7 +15,7 @@ import {
   type LangkahIsi,
 } from '../isi-periode';
 import { AngkaRupiah } from '../komponen/angka';
-import { INPUT, KETERANGAN, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, KETERANGAN, KOTAK_GALAT, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { InputRupiah } from '../komponen/input-rupiah';
 import { CentangChip, PilihanChip } from '../komponen/pilihan';
 import { BilahLangkah, KerangkaWizard } from '../komponen/wizard';
@@ -43,7 +43,7 @@ function TombolHapusBaris({ label, onHapus }: { label: string; onHapus: () => vo
       type="button"
       onClick={onHapus}
       aria-label={label}
-      className="transisi-tekan inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-redup hover:bg-catatan hover:text-tinta"
+      className="transisi-tekan inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-redup hover:bg-sorot hover:text-tinta"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <path d="M6 6l12 12M18 6L6 18" />
@@ -440,7 +440,7 @@ export function RingkasanAlokasi<T extends string>({
       sisi={
         <div className="mt-8 lg:mt-4 lg:rounded-3xl lg:bg-permukaan lg:p-5">
           {galat ? (
-            <p role="alert" className="mb-3 rounded-xl bg-catatan px-3 py-2">
+            <p role="alert" className={`mb-3 ${KOTAK_GALAT}`}>
               {galat}
             </p>
           ) : null}

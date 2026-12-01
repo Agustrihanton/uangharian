@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { catatUangMasuk, formatRupiah, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
-import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, KETERANGAN, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip } from '../komponen/pilihan';
@@ -70,7 +70,7 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
         {catatan.trim() ? <p className={`mt-1 ${KETERANGAN}`}>Catatan: {catatan.trim()}</p> : null}
         <p className={`mt-3 ${KETERANGAN}`}>Uang masuk belum bisa diubah atau dihapus setelah disimpan, jadi cek lagi nominalnya.</p>
         {galat ? (
-          <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
             {galat}
           </p>
         ) : null}
@@ -118,7 +118,7 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
           <Keypad onTekan={tekan} />
         </div>
         {galat ? (
-          <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
             {galat}
           </p>
         ) : null}

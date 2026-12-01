@@ -13,7 +13,8 @@ import {
 import { useData } from '../data/penyedia-data';
 import { formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
-import { KETERANGAN, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { KotakStatus } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
 
 /** Jam yang dipakai tombol manual supaya hari ini ikut masuk antrean walau belum jam 19.00. */
@@ -101,7 +102,7 @@ export function LembarTutupHari({
       onTutup={onTunda}
     >
       {!jatah.ok ? (
-        <p role="alert" className="rounded-xl bg-catatan px-3 py-2">
+        <p role="alert" className={KOTAK_GALAT}>
           {jatah.pesan}
         </p>
       ) : jatah.nilai.sisaJatah > 0 ? (
@@ -114,7 +115,7 @@ export function LembarTutupHari({
             Terpakai {formatRupiah(jatah.nilai.terpakai)} dari jatah {formatRupiah(jatah.nilai.jatah)}.
           </p>
           {hariIni ? null : (
-            <div className="mt-4 rounded-xl bg-catatan px-3 py-2">
+            <div className={`mt-4 ${KOTAK_INFO}`}>
               <p className="text-sm leading-snug">Ada belanja hari itu yang belum dicatat? Catat dulu sebelum menutupnya.</p>
               <button type="button" className={TOMBOL_TEKS} onClick={() => onCatat(tanggal)} disabled={menyimpan}>
                 Catat belanja {formatTanggal(tanggal, d.hariIni)}
@@ -124,11 +125,13 @@ export function LembarTutupHari({
           {hariIni ? (
             <>
               {/* Sisa hari ini selalu dicelengin: terkumpul terpisah, jatah besok tidak ikut "naik". */}
-              <p className="mt-5 font-semibold">Sisanya masuk celengan</p>
-              <p className={KETERANGAN}>
-                Sisa tiap hari dikumpulkan di celengan, terpisah dari jatah. Bisa jadi tabungan atau uang untuk keperluan
-                sendiri. Masih mau belanja hari ini? Pilih Nanti saja.
-              </p>
+              <KotakStatus jenis="sisih" className="mt-5">
+                <p className="font-semibold">Sisanya masuk celengan</p>
+                <p className="mt-0.5 text-sm text-redup">
+                  Sisa tiap hari dikumpulkan di celengan, terpisah dari jatah. Bisa jadi tabungan atau uang untuk keperluan
+                  sendiri. Masih mau belanja hari ini? Pilih Nanti saja.
+                </p>
+              </KotakStatus>
               <div className="mt-3 grid gap-2">
                 <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('celengin')} disabled={menyimpan}>
                   Celengin {formatRupiah(jatah.nilai.sisaJatah)}
@@ -158,13 +161,16 @@ export function LembarTutupHari({
           <p className="mt-1">
             <AngkaRupiah nilai={jatah.nilai.terpakai} ukuran="keypad" />
           </p>
-          <p className="mt-3">
-            {jatah.nilai.sisaJatah < 0
-              ? `Lebih ${formatRupiah(-jatah.nilai.sisaJatah)} dari jatah ${formatRupiah(jatah.nilai.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.`
-              : jatah.nilai.saldoHabis
-                ? 'Uang harian sudah habis, jadi tidak ada sisa untuk dicelengin.'
-                : `Jatah ${hariItu} pas terpakai semua.`}
-          </p>
+          {jatah.nilai.sisaJatah < 0 ? (
+            <KotakStatus jenis="lebih" className="mt-3">
+              Lebih <strong className="angka">{formatRupiah(-jatah.nilai.sisaJatah)}</strong> dari jatah{' '}
+              {formatRupiah(jatah.nilai.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.
+            </KotakStatus>
+          ) : (
+            <p className="mt-3">
+              {jatah.nilai.saldoHabis ? 'Uang harian sudah habis, jadi tidak ada sisa untuk dicelengin.' : `Jatah ${hariItu} pas terpakai semua.`}
+            </p>
+          )}
           <div className="mt-5">
             <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('konfirmasi')} disabled={menyimpan}>
               Tutup hari
@@ -174,7 +180,7 @@ export function LembarTutupHari({
       )}
 
       {galat ? (
-        <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+        <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
           {galat}
         </p>
       ) : null}

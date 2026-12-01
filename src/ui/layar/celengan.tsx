@@ -57,7 +57,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
         </dl>
 
         {sisihan ? (
-          <section className="relative mt-6 rounded-3xl bg-catatan px-4 py-4" aria-labelledby="judul-sisihan">
+          <section className="relative mt-6 rounded-3xl bg-sisih px-4 py-4" aria-labelledby="judul-sisihan">
             <MaskotCelengan hidup className="absolute -top-6 right-3 w-20" />
             <h2 id="judul-sisihan" className="font-semibold text-redup">
               Disisihkan periode ini
