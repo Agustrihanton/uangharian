@@ -19,13 +19,44 @@ function bukaDb(): Promise<IDBDatabase> {
     return Promise.reject(new Error('Browser ini tidak mendukung penyimpanan IndexedDB.'));
   }
   return new Promise((resolve, reject) => {
+    let selesai = false;
     const req = indexedDB.open(NAMA_DB, VERSI_DB);
     req.onupgradeneeded = (event) => {
       for (let v = event.oldVersion + 1; v <= VERSI_DB; v++) DB_UPGRADES[v]?.(req.result);
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('Gagal membuka penyimpanan.'));
+    // Tab lain masih memegang versi lama dan belum melepaskannya.
+    req.onblocked = () => {
+      selesai = true;
+      reject(new Error('Uang Harian masih terbuka di tab atau jendela lain. Tutup yang lain, lalu coba lagi.'));
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      if (selesai) {
+        db.close();
+        return;
+      }
+      selesai = true;
+      // Versi baru dibuka di tab lain: lepaskan koneksi supaya upgrade skema tidak tertahan.
+      db.onversionchange = () => {
+        db.close();
+        koneksi = null;
+      };
+      // Browser bisa menutup koneksi sendiri (misalnya iOS saat aplikasi lama di latar belakang).
+      db.onclose = () => {
+        koneksi = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      selesai = true;
+      reject(req.error ?? new Error('Gagal membuka penyimpanan.'));
+    };
   });
+}
+
+/** Koneksi yang sudah tertutup melempar InvalidStateError saat membuat transaksi. */
+function koneksiTertutup(galat: unknown): boolean {
+  return galat instanceof DOMException && (galat.name === 'InvalidStateError' || galat.name === 'UnknownError');
 }
 
 let koneksi: Promise<IDBDatabase> | null = null;
@@ -56,9 +87,18 @@ export async function jalankan<T>(
   mode: IDBTransactionMode,
   kerja: (tx: IDBTransaction) => () => T,
 ): Promise<T> {
-  const db = await ambilDb();
+  let db = await ambilDb();
+  let tx: IDBTransaction;
+  try {
+    tx = db.transaction(store, mode);
+  } catch (galat) {
+    if (!koneksiTertutup(galat)) throw galat;
+    // Coba sekali lagi dengan koneksi baru.
+    koneksi = null;
+    db = await ambilDb();
+    tx = db.transaction(store, mode);
+  }
   return new Promise<T>((resolve, reject) => {
-    const tx = db.transaction(store, mode);
     let baca: () => T;
     try {
       baca = kerja(tx);

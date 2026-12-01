@@ -4,6 +4,7 @@ import {
   ambilPengaturan,
   buatTeksBackup,
   eksporBackup,
+  tandaiBackupSelesai,
   imporBackup,
   muatData,
   parseBackup,
@@ -122,6 +123,8 @@ describe('ekspor dan impor', () => {
     await ubahPengaturan({ jamPengingat: '20:00', mulaiPakai: '2026-12-01' });
 
     const { teks, namaFile } = await eksporBackup('2026-12-02T10:00:00.000Z', '2026-12-02');
+    expect((await ambilPengaturan()).backupTerakhir).toBeNull();
+    await tandaiBackupSelesai('2026-12-02');
     expect(namaFile).toBe('uang-harian-backup-2026-12-02.json');
     expect((await ambilPengaturan()).backupTerakhir).toBe('2026-12-02');
 

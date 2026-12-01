@@ -19,15 +19,35 @@ function tanggalSudahDitutup(periode: Periode, transaksi: readonly Transaksi[]):
   );
 }
 
-/** Hari kemarin sampai 7 hari ke belakang (di dalam periode) yang belum ditutup, urut dari yang terlama. */
+/**
+ * Id tetap per hari: dua tab (atau aplikasi terpasang dan tab browser) yang menutup hari yang sama
+ * menulis record yang sama, bukan dua record dengan celengin ganda.
+ */
+export function idTutupHari(periodeId: string, tanggal: Tanggal): string {
+  return `tutup-hari:${periodeId}:${tanggal}`;
+}
+
+function terakhirDitutup(tertutup: ReadonlySet<Tanggal>): Tanggal | null {
+  let hasil: Tanggal | null = null;
+  for (const t of tertutup) if (hasil === null || t > hasil) hasil = t;
+  return hasil;
+}
+
+/**
+ * Hari kemarin sampai 7 hari ke belakang (di dalam periode) yang belum ditutup, urut dari yang terlama.
+ * Hari sebelum hari terakhir yang sudah ditutup tidak ditanyakan lagi (otomatis jadi tambahan), supaya
+ * jatah hari yang sudah ditutup tidak berubah, misalnya setelah tanggal mulai periode dimundurkan.
+ */
 function hariLaluBelumDitutup(periode: Periode, transaksi: readonly Transaksi[], hariIni: Tanggal): Tanggal[] {
+  const tertutup = tanggalSudahDitutup(periode, transaksi);
+  const terakhir = terakhirDitutup(tertutup);
   const batasLama = tambahHari(hariIni, -BATAS_HARI_KE_BELAKANG);
   const kemarin = tambahHari(hariIni, -1);
   const akhir = akhirPeriode(periode);
-  const dari = periode.mulai > batasLama ? periode.mulai : batasLama;
+  let dari = periode.mulai > batasLama ? periode.mulai : batasLama;
+  if (terakhir !== null && tambahHari(terakhir, 1) > dari) dari = tambahHari(terakhir, 1);
   const sampai = akhir < kemarin ? akhir : kemarin;
   if (dari > sampai) return [];
-  const tertutup = tanggalSudahDitutup(periode, transaksi);
   return daftarTanggal(dari, sampai).filter((t) => !tertutup.has(t));
 }
 
@@ -85,8 +105,13 @@ export function tutupHari(
       `Hari lebih dari ${BATAS_HARI_KE_BELAKANG} hari lalu otomatis dianggap jadi tambahan dan tidak perlu ditutup.`,
     );
   }
-  if (tanggalSudahDitutup(periode, data.transaksi).has(input.tanggal)) {
+  const tertutup = tanggalSudahDitutup(periode, data.transaksi);
+  if (tertutup.has(input.tanggal)) {
     return gagal('HARI_SUDAH_DITUTUP', 'Hari ini sudah ditutup.');
+  }
+  const terakhir = terakhirDitutup(tertutup);
+  if (terakhir !== null && input.tanggal < terakhir) {
+    return gagal('HARI_SUDAH_DITUTUP', `Hari sesudahnya (${terakhir}) sudah ditutup, jadi hari ini otomatis jadi tambahan.`);
   }
   const sebelumnya = hariLaluBelumDitutup(periode, data.transaksi, hariIni).filter((t) => t < input.tanggal);
   if (sebelumnya.length > 0) {
@@ -105,7 +130,7 @@ export function tutupHari(
 
   // sisaJatah <= saldoAkhirHari karena jatah = floor(saldo / sisa hari), jadi celengin tidak pernah membuat pos harian minus.
   return berhasil({
-    id: meta.buatId(),
+    id: idTutupHari(periode.id, input.tanggal),
     jenis: 'tutup-hari',
     periodeId: periode.id,
     tanggal: input.tanggal,

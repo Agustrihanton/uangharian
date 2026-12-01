@@ -17,6 +17,7 @@ export {
   alokasiPeriode,
   buatPeriode,
   hitungAlokasi,
+  MAKS_HARI_PERIODE,
   nominalAmplop,
   salinSusunan,
   tandaiTagihan,
@@ -51,11 +52,13 @@ export {
   JAM_TANYA_TUTUP_HARI,
   hariBelumDitutup,
   harusTanyaTutupHari,
+  idTutupHari,
   tutupHari,
   type InputTutupHari,
 } from './tutup-hari';
 export {
   BATAS_HARI_TRANSFER,
+  kekuranganCelengan,
   perluPengingatTransfer,
   saldoCelengan,
   tandaiTransfer,

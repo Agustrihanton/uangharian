@@ -41,6 +41,9 @@ export function lipatBaris(baris: string): string {
   return potongan.join('\r\n ');
 }
 
+/** Menit sejak 2026-01-01 UTC: angka SEQUENCE tetap kecil (aman sebagai integer 32-bit) dan selalu naik. */
+const URUTAN_DASAR = Math.floor(Date.UTC(2026, 0, 1) / 60_000);
+
 function formatDtstamp(iso: string): string | null {
   const waktu = new Date(iso);
   if (Number.isNaN(waktu.getTime())) return null;
@@ -68,6 +71,8 @@ export function buatIcsTutupHari(opsi: OpsiIcsTutupHari): Hasil<string> {
     'BEGIN:VEVENT',
     `UID:${escapeTeksIcs(opsi.uid)}`,
     `DTSTAMP:${dtstamp}`,
+    // Naik setiap kali file dibuat ulang, supaya kalender memperlakukan jam baru sebagai pembaruan acara.
+    `SEQUENCE:${Math.max(0, Math.floor(Date.parse(opsi.dibuatPada) / 60_000) - URUTAN_DASAR)}`,
     `DTSTART:${dtstart}`,
     'DURATION:PT15M',
     'RRULE:FREQ=DAILY',

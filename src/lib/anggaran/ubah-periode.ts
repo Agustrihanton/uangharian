@@ -1,4 +1,4 @@
-import { saldoCelengan } from './celengan';
+import { kekuranganCelengan } from './celengan';
 import { berhasil, gagal, type Hasil } from './hasil';
 import { formatRupiah } from './nominal';
 import { akhirPeriode, hitungAlokasi, salinAturan, type Alokasi, type InputAmplop, type InputPeriode, type InputTagihan } from './periode';
@@ -60,6 +60,14 @@ export function ubahPeriode(
     );
   }
 
+  // Periode lain selalu periode yang sudah ditutup sebelum periode ini; urutan waktunya harus tetap.
+  const gajianTerakhirLain = data.periode
+    .filter((p) => p.id !== lama.id)
+    .reduce<string | null>((maks, p) => (maks === null || p.gajianBerikutnya > maks ? p.gajianBerikutnya : maks), null);
+  if (gajianTerakhirLain !== null && input.mulai < gajianTerakhirLain) {
+    return gagal('PERIODE_BERTUMPUK', `Periode ini paling cepat mulai ${gajianTerakhirLain}, setelah periode sebelumnya.`);
+  }
+
   const bertumpuk = data.periode.find(
     (p) => p.id !== lama.id && selisihHari(p.mulai, alokasi.akhir) >= 0 && selisihHari(input.mulai, akhirPeriode(p)) >= 0,
   );
@@ -70,6 +78,11 @@ export function ubahPeriode(
     );
   }
 
+  const idTagihan = input.tagihan.flatMap((t) => (t.id === undefined ? [] : [t.id]));
+  const idAmplop = input.amplop.flatMap((a) => (a.id === undefined ? [] : [a.id]));
+  if (new Set(idTagihan).size !== idTagihan.length || new Set(idAmplop).size !== idAmplop.length) {
+    return gagal('PILIHAN_TIDAK_VALID', 'Ada tagihan atau amplop yang tercantum dua kali.');
+  }
   for (const t of input.tagihan) {
     if (t.id !== undefined && !lama.tagihan.some((x) => x.id === t.id)) {
       return gagal('TAGIHAN_TIDAK_DITEMUKAN', 'Tagihan tidak ditemukan di periode ini.');
@@ -90,7 +103,11 @@ export function ubahPeriode(
   }
 
   const sisaDibawa = milik.filter((t) => apakahSisaDibawa(t, lama));
-  const tanggalCatatan = milik.filter((t) => !apakahSisaDibawa(t, lama)).map((t) => t.tanggal).sort();
+  // Transfer ke bank boleh bertanggal di luar periode (dicatat pada hari gajian sebelum tutup periode).
+  const tanggalCatatan = milik
+    .filter((t) => !apakahSisaDibawa(t, lama) && t.jenis !== 'transfer-bank')
+    .map((t) => t.tanggal)
+    .sort();
   const pertama = tanggalCatatan[0];
   const terakhir = tanggalCatatan[tanggalCatatan.length - 1];
   if (pertama !== undefined && pertama < input.mulai) {
@@ -126,8 +143,7 @@ export function ubahPeriode(
   // Nabung di depan ikut membentuk saldo celengan; menguranginya tidak boleh membuat celengan minus.
   const periodeBaru = data.periode.map((p) => (p.id === lama.id ? periode : p));
   const transaksiBaru = data.transaksi.map((t) => transaksi.find((x) => x.id === t.id) ?? t);
-  const celengan = saldoCelengan(periodeBaru, transaksiBaru);
-  const kurang = -Math.min(celengan.belumDitransfer, celengan.total, 0);
+  const kurang = kekuranganCelengan(periodeBaru, transaksiBaru) - kekuranganCelengan(data.periode, data.transaksi);
   if (kurang > 0) {
     return gagal(
       'SALDO_CELENGAN_KURANG',

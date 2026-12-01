@@ -16,6 +16,18 @@ import type {
 
 export const CATATAN_SISA_PERIODE = 'Sisa periode lalu';
 
+/** Hash 64-bit (dua FNV-1a 32-bit) untuk id yang pendek tapi tetap sama di setiap tab. */
+function idTurunan(dasar: string): string {
+  let a = 0x811c9dc5;
+  let b = 0x01000193 ^ dasar.length;
+  for (let i = 0; i < dasar.length; i++) {
+    const c = dasar.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ c, 0x5bd1e995) >>> 0;
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}
+
 /** Periode aktif yang tanggal gajiannya sudah tiba. */
 export function perluTutupPeriode(periode: Periode, hariIni: Tanggal): boolean {
   return periode.status === 'aktif' && hariIni >= periode.gajianBerikutnya;
@@ -88,6 +100,8 @@ export function tutupPeriode(
   if (!apakahNominal(pilihan.harianDicelengin, true) || pilihan.harianDicelengin > sisaHarian) {
     return gagal('NOMINAL_TIDAK_VALID', `Sisa pos harian yang bisa dicelengin 0 sampai ${formatRupiah(sisaHarian)}.`);
   }
+  const dicelenginAmplop = (amplopId: string): number =>
+    Object.hasOwn(pilihan.amplopDicelengin, amplopId) ? (pilihan.amplopDicelengin[amplopId] as number) : 0;
   for (const amplopId of Object.keys(pilihan.amplopDicelengin)) {
     if (!ringkasan.amplop.some((a) => a.amplopId === amplopId)) {
       return gagal('AMPLOP_TIDAK_DITEMUKAN', 'Amplop tidak ditemukan di periode ini.');
@@ -96,7 +110,7 @@ export function tutupPeriode(
   const amplop: PindahSisaAmplop[] = [];
   for (const a of ringkasan.amplop) {
     const sisa = Math.max(a.sisa, 0);
-    const dicelengin = pilihan.amplopDicelengin[a.amplopId] ?? 0;
+    const dicelengin = dicelenginAmplop(a.amplopId);
     if (!apakahNominal(dicelengin, true) || dicelengin > sisa) {
       return gagal('NOMINAL_TIDAK_VALID', `Sisa amplop "${a.nama}" yang bisa dicelengin 0 sampai ${formatRupiah(sisa)}.`);
     }
@@ -107,11 +121,13 @@ export function tutupPeriode(
   const lainnya = data.periode.map((p) => (p.id === periode.id ? periodeLama : p));
   const baru = buatPeriode(inputBaru, lainnya, meta);
   if (!baru.ok) return baru;
-  const periodeBaru = baru.nilai.periode;
+  // Id tetap turunan periode lama: bila dua tab menutup periode yang sama, keduanya menulis record
+  // yang sama (yang terakhir menang), bukan dua periode aktif.
+  const periodeBaru: Periode = { ...baru.nilai.periode, id: `periode-${idTurunan(periode.id)}` };
 
   const harianDibawa = sisaHarian - pilihan.harianDicelengin;
   const catatTutup: TransaksiTutupPeriode = {
-    id: meta.buatId(),
+    id: `tutup-periode:${periode.id}`,
     jenis: 'tutup-periode',
     periodeId: periode.id,
     tanggal: ringkasan.akhir,
@@ -124,7 +140,7 @@ export function tutupPeriode(
   const totalDibawa = harianDibawa + amplop.reduce((jumlah, a) => jumlah + a.dibawa, 0);
   if (totalDibawa > 0) {
     const sisaDibawa: TransaksiUangMasuk = {
-      id: meta.buatId(),
+      id: `sisa-periode:${periodeBaru.id}`,
       jenis: 'uang-masuk',
       periodeId: periodeBaru.id,
       tanggal: periodeBaru.mulai,
