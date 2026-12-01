@@ -216,7 +216,7 @@ Perubahan skema berikutnya: naikkan `VERSI_DB` di `db/koneksi.ts`, tambah langka
 |---|---|
 | `hariBelumDitutup(periode, transaksi, hariIni, jam): Tanggal[]` | Hari lalu (maksimal 7 ke belakang, dan sesudah hari terakhir yang sudah ditutup) yang belum ditutup, ditambah hari ini bila `jam >= '19:00'`. Urut dari terlama |
 | `harusTanyaTutupHari(periode, transaksi, hariIni, jam): boolean` | Tampilkan dialog tutup hari saat aplikasi dibuka |
-| `tutupHari(data, { periodeId, tanggal, pilihan }, hariIni, meta)` | `Hasil<TransaksiTutupHari>`. Bila `hitungJatahHari(...).sisaJatah > 0` pilihan harus `celengin`/`tambahan`, selain itu `konfirmasi`. Harus berurutan dari hari terlama; hari sebelum hari terakhir yang sudah ditutup ditolak. Id record tetap `idTutupHari(periodeId, tanggal)` supaya dua tab tidak menutup dua kali. Tombol manual boleh menutup hari ini kapan saja |
+| `tutupHari(data, { periodeId, tanggal, pilihan }, hariIni, meta)` | `Hasil<TransaksiTutupHari>`. Bila `hitungJatahHari(...).sisaJatah > 0`, hari ini harus `celengin` dan hari yang sudah lewat boleh `celengin`/`tambahan`; selain itu `konfirmasi`. Harus berurutan dari hari terlama; hari sebelum hari terakhir yang sudah ditutup ditolak. Id record tetap `idTutupHari(periodeId, tanggal)` supaya dua tab tidak menutup dua kali. Tombol manual boleh menutup hari ini kapan saja |
 
 Konstanta: `JAM_TANYA_TUTUP_HARI = '19:00'`, `BATAS_HARI_KE_BELAKANG = 7`.
 
@@ -337,7 +337,8 @@ Setelah menyimpan, muat ulang `data` (atau perbarui state lokal dengan record ya
 
 ```ts
 const jatah = hitungJatahHari(periode, data.transaksi, tanggal);
-// jatah.nilai.sisaJatah > 0: tawarkan "Celengin Rp X" atau "Jadi tambahan besok"
+// jatah.nilai.sisaJatah > 0 dan tanggal === hariIni: hanya "Celengin Rp X"
+// jatah.nilai.sisaJatah > 0 untuk hari yang sudah lewat: "Jadi tambahan hari berikutnya" atau "Celengin Rp X"
 // selain itu: hanya tombol konfirmasi
 const hasil = tutupHari(data, { periodeId: periode.id, tanggal, pilihan: 'celengin' }, hariIni, meta);
 if (hasil.ok) await simpanTransaksi(hasil.nilai);
@@ -392,6 +393,7 @@ Aturan BRIEF yang ambigu, beserta tafsiran yang dipakai. Semua bisa diubah di sa
 15. **Satu periode paling lama 366 hari** (`MAKS_HARI_PERIODE`), untuk menangkap salah ketik tahun dan menjaga hitungan per hari tetap ringan.
 16. **Id record tutup hari, tutup periode, periode lanjutan, dan sisa periode lalu bersifat tetap** (turunan id periode dan tanggal). Dua tab yang melakukan aksi yang sama menulis record yang sama, bukan duplikat.
 14. **Sisa pembulatan** floor terkumpul di hari terakhir periode karena sisa hari = 1 dan jatahnya = seluruh saldo.
+17. **Sisa positif hari ini hanya bisa dicelengin** (BRIEF P10), supaya sisa terkumpul terpisah dan jatah besok tidak terasa "bertambah". `tambahan` hanya untuk hari yang sudah lewat, karena belanja hari itu mungkin ada yang lupa dicatat. Menunda tutup hari ini lewat "Nanti saja" membuatnya ditanyakan besok sebagai hari lewat. (`tutup-hari.ts`)
 
 ## Keterbatasan yang diketahui
 

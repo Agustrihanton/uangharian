@@ -82,13 +82,20 @@ export function harusTanyaTutupHari(
 export interface InputTutupHari {
   periodeId: string;
   tanggal: Tanggal;
-  /** `celengin` atau `tambahan` bila sisa jatah positif; `konfirmasi` bila sisa nol atau minus. */
+  /**
+   * Sisa jatah positif: `celengin` untuk hari ini, `celengin` atau `tambahan` untuk hari yang sudah lewat.
+   * Sisa nol atau minus: `konfirmasi`.
+   */
   pilihan: PilihanTutupHari;
 }
 
 /**
  * Tutup satu hari. Hari harus ditutup berurutan dari yang terlama supaya jatah hari yang sudah
  * ditutup tidak berubah. Tombol manual boleh menutup hari ini sebelum jam 19:00.
+ *
+ * Sisa positif hari ini hanya bisa dicelengin, supaya sisa dikumpulkan terpisah dan jatah besok
+ * tetap angka biasa. `tambahan` hanya untuk hari yang sudah lewat, karena belanja hari itu
+ * mungkin ada yang lupa dicatat.
  */
 export function tutupHari(
   data: DataAnggaran,
@@ -121,8 +128,11 @@ export function tutupHari(
   const jatah = hitungJatahHari(periode, data.transaksi, input.tanggal);
   if (!jatah.ok) return jatah;
   const sisa = jatah.nilai.sisaJatah;
+  if (sisa > 0 && input.tanggal === hariIni && input.pilihan !== 'celengin') {
+    return gagal('PILIHAN_TIDAK_VALID', 'Sisa jatah hari ini dicelengin, supaya jatah besok tetap seperti biasa.');
+  }
   if (sisa > 0 && input.pilihan !== 'celengin' && input.pilihan !== 'tambahan') {
-    return gagal('PILIHAN_TIDAK_VALID', 'Pilih celengin atau jadi tambahan besok.');
+    return gagal('PILIHAN_TIDAK_VALID', 'Pilih celengin atau jadi tambahan hari berikutnya.');
   }
   if (sisa <= 0 && input.pilihan !== 'konfirmasi') {
     return gagal('PILIHAN_TIDAK_VALID', 'Sisa jatah hari ini kosong, cukup konfirmasi.');

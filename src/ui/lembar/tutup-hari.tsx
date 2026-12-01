@@ -20,18 +20,16 @@ import { Lembar } from '../komponen/lembar';
 const JAM_MANUAL = '23:59';
 
 /**
- * Akibat tiap pilihan pada jatah besok, memakai rumus yang sama dengan `hitungJatahHari`:
- * floor(saldo awal besok / sisa hari besok). Hanya untuk hari ini, karena untuk hari yang
- * terlewat jatah besoknya sudah dipengaruhi catatan yang ada.
+ * Hari ini hanya bisa dicelengin, jadi yang ditampilkan jatah besok sesudah dicelengin, memakai rumus
+ * yang sama dengan `hitungJatahHari`: floor(saldo awal besok / sisa hari besok). Untuk hari yang
+ * terlewat jatah besoknya sudah dipengaruhi catatan yang ada, jadi cukup penjelasan umum.
  */
 function teksAkibat(j: JatahHari, hariIni: boolean): string {
-  const umum = 'Celengin: uangnya disisihkan ke celengan. Tambahan: jatah hari-hari berikutnya ikut naik sedikit.';
-  if (!hariIni) return umum;
+  if (!hariIni) return 'Celengin: uangnya disisihkan ke celengan. Tambahan: jatah hari-hari berikutnya ikut naik sedikit.';
   const sisaHariBesok = j.sisaHari - 1;
-  if (sisaHariBesok < 1) return 'Ini hari terakhir sebelum gajian. Sisa yang tidak dicelengin ditawarkan lagi saat tutup periode.';
-  const besokCelengin = Math.floor((j.saldoAkhirHari - j.sisaJatah) / sisaHariBesok);
-  const besokTambahan = Math.floor(j.saldoAkhirHari / sisaHariBesok);
-  return `Jatah besok kira-kira ${formatRupiah(besokCelengin)} kalau dicelengin, atau ${formatRupiah(besokTambahan)} kalau jadi tambahan.`;
+  if (sisaHariBesok < 1) return 'Ini hari terakhir sebelum gajian.';
+  const besok = Math.floor((j.saldoAkhirHari - j.sisaJatah) / sisaHariBesok);
+  return `Jatah besok tetap seperti biasa, kira-kira ${formatRupiah(besok)}.`;
 }
 
 /**
@@ -123,26 +121,35 @@ export function LembarTutupHari({
               </button>
             </div>
           )}
-          <p className="mt-5 font-semibold">Sisanya mau diapakan?</p>
-          <p className={KETERANGAN}>Yang dicelengin bisa jadi tabungan atau uang untuk keperluan sendiri.</p>
-          {/* Untuk hari lalu, "tambahan" jadi pilihan utama: belanja yang terlupa masih bisa tertutup sisanya. */}
-          <div className="mt-3 grid gap-2">
-            {(hariIni ? (['celengin', 'tambahan'] as const) : (['tambahan', 'celengin'] as const)).map((p, i) => (
-              <button
-                key={p}
-                type="button"
-                className={i === 0 ? TOMBOL_UTAMA : TOMBOL_KEDUA}
-                onClick={() => pilih(p)}
-                disabled={menyimpan}
-              >
-                {p === 'celengin'
-                  ? `Celengin ${formatRupiah(jatah.nilai.sisaJatah)}`
-                  : hariIni
-                    ? 'Jadi tambahan besok'
-                    : 'Jadi tambahan hari berikutnya'}
-              </button>
-            ))}
-          </div>
+          {hariIni ? (
+            <>
+              {/* Sisa hari ini selalu dicelengin: terkumpul terpisah, jatah besok tidak ikut "naik". */}
+              <p className="mt-5 font-semibold">Sisanya masuk celengan</p>
+              <p className={KETERANGAN}>
+                Sisa tiap hari dikumpulkan di celengan, terpisah dari jatah. Bisa jadi tabungan atau uang untuk keperluan
+                sendiri. Masih mau belanja hari ini? Pilih Nanti saja.
+              </p>
+              <div className="mt-3 grid gap-2">
+                <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('celengin')} disabled={menyimpan}>
+                  Celengin {formatRupiah(jatah.nilai.sisaJatah)}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-5 font-semibold">Sisanya mau diapakan?</p>
+              <p className={KETERANGAN}>Yang dicelengin bisa jadi tabungan atau uang untuk keperluan sendiri.</p>
+              {/* Untuk hari lalu, "tambahan" jadi pilihan utama: belanja yang terlupa masih bisa tertutup sisanya. */}
+              <div className="mt-3 grid gap-2">
+                <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('tambahan')} disabled={menyimpan}>
+                  Jadi tambahan hari berikutnya
+                </button>
+                <button type="button" className={TOMBOL_KEDUA} onClick={() => pilih('celengin')} disabled={menyimpan}>
+                  Celengin {formatRupiah(jatah.nilai.sisaJatah)}
+                </button>
+              </div>
+            </>
+          )}
           <p className={`mt-2 ${KETERANGAN}`}>{teksAkibat(jatah.nilai, hariIni)}</p>
         </div>
       ) : (

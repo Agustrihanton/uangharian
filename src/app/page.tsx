@@ -69,7 +69,7 @@ const LANGKAH: { judul: string; isi: string; warna: string }[] = [
   },
   {
     judul: 'Malam hari, tutup hari',
-    isi: 'Ada sisa? Celengin atau jadi tambahan besok. Kelebihan belanja? Jatah besok menyesuaikan sendiri, tanpa omelan.',
+    isi: 'Ada sisa? Celengin, terkumpul terpisah, jatah besok tetap seperti biasa. Kelebihan belanja? Jatah besok menyesuaikan sendiri, tanpa omelan.',
     warna: 'bg-lila',
   },
 ];
@@ -192,13 +192,13 @@ const TANYA: { tanya: string; jawab: string; kelompok: (typeof KELOMPOK_TANYA)[n
     kelompok: 'Sehari-hari',
     tanya: 'Kalau hari ini belanja lebih dari jatah?',
     jawab:
-      'Sisa jatah hari ini jadi Rp 0 dan kelebihannya otomatis dibagi ke hari-hari berikutnya. Tidak ada angka merah atau teguran. Belanja lebih itu wajar; aplikasi cuma memberi tahu jatah besok yang baru.',
+      'Sebelum disimpan, aplikasi bertanya sekali dan memberi tahu jatah besok yang baru. Ini sekalian menjaga dari salah ketik nominal. Kalau disimpan, sisa jatah hari ini jadi Rp 0 dan kelebihannya dibagi ke hari-hari berikutnya. Tidak ada angka merah atau teguran; belanja lebih itu wajar.',
   },
   {
     kelompok: 'Sehari-hari',
     tanya: 'Kalau ada sisa jatah di malam hari?',
     jawab:
-      'Setiap malam aplikasi bertanya: sisanya dicelengin atau jadi tambahan jatah besok. Kalau dicelengin, jatah besok tidak turun, karena yang ditabung hanya sisa yang memang tidak terpakai.',
+      'Setiap malam aplikasi mengajak tutup hari, lalu sisanya dicelengin. Sisa tiap hari terkumpul terpisah di celengan, jadi totalnya kelihatan. Jatah besok tetap seperti biasa, karena yang dicelengin hanya sisa yang memang tidak terpakai.',
   },
   {
     kelompok: 'Sehari-hari',
@@ -461,10 +461,24 @@ export default function HalamanUtama() {
               <p className="mt-1">
                 <AngkaRupiah nilai={49_333} />
               </p>
-              <p className="mt-4 leading-relaxed">
-                Hari pertama belanja Rp&nbsp;70.000? Jatah besok otomatis jadi (1.480.000 − 70.000) ÷ 29 = Rp&nbsp;48.620.
-                Tidak perlu menghitung sendiri.
-              </p>
+              <div className="mt-5 grid gap-3">
+                <div className="rounded-2xl bg-permukaan p-4">
+                  <p className="font-judul text-lg font-semibold">Belanja lebih dari jatah?</p>
+                  <p className="mt-1 leading-relaxed">
+                    Hari pertama belanja Rp&nbsp;70.000, lebih Rp&nbsp;20.667. Sebelum disimpan, aplikasi bertanya dulu: yakin
+                    dicatat? Kalau ya, kelebihannya dibagi ke hari-hari berikutnya, jadi jatah besok turun jadi (1.480.000 −
+                    70.000) ÷ 29 = Rp&nbsp;48.620.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-permukaan p-4">
+                  <p className="font-judul text-lg font-semibold">Masih ada sisa?</p>
+                  <p className="mt-1 leading-relaxed">
+                    Hari pertama belanja Rp&nbsp;30.000, sisa jatah Rp&nbsp;19.333 langsung kelihatan. Malamnya sisa itu
+                    dicelengin, terkumpul terpisah, dan jatah besok tetap Rp&nbsp;49.333.
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm text-redup">Semua dihitung aplikasi. Tidak perlu menghitung sendiri.</p>
             </div>
           </div>
         </section>

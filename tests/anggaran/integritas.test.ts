@@ -72,7 +72,7 @@ describe('celengan dicek sepanjang linimasa', () => {
 describe('urutan tutup hari', () => {
   it('memakai id tetap per hari supaya dua tab tidak mencelengin dua kali', () => {
     const s = skenarioContoh();
-    const a = pastikan(tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-01', pilihan: 'tambahan' }, '2026-12-01', s.meta));
+    const a = pastikan(tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-01', pilihan: 'tambahan' }, '2026-12-02', s.meta));
     expect(a.id).toBe(idTutupHari(s.periode.id, '2026-12-01'));
   });
 
@@ -172,7 +172,7 @@ describe('backup dari data yang dibuat aplikasi selalu bisa dipulihkan', () => {
 
   it('menolak tutup hari bukan celengin yang memindah uang dan periode yang bertumpuk', () => {
     const s = skenarioContoh();
-    const th = simpan(s.data, tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-01', pilihan: 'tambahan' }, '2026-12-01', s.meta));
+    const th = simpan(s.data, tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-01', pilihan: 'tambahan' }, '2026-12-02', s.meta));
     th.nominalDicelengin = 5_000;
     expect(parseBackup(buatTeksBackup(s.data, pengaturan, s.meta.waktu)).ok).toBe(false);
 

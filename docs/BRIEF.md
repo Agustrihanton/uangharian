@@ -5,7 +5,7 @@ Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tec
 ## Keputusan pemilik (2026-12-01)
 
 - P1 Pengguna utama: istri, yang memegang uang belanja rumah. Satu HP, satu orang yang mencatat.
-- P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok".
+- P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok" (diubah di P10).
 - P3 Distribusi: dipakai sendiri di rumah dulu sebagai uji coba. Belum dibagikan ke publik, jadi belum perlu kebijakan privasi publik.
 - P4 Ubah periode (2026-12-01): susunan periode yang sedang berjalan boleh diubah, termasuk tanggal mulai. Catatan belanja tidak berubah; jatah, termasuk jatah hari ini, dihitung ulang dari susunan baru.
 - P5 Hosting (2026-12-01): dipasang di `https://uangharian.vercel.app` (rute diperbarui di P7). Kebijakan privasi publik perlu dibuat sebelum disebar luas.
@@ -13,6 +13,8 @@ Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tec
 - P7 Landing dan gaya (2026-12-01): `/` adalah landing page, aplikasi pindah ke `/app/` (`/tentang/` dialihkan ke `/`). Gaya diganti menjadi manis dan lucu (pastel pink, maskot celengan, huruf membulat) untuk pengguna perempuan pemegang uang rumah, sudah berkeluarga maupun belum.
 - P8 Kirim ke WhatsApp (2026-12-01): ringkasan belanja hari ini bisa dibuka di WhatsApp lewat tautan `wa.me`. Pengguna sendiri yang memilih kontak dan menekan kirim; aplikasi tidak mengirim apa pun otomatis.
 - P9 Sisa jatah untuk diri sendiri (2026-12-01): sisa jatah harian yang dicelengin diposisikan sebagai uang milik pemegang uang belanja (tabungan, skincare, jajan), supaya ia semangat berhemat dan tidak takut kekurangan. Landing page menyediakan pesan usulan siap kirim lewat WhatsApp untuk menyepakatinya dengan pasangan atau keluarga.
+- P10 Sisa jatah dipisah (2026-12-01): sisa positif hari ini hanya bisa dicelengin. Sisa tiap hari terkumpul terpisah di celengan dan jatah besok tetap angka biasa, supaya pengguna tidak merasa "jatah besok jadi nambah" lalu terpancing belanja. Pilihan "jadi tambahan" tetap ada untuk hari yang sudah lewat, karena belanja hari itu mungkin ada yang lupa dicatat.
+- P11 Konfirmasi lebih jatah (2026-12-01): belanja uang harian yang melebihi sisa jatah ditanyakan sekali sebelum disimpan, dengan jatah besok yang baru. Selama mengetik, sisa jatah sesudah belanja ikut ditampilkan.
 
 ## Masalah
 
@@ -54,9 +56,10 @@ Contoh: uang masuk 3.000.000, 30 hari. Tagihan 800.000, jajan anak 10.000 x 22 h
 ### Tutup hari (setiap malam)
 
 - Mulai pukul 19.00, bila hari itu belum ditutup, aplikasi menampilkan pertanyaan tutup hari saat dibuka. Ada juga tombol "Tutup hari" manual.
-- Bila sisa jatah hari ini positif, pilihan:
+- Bila sisa jatah hari ini positif, sisa dicelengin: dipindah dari pos harian ke celengan. Jatah besok tetap angka biasa. Tidak ada pilihan lain untuk hari ini (P10).
+- Bila sisa jatah hari yang sudah lewat positif, pilihan:
+  - Jadi tambahan hari berikutnya (pilihan utama): sisa tetap di pos harian dan dibagi rata ke sisa hari lewat rumus, jadi jatah tiap hari hanya naik sedikit. Contoh: sisa 30.000 dengan 29 hari tersisa menaikkan jatah sekitar 1.034 per hari, bukan 30.000.
   - Celengin: sisa dipindah dari pos harian ke celengan.
-  - Jadi tambahan besok: sisa tetap di pos harian, jatah besok naik lewat rumus.
 - Bila sisa nol atau minus, tutup hari cukup konfirmasi tanpa pilihan.
 - Bila aplikasi tidak dibuka di malam hari, saat dibuka berikutnya tanyakan hari-hari yang belum ditutup (paling lama 7 hari ke belakang). Hari yang lebih lama otomatis dianggap "jadi tambahan".
 - PWA tidak bisa memberi notifikasi terjadwal tanpa server. Sebagai pengingat, sediakan unduhan file kalender (.ics) acara berulang harian pukul 21.00 "Tutup hari di Uang Harian". Jam bisa diubah.
@@ -65,6 +68,7 @@ Contoh: uang masuk 3.000.000, 30 hari. Tagihan 800.000, jajan anak 10.000 x 22 h
 
 - Target: selesai di bawah 5 detik. Layar utama punya tombol catat besar. Isi nominal dengan keypad angka, pilih pos (default pos harian), catatan opsional, simpan.
 - Pos yang bisa dipilih: pos harian, salah satu amplop, atau celengan (untuk pengeluaran darurat).
+- Untuk pos harian di hari yang belum ditutup, selama mengetik tampil sisa jatah sesudah belanja itu, atau besar kelebihannya. Bila melebihi sisa jatah, simpan ditanyakan sekali ("Yakin dicatat?") beserta jatah besok yang baru (P11).
 - Riwayat hari ini tampil di layar utama. Pengeluaran bisa diubah atau dihapus.
 
 ### Uang masuk tambahan

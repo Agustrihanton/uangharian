@@ -25,6 +25,7 @@ Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik 
 ## Nada: manis dan tidak menghakimi
 
 - **Belanja melebihi jatah tidak ditampilkan dengan merah, ikon peringatan, atau angka minus besar.** Angka besar menjadi Rp 0 dan kalimat di bawahnya menjelaskan apa yang terjadi. Alasan: kelebihan belanja itu wajar dan sudah ditangani rumus.
+- **Sebelum belanja uang harian yang melebihi sisa jatah disimpan, aplikasi bertanya sekali** ("Yakin dicatat?") dan menyebut jatah besok yang baru, tanpa warna atau ikon peringatan. Selama mengetik nominal, kalimat kecil di bawah angka menyebut sisa jatah sesudahnya atau besar kelebihannya. Pertanyaan ini juga menahan salah ketik nominal.
 - **Bahasa santai.** Landing page memakai "kamu", sedangkan aplikasi memakai kalimat tanpa sapaan. Halaman privasi memakai "Anda" karena isinya formal.
 - **Pink aksen hanya untuk aksi utama dan tautan.** Pink itu tidak dipakai untuk galat, supaya tidak terbaca sebagai "salah".
 

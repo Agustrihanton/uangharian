@@ -39,10 +39,17 @@ describe('tutupHari: celengin vs jadi tambahan', () => {
     expect(saldoCelengan(s.data.periode, s.data.transaksi).belumDitransfer).toBe(219_333);
   });
 
-  it('jadi tambahan membiarkan sisa di pos harian sehingga jatah besok naik', () => {
+  it('sisa positif hari ini hanya bisa dicelengin', () => {
     const s = skenarioContoh();
     belanjaHari1(s, 30_000);
-    const t = simpan(s.data, tutup(s, '2026-12-01', 'tambahan'));
+    const hasil = tutup(s, '2026-12-01', 'tambahan');
+    expect(hasil.ok ? null : hasil.kode).toBe('PILIHAN_TIDAK_VALID');
+  });
+
+  it('jadi tambahan untuk hari lewat membiarkan sisa di pos harian, jatah besok naik sedikit', () => {
+    const s = skenarioContoh();
+    belanjaHari1(s, 30_000);
+    const t = simpan(s.data, tutup(s, '2026-12-01', 'tambahan', '2026-12-02'));
     expect(t.nominalDicelengin).toBe(0);
 
     const hari2 = pastikan(hitungJatahHari(s.periode, s.data.transaksi, '2026-12-02'));
@@ -70,13 +77,13 @@ describe('tutupHari: celengin vs jadi tambahan', () => {
 
   it('hari yang sudah ditutup tidak bisa ditutup lagi', () => {
     const s = skenarioContoh();
-    simpan(s.data, tutup(s, '2026-12-01', 'tambahan'));
-    const lagi = tutup(s, '2026-12-01', 'tambahan');
+    simpan(s.data, tutup(s, '2026-12-01', 'celengin'));
+    const lagi = tutup(s, '2026-12-01', 'celengin');
     expect(lagi.ok).toBe(false);
     if (!lagi.ok) expect(lagi.kode).toBe('HARI_SUDAH_DITUTUP');
 
     const jatah = pastikan(hitungJatahHari(s.periode, s.data.transaksi, '2026-12-01'));
-    expect(jatah.tutupHari?.pilihan).toBe('tambahan');
+    expect(jatah.tutupHari?.pilihan).toBe('celengin');
   });
 
   it('hari esok tidak bisa ditutup', () => {
@@ -98,7 +105,7 @@ describe('hari yang belum ditutup', () => {
 
   it('tutup manual hari ini boleh sebelum pukul 19.00', () => {
     const s = skenarioContoh();
-    expect(tutup(s, '2026-12-01', 'tambahan').ok).toBe(true);
+    expect(tutup(s, '2026-12-01', 'celengin').ok).toBe(true);
   });
 
   it('hari terlewat lebih dari 7 tidak ditanyakan dan otomatis jadi tambahan', () => {
