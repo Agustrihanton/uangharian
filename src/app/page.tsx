@@ -183,7 +183,7 @@ const TANYA: { tanya: string; jawab: string; kelompok: (typeof KELOMPOK_TANYA)[n
     kelompok: 'Sehari-hari',
     tanya: 'Kalau ada sisa jatah di malam hari?',
     jawab:
-      'Setiap malam aplikasi mengajak tutup hari, lalu sisanya dicelengin. Sisa tiap hari terkumpul terpisah di celengan, jadi totalnya kelihatan. Jatah besok tetap seperti biasa, karena yang dicelengin hanya sisa yang memang tidak terpakai.',
+      'Setiap malam mulai jam pengingat (bawaan 21.00), aplikasi mengajak tutup hari, lalu sisanya dicelengin dan terkumpul terpisah di celengan. Kalau hari sebelumnya belanja lebih, sisa jatah dipakai dulu menutup kelebihan itu, baru lebihnya dicelengin. Jadi yang masuk celengan hanya yang benar-benar hemat, dan jatah besok tetap seperti biasa. Lupa mencatat sesudah hari ditutup? Tutup hari terakhir bisa dibuka lagi.',
   },
   {
     kelompok: 'Sehari-hari',
@@ -470,7 +470,8 @@ export default function HalamanUtama() {
             </h2>
             <p className="mt-3 max-w-[44rem] text-lg leading-relaxed">
               Contoh di atas, dijalani 30 hari. Pilih gaya belanja yang paling mirip denganmu, lalu lihat jatah harian
-              bekerja: sisa tiap malam masuk celengan, dan belanja lebih di hari Sabtu dibagi ke hari-hari sesudahnya.
+              bekerja: sisa jatah yang benar-benar hemat masuk celengan, dan belanja lebih di hari Sabtu ditutup dulu dari sisa
+              hari-hari sesudahnya.
             </p>
             <div className="mt-8">
               <SimulasiSebulan hrefAplikasi={APP} />
@@ -479,7 +480,8 @@ export default function HalamanUtama() {
               Jalur &ldquo;tanpa patokan harian&rdquo; adalah ilustrasi, bukan hasil penelitian tentang aplikasi ini.
               Asumsinya: tanpa satu angka per hari, belanja minggu pertama setelah gajian 50 persen lebih longgar, minggu
               kedua 25 persen, sesudahnya 10 persen, mengikuti pola belanja yang naik setelah uang cair (Stephens, 2003;
-              Shapiro, 2005). Jalur &ldquo;pakai Uang Harian&rdquo; dihitung dengan rumus yang sama dengan aplikasi.
+              Shapiro, 2005). Jalur &ldquo;pakai Uang Harian&rdquo; dihitung dengan rumus yang sama dengan aplikasi; belanja
+              tiap hari mengikuti pola gaya belanja dikali jatah biasa, jadi tidak ikut mengecil saat jatah turun.
             </p>
           </div>
         </section>
