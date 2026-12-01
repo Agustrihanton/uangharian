@@ -222,7 +222,7 @@ function ContohLayar() {
             <MeterSisa sisa={29_333} dari={49_333} tebal />
           </div>
           <p className="mt-2 text-sm leading-snug">Terpakai Rp 20.000 dari jatah Rp 49.333.</p>
-          <div className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-aksen font-extrabold text-di-aksen">
+          <div className="gerak-denyut mt-4 flex min-h-12 items-center justify-center rounded-full bg-aksen font-extrabold text-di-aksen">
             Catat belanja
           </div>
           <ul className="garis-nota mt-4 text-sm">
@@ -238,13 +238,13 @@ function ContohLayar() {
         </div>
       </div>
       {/* Label melayang di luar tepi layar contoh, supaya tidak menutupi isinya. */}
-      <div aria-hidden="true" className="absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-mint px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-mint px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
         +Rp 12.000 dicelengin
       </div>
-      <div aria-hidden="true" className="absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-mentega px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" className="gerak-melayang-lambat absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-mentega px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
         Terkirim ke WhatsApp
       </div>
-      <MaskotCelengan className="absolute -bottom-10 -left-10 w-28 sm:-left-16 sm:w-32" />
+      <MaskotCelengan hidup className="gerak-ayun absolute -bottom-10 -left-10 w-28 sm:-left-16 sm:w-32" />
       <figcaption className="sr-only">Satu angka besar: sisa jatah hari ini.</figcaption>
     </figure>
   );
@@ -254,7 +254,7 @@ function ContohWhatsApp() {
   return (
     <div className="mx-auto w-full max-w-[22rem] rounded-[2rem] bg-[#e9f7ef] p-4 dark:bg-[#1f2c27]" aria-hidden="true">
       <p className="text-center text-xs font-bold text-redup">WhatsApp</p>
-      <div className="mt-3 ml-auto max-w-[17rem] rounded-2xl rounded-tr-md bg-[#d9fdd3] px-4 py-3 text-sm leading-relaxed text-[#1f2a24] shadow-sm dark:bg-[#1d4a3a] dark:text-[#e9f7ef]">
+      <div className="gerak-melayang-lambat mt-3 ml-auto max-w-[17rem] rounded-2xl rounded-tr-md bg-[#d9fdd3] px-4 py-3 text-sm leading-relaxed text-[#1f2a24] shadow-sm dark:bg-[#1d4a3a] dark:text-[#e9f7ef]">
         <p className="font-bold">Belanja Selasa, 1 Desember</p>
         <p className="mt-2">• Sayur dan tempe: Rp 20.000</p>
         <p>• Jajan anak: Rp 10.000</p>
@@ -294,7 +294,7 @@ export default function HalamanUtama() {
               Hari ini boleh belanja{' '}
               <span className="relative inline-block">
                 <span className="relative z-10">berapa?</span>
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-1 -z-0 h-4 rounded-full bg-pipi/70" />
+                <span aria-hidden="true" className="stabilo-masuk absolute inset-x-0 bottom-1 -z-0 h-4 rounded-full bg-pipi/70" />
               </span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-relaxed">
@@ -531,7 +531,7 @@ export default function HalamanUtama() {
 
         <section className={`${LEBAR} pb-8`} aria-labelledby="judul-ajak">
           <div className="relative overflow-hidden rounded-[2.5rem] bg-catatan px-6 py-14 text-center sm:px-12">
-            <MaskotCelengan className="mx-auto w-36" />
+            <MaskotCelengan hidup className="gerak-ayun mx-auto w-36" />
             <h2 id="judul-ajak" className={`${JUDUL_BAGIAN} mt-4`}>
               Coba sampai gajian berikutnya, yuk
             </h2>

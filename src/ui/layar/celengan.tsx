@@ -4,6 +4,7 @@ import { formatRupiah, MIN_HARI_PERKIRAAN, saldoCelengan, sisihanPeriode } from 
 import { useData } from '../data/penyedia-data';
 import { formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
+import { MaskotCelengan } from '../komponen/maskot';
 import { JUDUL_BAGIAN, KETERANGAN, KOLOM, TOMBOL_UTAMA } from '../komponen/gaya';
 import { riwayatCelengan } from '../label';
 
@@ -55,7 +56,8 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
       </dl>
 
       {sisihan ? (
-        <section className="mt-6 rounded-2xl bg-catatan px-4 py-4" aria-labelledby="judul-sisihan">
+        <section className="relative mt-6 rounded-3xl bg-catatan px-4 py-4" aria-labelledby="judul-sisihan">
+          <MaskotCelengan hidup className="gerak-ayun absolute -top-6 right-3 w-20" />
           <h2 id="judul-sisihan" className="font-semibold text-redup">
             Disisihkan periode ini
           </h2>

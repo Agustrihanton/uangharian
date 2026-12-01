@@ -10,10 +10,14 @@ Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik 
 
 - **ENERGY 2 (ceria tapi tidak ramai).** Warna pastel dan maskot membuat aplikasi terasa ramah. Angka utama tetap satu di setiap layar supaya pertanyaan "hari ini boleh belanja berapa" tidak tenggelam.
 - **RHYTHM 2.** Landing page memakai blok pastel yang bergantian. Layar aplikasi tetap memakai pola daftar yang sama supaya mudah dipelajari.
-- **MOTION 2.** Ada tiga gerakan, dan semuanya berhenti di `prefers-reduced-motion: reduce`:
-  - koin maskot jatuh ke celengan, sekali saat dibuka;
-  - lembar bawah naik;
-  - batang sisa memendek.
+- **MOTION 2.** Semua gerakan berhenti di `prefers-reduced-motion: reduce`, dan hanya memakai transform dan opacity supaya ringan.
+  - **Berulang, hanya di landing page dan maskot:**
+    - koin hati berulang kali masuk ke celah celengan;
+    - celengan naik-turun pelan dan kilau berkedip;
+    - label melayang di contoh layar bergerak pelan;
+    - tombol "Catat belanja" di contoh layar berdenyut lembut.
+  - **Sekali:** stabilo judul tergambar dari kiri, lembar bawah naik, dan batang sisa memendek.
+  - **Layar "Hari ini" sengaja tanpa animasi berulang** supaya angka jatah mudah dibaca. Maskot hidup hanya muncul di layar pertama aplikasi dan di kartu "Disisihkan periode ini".
 
 ## Pengguna dan apa yang terlihat pertama
 

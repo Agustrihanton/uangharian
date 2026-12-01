@@ -2,7 +2,18 @@
  * Maskot celengan babi (SVG inline, tanpa file gambar). Warna tetap, bukan token, supaya tokohnya
  * sama di tema terang dan gelap. Selalu dekoratif kecuali `label` diisi.
  */
-export function MaskotCelengan({ className = '', label, koin = true }: { className?: string; label?: string; koin?: boolean }) {
+export function MaskotCelengan({
+  className = '',
+  label,
+  koin = true,
+  hidup = false,
+}: {
+  className?: string;
+  label?: string;
+  koin?: boolean;
+  /** Koin berulang kali masuk celengan dan kilau berkedip (berhenti bila pengguna memilih kurangi gerakan). */
+  hidup?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 220 190"
@@ -14,7 +25,7 @@ export function MaskotCelengan({ className = '', label, koin = true }: { classNa
     >
       <ellipse cx="108" cy="178" rx="70" ry="7" fill="#3d2342" opacity="0.08" />
       {koin ? (
-        <g className="maskot-koin">
+        <g className={hidup ? 'maskot-koin-loop' : 'maskot-koin'}>
           <circle cx="104" cy="26" r="17" fill="#ffd66b" />
           <circle cx="104" cy="26" r="11.5" fill="none" stroke="#e9b23f" strokeWidth="3" />
           <path d="M104 32c-5.5-3.6-8.5-6.6-8.5-10a4.3 4.3 0 0 1 8.5-1.2 4.3 4.3 0 0 1 8.5 1.2c0 3.4-3 6.4-8.5 10z" fill="#e0618f" />
@@ -46,8 +57,8 @@ export function MaskotCelengan({ className = '', label, koin = true }: { classNa
       <ellipse cx="150" cy="118" rx="11" ry="7" fill="#ff7fa6" opacity="0.55" />
       <path d="M140 128q8 7 16 0" fill="none" stroke="#3d2342" strokeWidth="3" strokeLinecap="round" />
       {/* kilau */}
-      <path d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd66b" />
-      <path d="M192 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff9fbe" />
+      <path className={hidup ? 'maskot-kilau' : undefined} d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd66b" />
+      <path className={hidup ? 'maskot-kilau-2' : undefined} d="M192 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff9fbe" />
     </svg>
   );
 }

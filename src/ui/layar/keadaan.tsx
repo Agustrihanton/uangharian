@@ -59,7 +59,7 @@ export function LayarKosong() {
   const iphoneBelumDipasang = useIphoneBelumDipasang();
   return (
     <main className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10`}>
-      <MaskotCelengan className="w-32" />
+      <MaskotCelengan hidup className="gerak-ayun w-32" />
       <p className="mt-4 font-bold text-redup">Uang Harian</p>
       <h1 className="mt-2 text-[1.75rem] leading-tight font-bold">Hari ini boleh belanja berapa?</h1>
       <p className="mt-4">

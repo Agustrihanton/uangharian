@@ -182,6 +182,47 @@
     animation: koin-masuk 1.4s cubic-bezier(0.3, 0, 0.3, 1) 0.4s both;
   }
 
+  /*
+   * Animasi berulang (DESIGN.md, Gerak). Hanya transform, translate, dan opacity supaya ringan, dan
+   * hanya di landing page serta maskot; layar "Hari ini" tetap diam supaya angka jatah tidak terganggu.
+   */
+  .maskot-koin-loop {
+    animation: koin-loop 3.6s cubic-bezier(0.45, 0, 0.55, 1) 0.6s infinite both;
+  }
+
+  .maskot-kilau {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kilau 2.4s ease-in-out infinite;
+  }
+
+  .maskot-kilau-2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kilau 2.4s ease-in-out 1.2s infinite;
+  }
+
+  .gerak-ayun {
+    animation: ayun 3.6s ease-in-out infinite;
+  }
+
+  .gerak-melayang {
+    animation: melayang 4.2s ease-in-out infinite;
+  }
+
+  .gerak-melayang-lambat {
+    animation: melayang 5.4s ease-in-out 1.4s infinite;
+  }
+
+  .gerak-denyut {
+    animation: denyut 2.8s ease-out 1.5s infinite;
+  }
+
+  .stabilo-masuk {
+    transform-origin: left center;
+    animation: stabilo 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
+  }
+
   .lembar[open] {
     animation: lembar-naik 180ms ease-out;
   }
@@ -209,6 +250,82 @@
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+/* Koin melayang di atas celah, lalu turun masuk dan hilang di balik badan celengan. */
+@keyframes koin-loop {
+  0% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(30px);
+    opacity: 1;
+  }
+  68%,
+  100% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+
+@keyframes kilau {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.55);
+    opacity: 0.45;
+  }
+}
+
+/* Memakai properti `translate`, jadi tidak bertabrakan dengan `rotate` dari Tailwind pada chip miring. */
+@keyframes ayun {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes melayang {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes denyut {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--aksen) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--aksen) 0%, transparent);
+  }
+}
+
+@keyframes stabilo {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
