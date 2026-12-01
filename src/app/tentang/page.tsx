@@ -8,7 +8,10 @@ export const metadata: Metadata = {
   title: 'Jatah Harian: hari ini boleh belanja berapa?',
   description:
     'Uang belanja sampai gajian dibagi jadi satu angka per hari. Tagihan dan uang jajan disisihkan dulu, sisanya jadi jatah harian. Gratis, tanpa akun, data tetap di HP.',
+  alternates: { canonical: '/tentang/' },
   openGraph: {
+    url: '/tentang/',
+    siteName: 'Jatah Harian',
     title: 'Jatah Harian: hari ini boleh belanja berapa?',
     description: 'Uang belanja sampai gajian, dibagi jadi satu angka per hari. Gratis, tanpa akun, data tetap di HP.',
     locale: 'id_ID',

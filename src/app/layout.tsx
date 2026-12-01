@@ -3,7 +3,11 @@ import type { ReactNode } from 'react';
 import { DaftarSw } from './daftar-sw';
 import './globals.css';
 
+/** Alamat publik; dipakai untuk URL absolut di tautan kanonis dan pratinjau berbagi. */
+const ALAMAT_SITUS = 'https://uangharian.vercel.app';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(ALAMAT_SITUS),
   title: 'Jatah Harian',
   description: 'Atur uang belanja rumah sampai gajian berikutnya.',
   manifest: '/manifest.webmanifest',
