@@ -223,6 +223,48 @@
     animation: lembar-naik 180ms ease-out;
   }
 
+  /* Cerita sehari dan simulasi sebulan di landing page (src/app/_landing). */
+  .gerak-layar {
+    animation: pudar 240ms ease-out both;
+  }
+
+  .gerak-tirai {
+    animation: pudar 200ms ease-out both;
+  }
+
+  .gerak-lembar {
+    animation: lembar-naik 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .gerak-muncul {
+    animation: muncul 320ms ease-out both;
+  }
+
+  .gerak-angka {
+    animation: angka-ganti 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .gerak-pantul {
+    transform-origin: 50% 92%;
+    animation: pantul 420ms ease-out;
+  }
+
+  .gerak-progres {
+    animation: progres linear both;
+  }
+
+  /* Tombol tiruan di contoh layar: Tailwind v4 memakai properti `scale`, bukan `transform`. */
+  .gerak-tekan {
+    transition:
+      scale 140ms ease-out,
+      background-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+
+  .transisi-geser {
+    transition: translate 240ms ease-out;
+  }
+
   .meter-isi {
     transition: width 240ms ease-out;
   }
@@ -312,6 +354,60 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes pudar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes muncul {
+  from {
+    translate: 0 6px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes angka-ganti {
+  from {
+    scale: 1.1;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/* Celengan memantul kecil setiap kali isinya bertambah, sama dengan saat koin masuk. */
+@keyframes pantul {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.08, 0.9);
+  }
+  65% {
+    transform: scale(0.97, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes progres {
+  from {
+    transform: scaleX(var(--awal));
+  }
+  to {
+    transform: scaleX(var(--akhir));
   }
 }
 

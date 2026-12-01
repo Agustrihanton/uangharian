@@ -11,7 +11,7 @@ const GAMBAR = {
   url: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'Uang Harian: hari ini boleh belanja berapa? Contoh layar sisa jatah hari ini Rp 29.333.',
+  alt: 'Uang Harian: hari ini boleh belanja berapa? Contoh layar sisa jatah hari ini Rp 78.333.',
 };
 
 export function metaBerbagi(judul: string, deskripsi: string, path: string): Pick<Metadata, 'openGraph' | 'twitter'> {

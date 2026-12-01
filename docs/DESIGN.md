@@ -13,14 +13,19 @@ Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik 
 - **MOTION 2.** Semua gerakan berhenti di `prefers-reduced-motion: reduce`, dan hanya memakai transform dan opacity supaya ringan.
   - **Koin terbang** (`src/ui/komponen/koin-terbang.tsx`). Koin emas bertuliskan "Rp" dilempar dari angka sisa jatah di contoh layar, melengkung sambil berputar pelan dengan jejak kilau, lalu masuk ke celah celengan. Saat koin masuk, celengan memantul kecil, percikan keluar dari celah, dan label "+Rp ... dicelengin" berdenyut. Di ajakan penutup dan layar pertama aplikasi, koin jatuh dari atas ke celengan. Celengannya sendiri diam. Animasi hanya berjalan saat terlihat di layar dan tab aktif, supaya hemat baterai.
   - **Berulang lainnya:** kilau di sekitar maskot berkedip, label melayang di contoh layar bergerak pelan, dan tombol "Catat belanja" di contoh layar berdenyut lembut.
+  - **Cerita sehari** (`src/app/_landing/cerita-sehari.tsx`). Contoh layar HP memutar satu hari seperti video pendek: gajian, catat belanja dengan keypad, tutup hari dan celengin (koin terbang ke celengan), jatah besok, sampai tutup bulan. Angkanya sama dengan kartu "Contoh satu bulan". Alasan: pengunjung melihat alurnya sendiri sebelum mencoba, tanpa harus membaca langkah-langkah.
+  - **Simulasi sebulan** (`src/app/_landing/sebulan.tsx`). Kalender 30 hari terisi satu hari per 0,6 detik dengan rumus aplikasi; koin untuk hari yang sisanya dicelengin, keranjang untuk hari yang belanjanya lebih (warna persik, bukan merah). Jalur "tanpa patokan harian" menunjukkan kapan tanggal tua dimulai, dan asumsinya ditulis di bawahnya. Alasan: efek "sedikit tiap malam jadi banyak sebulan" lebih terasa bila dilihat bertambah.
+  - Keduanya hanya berjalan sendiri saat terlihat di layar dan tab aktif, punya tombol Jeda, dan bisa dipilih per adegan atau per tanggal. Dengan kurangi gerakan, keduanya tidak berjalan sendiri: cerita menampilkan keadaan akhir tiap adegan, simulasi langsung menampilkan hasil sebulan.
   - **Sekali:** stabilo judul tergambar dari kiri, lembar bawah naik, dan batang sisa memendek.
   - **Layar "Hari ini" sengaja tanpa animasi berulang** supaya angka jatah mudah dibaca. Animasi koin hanya muncul di layar pertama aplikasi dan di kartu "Disisihkan periode ini".
 
 ## Pengguna dan apa yang terlihat pertama
 
 - Penggunanya ibu rumah tangga, ibu bekerja, pengantin baru, dan anak kos. Biasanya satu HP, sering memegang belanjaan dengan satu tangan.
+- **Contoh angka di landing page:** uang masuk Rp 10.000.000, tagihan Rp 3.700.000, jajan anak Rp 25.000 × 22 hari, uang pribadi Rp 750.000, nabung di depan Rp 1.000.000. Sisanya uang harian Rp 4.000.000, jadi jatah Rp 133.333 per hari. Alasan: gaji besar dengan pengeluaran besar tetap terasa pas-pasan, dan hasil hemat sebulan terlihat cukup besar untuk dipakai sendiri. Sumbernya `CONTOH_BULAN` di `src/app/_landing/simulasi-bulan.ts`. Contoh BRIEF (Rp 3.000.000) tetap dipakai test mesin hitung.
 - Di aplikasi, yang terlihat pertama adalah **sisa jatah hari ini** dalam angka besar.
 - Di landing page, yang terlihat pertama adalah pertanyaan "Hari ini boleh belanja berapa?" dan tombol "Coba gratis sekarang". Simulasi "bulan ini bisa nyisihkan berapa" ada di bagian berikutnya, dengan angka besar.
+- Di HP, setelah tombol di bagian atas terlewat, bilah "Coba gratis" menempel di bawah layar (`src/app/_landing/ajakan-melekat.tsx`). Bilah ini sembunyi saat ringkasan simulasi sebulan, ajakan penutup, atau footer terlihat, supaya tidak ada dua tombol yang sama di satu layar.
 
 ## Nada: manis dan tidak menghakimi
 

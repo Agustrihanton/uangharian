@@ -16,14 +16,15 @@ type Hari = (typeof OPSI_HARI)[number]['nilai'];
 
 /**
  * Simulasi sederhana untuk pengunjung: rumus yang sama dengan aplikasi (uang harian dibagi jumlah hari),
- * ditambah berapa yang terkumpul bila sebagian jatah dicelengin setiap malam. Tidak menyimpan apa pun.
+ * ditambah berapa yang terkumpul bila sebagian jatah dicelengin setiap malam. Nabung di depan ditampilkan
+ * sebagai tabungan keluarga, sisa jatah yang dicelengin sebagai tabungan hasil hemat. Tidak menyimpan apa pun.
  */
 export function Simulasi() {
   const id = useId();
-  const [uangMasuk, setUangMasuk] = useState<number | null>(3_000_000);
-  const [tetap, setTetap] = useState<number | null>(1_320_000);
-  const [nabung, setNabung] = useState<number | null>(200_000);
-  const [celengin, setCelengin] = useState<number | null>(10_000);
+  const [uangMasuk, setUangMasuk] = useState<number | null>(10_000_000);
+  const [tetap, setTetap] = useState<number | null>(5_000_000);
+  const [nabung, setNabung] = useState<number | null>(1_000_000);
+  const [celengin, setCelengin] = useState<number | null>(25_000);
   const [hari, setHari] = useState<Hari>('30');
 
   const jumlahHari = Number(hari);
@@ -31,8 +32,8 @@ export function Simulasi() {
   const kurang = uangHarian < 0;
   const jatah = kurang ? 0 : Math.floor(uangHarian / jumlahHari);
   const celenginPerHari = Math.min(celengin ?? 0, jatah);
-  const sebulan = (nabung ?? 0) + celenginPerHari * jumlahHari;
-  const setahun = sebulan * 12;
+  const hasilHemat = celenginPerHari * jumlahHari;
+  const keluarga = nabung ?? 0;
   const kosong = uangMasuk === null || uangMasuk === 0;
 
   return (
@@ -49,14 +50,14 @@ export function Simulasi() {
         <InputRupiah
           id={`${id}-nabung`}
           label="Nabung di depan"
-          keterangan="Disisihkan langsung saat gajian."
+          keterangan="Tabungan keluarga, disisihkan langsung saat gajian."
           nilai={nabung}
           onUbah={setNabung}
         />
         <InputRupiah
           id={`${id}-celengin`}
           label="Sisa jatah yang dicelengin per hari"
-          keterangan="Kira-kira berapa yang tidak terpakai setiap malam."
+          keterangan="Kira-kira berapa yang tidak terpakai setiap malam. Ini jadi tabungan hasil hematmu."
           nilai={celengin}
           onUbah={setCelengin}
         />
@@ -83,19 +84,23 @@ export function Simulasi() {
               </p>
             </div>
             <div className="rounded-3xl bg-mint p-5 sm:p-6">
-              <p className="font-bold text-redup">Bisa disisihkan bulan ini</p>
+              <p className="font-bold text-redup">Tabungan hasil hemat bulan ini</p>
               <p className="mt-1">
-                <AngkaRupiah nilai={sebulan} />
+                <AngkaRupiah nilai={hasilHemat} />
               </p>
               <p className="mt-2 text-sm text-redup">
-                Nabung di depan {formatRupiah(nabung ?? 0)} + {formatRupiah(celenginPerHari)} × {jumlahHari} hari dicelengin.
+                {formatRupiah(celenginPerHari)} sisa jatah × {jumlahHari} hari, dicicil ke celengan tiap malam. Setahun{' '}
+                {formatRupiah(hasilHemat * 12)}.
               </p>
-              <p className="mt-1 text-sm font-bold">Buat tabungan, skincare, atau jajanmu sendiri.</p>
+              <p className="mt-1 text-sm font-bold">Ini buat kamu: tabunganmu sendiri, skincare, atau jajan.</p>
             </div>
             <div className="rounded-3xl bg-mentega p-5 sm:p-6">
-              <p className="font-bold text-redup">Kalau dijalani setahun</p>
+              <p className="font-bold text-redup">Tabungan keluarga bulan ini</p>
               <p className="mt-1">
-                <AngkaRupiah nilai={setahun} />
+                <AngkaRupiah nilai={keluarga} ukuran="sedang" />
+              </p>
+              <p className="mt-2 text-sm text-redup">
+                Dari nabung di depan, aman sejak gajian. Setahun {formatRupiah(keluarga * 12)}.
               </p>
             </div>
             {celengin !== null && celengin > jatah ? (
