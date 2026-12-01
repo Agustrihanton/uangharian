@@ -13,13 +13,13 @@ export default function TidakDitemukan() {
       <p className="mt-3">Mungkin alamatnya salah ketik. Catatan Anda tetap aman di HP ini.</p>
       <div className="mt-8 grid gap-3">
         <a
-          href="/"
+          href="/app/"
           className="transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-aksen px-5 text-[1.0625rem] font-bold text-di-aksen hover:bg-aksen-tekan"
         >
           Buka aplikasi
         </a>
         <a
-          href="/tentang/"
+          href="/"
           className="transisi-tekan inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-garis-kuat bg-permukaan px-4 font-semibold hover:bg-catatan"
         >
           Kenalan dengan Uang Harian

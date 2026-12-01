@@ -1,33 +1,44 @@
 @import "tailwindcss";
 
-/* Token warna: alasan dan rasio kontras ada di docs/DESIGN.md. */
+/* Token warna "manis": alasan dan rasio kontras ada di docs/DESIGN.md. */
 :root {
   color-scheme: light dark;
-  --latar: #f6f1e7;
-  --permukaan: #fffcf6;
-  --tinta: #1e1b2e;
-  --redup: #5e5869;
-  --garis: #ddd3c2;
-  --garis-kuat: #8a8295;
-  --aksen: #c8324f;
-  --aksen-tekan: #a82a44;
+  --latar: #fff4f6;
+  --permukaan: #ffffff;
+  --tinta: #3d2342;
+  --redup: #765a74;
+  --garis: #f6dbe3;
+  --garis-kuat: #a8728c;
+  --aksen: #c7336a;
+  --aksen-tekan: #a9285a;
   --di-aksen: #ffffff;
-  --catatan: #efe6d3;
-  --tirai: rgb(30 27 46 / 0.45);
+  --catatan: #ffe6ee;
+  /* Warna hiasan pastel: hanya untuk latar kartu, ilustrasi, dan bentuk; teks di atasnya tetap tinta/redup. */
+  --persik: #ffe3d3;
+  --mint: #d9f2e7;
+  --lila: #ece4fb;
+  --mentega: #fff1c9;
+  --pipi: #ffb3c8;
+  --tirai: rgb(61 35 66 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --latar: #1e1b2e;
-    --permukaan: #26223a;
-    --tinta: #f6f1e7;
-    --redup: #b3acbf;
-    --garis: #3a3452;
-    --garis-kuat: #7d7590;
-    --aksen: #ee5d77;
-    --aksen-tekan: #f27a8f;
-    --di-aksen: #1e1b2e;
-    --catatan: #322d48;
+    --latar: #2a1a2e;
+    --permukaan: #36223b;
+    --tinta: #fff0f5;
+    --redup: #d8bdd0;
+    --garis: #4b3150;
+    --garis-kuat: #a07a9a;
+    --aksen: #ff86ae;
+    --aksen-tekan: #ffa3c2;
+    --di-aksen: #2a1a2e;
+    --catatan: #45294b;
+    --persik: #4a2e3a;
+    --mint: #26393a;
+    --lila: #392d4f;
+    --mentega: #463c2c;
+    --pipi: #b0587a;
     --tirai: rgb(0 0 0 / 0.6);
   }
 }
@@ -43,7 +54,13 @@
   --color-aksen-tekan: var(--aksen-tekan);
   --color-di-aksen: var(--di-aksen);
   --color-catatan: var(--catatan);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --color-persik: var(--persik);
+  --color-mint: var(--mint);
+  --color-lila: var(--lila);
+  --color-mentega: var(--mentega);
+  --color-pipi: var(--pipi);
+  --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-judul: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
 }
 
 @layer base {
@@ -58,6 +75,13 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Judul memakai huruf bulat yang lebih lucu (Fredoka); isi tetap Nunito supaya nyaman dibaca. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-judul);
   }
 
   /* Halaman tidak ikut bergulir saat lembar bawah terbuka. */
@@ -153,6 +177,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Koin maskot turun pelan ke celah celengan, sekali saja. */
+  .maskot-koin {
+    animation: koin-masuk 1.4s cubic-bezier(0.3, 0, 0.3, 1) 0.4s both;
+  }
+
   .lembar[open] {
     animation: lembar-naik 180ms ease-out;
   }
@@ -166,6 +195,20 @@
       background-color 120ms ease-out,
       border-color 120ms ease-out,
       color 120ms ease-out;
+  }
+}
+
+@keyframes koin-masuk {
+  from {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 

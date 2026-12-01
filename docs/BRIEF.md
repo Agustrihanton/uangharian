@@ -8,8 +8,10 @@ Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tec
 - P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok".
 - P3 Distribusi: dipakai sendiri di rumah dulu sebagai uji coba. Belum dibagikan ke publik, jadi belum perlu kebijakan privasi publik.
 - P4 Ubah periode (2026-12-01): susunan periode yang sedang berjalan boleh diubah, termasuk tanggal mulai. Catatan belanja tidak berubah; jatah, termasuk jatah hari ini, dihitung ulang dari susunan baru.
-- P5 Hosting (2026-12-01): aplikasi dan halaman perkenalan dipasang di `https://uangharian.vercel.app` (`/` aplikasi, `/tentang/` perkenalan). Kebijakan privasi publik perlu dibuat sebelum disebar luas.
+- P5 Hosting (2026-12-01): dipasang di `https://uangharian.vercel.app` (rute diperbarui di P7). Kebijakan privasi publik perlu dibuat sebelum disebar luas.
 - P6 Nama produk (2026-12-01): **Uang Harian**, sama dengan domain. Pengenal internal (database IndexedDB `jatah-harian`, kode backup `app: 'jatah-harian'`, prefix cache service worker, UID acara kalender) tidak diganti supaya data, backup lama, dan pengingat yang sudah terpasang tetap jalan.
+- P7 Landing dan gaya (2026-12-01): `/` adalah landing page, aplikasi pindah ke `/app/` (`/tentang/` dialihkan ke `/`). Gaya diganti menjadi manis dan lucu (pastel pink, maskot celengan, huruf membulat) untuk pengguna perempuan pemegang uang rumah, sudah berkeluarga maupun belum.
+- P8 Kirim ke WhatsApp (2026-12-01): ringkasan belanja hari ini bisa dibuka di WhatsApp lewat tautan `wa.me`. Pengguna sendiri yang memilih kontak dan menekan kirim; aplikasi tidak mengirim apa pun otomatis.
 
 ## Masalah
 

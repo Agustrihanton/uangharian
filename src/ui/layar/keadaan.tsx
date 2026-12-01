@@ -3,6 +3,7 @@
 // Layar keadaan aplikasi: memuat, galat penyimpanan, dan belum ada periode.
 import { useEffect, useState } from 'react';
 import { hashUntuk } from '../format';
+import { MaskotCelengan } from '../komponen/maskot';
 import { JUDUL_LAYAR, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 
 export function LayarMemuat() {
@@ -58,7 +59,8 @@ export function LayarKosong() {
   const iphoneBelumDipasang = useIphoneBelumDipasang();
   return (
     <main className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10`}>
-      <p className="font-semibold text-redup">Uang Harian</p>
+      <MaskotCelengan className="w-32" />
+      <p className="mt-4 font-bold text-redup">Uang Harian</p>
       <h1 className="mt-2 text-[1.75rem] leading-tight font-bold">Hari ini boleh belanja berapa?</h1>
       <p className="mt-4">
         Isi uang yang masuk dan tanggal gajian berikutnya. Tagihan dan uang per orang disisihkan dulu, sisanya dibagi
@@ -71,7 +73,7 @@ export function LayarKosong() {
           Utama&rdquo;. Catatan yang diisi di Safari tidak ikut pindah ke aplikasi di layar utama.
         </p>
       ) : null}
-      <a href="/tentang/" className={`${TOMBOL_TEKS} -ml-1 self-start`}>
+      <a href="/" className={`${TOMBOL_TEKS} -ml-1 self-start`}>
         Kenapa cara ini berhasil?
       </a>
       <div className="mt-8 grid gap-3">

@@ -1,6 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Ikon sementara (placeholder), bukan logo final. Sama dengan scripts/buat-ikon.mjs. -->
-  <rect width="512" height="512" rx="96" fill="#F6F1E7"/>
-  <circle cx="256" cy="256" r="143.36" fill="#C8324F"/>
-  <line x1="191.5" y1="201.5" x2="320.5" y2="201.5" stroke="#F6F1E7" stroke-width="28.7" stroke-linecap="round"/>
+  <!-- Ikon Uang Harian: maskot celengan di atas latar pink. Sumber yang sama dengan src/ui/komponen/maskot.tsx. -->
+  <rect width="512" height="512" rx="112" fill="#FFE6EE"/>
+  <g transform="translate(76 96) scale(1.64)"><ellipse cx="108" cy="178" rx="70" ry="7" fill="#3d2342" opacity="0.08" />
+      <g >
+          <circle cx="104" cy="26" r="17" fill="#ffd66b" />
+          <circle cx="104" cy="26" r="11.5" fill="none" stroke="#e9b23f" stroke-width="3" />
+          <path d="M104 32c-5.5-3.6-8.5-6.6-8.5-10a4.3 4.3 0 0 1 8.5-1.2 4.3 4.3 0 0 1 8.5 1.2c0 3.4-3 6.4-8.5 10z" fill="#e0618f" />
+        </g>
+      
+      <rect x="52" y="138" width="22" height="32" rx="10" fill="#f08bb0" />
+      <rect x="82" y="144" width="22" height="28" rx="10" fill="#f6a2c0" />
+      <rect x="122" y="144" width="22" height="28" rx="10" fill="#f6a2c0" />
+      <rect x="150" y="138" width="22" height="32" rx="10" fill="#f08bb0" />
+      
+      <path d="M33 104c-12-2-14 12-4 13 9 1 8-12-1-9" fill="none" stroke="#f08bb0" stroke-width="5" stroke-linecap="round" />
+      
+      <ellipse cx="108" cy="108" rx="76" ry="60" fill="#ffb8cd" />
+      <ellipse cx="96" cy="88" rx="40" ry="22" fill="#ffd0de" opacity="0.7" />
+      
+      <path d="M62 62c-6-20 4-32 14-30 8 2 12 14 10 24z" fill="#f08bb0" />
+      <path d="M128 54c4-20 18-28 26-22 7 6 4 18-4 26z" fill="#f08bb0" />
+      <path d="M67 58c-3-11 2-18 8-17 4 1 6 8 5 13z" fill="#ffd0de" />
+      
+      <rect x="86" y="50" width="36" height="8" rx="4" fill="#d4608b" />
+      
+      <ellipse cx="176" cy="112" rx="22" ry="18" fill="#ff9fbe" />
+      <ellipse cx="170" cy="111" rx="3.6" ry="5" fill="#c74f7c" />
+      <ellipse cx="183" cy="111" rx="3.6" ry="5" fill="#c74f7c" />
+      
+      <circle cx="146" cy="92" r="6" fill="#3d2342" />
+      <circle cx="148" cy="90" r="2" fill="#ffffff" />
+      <ellipse cx="150" cy="118" rx="11" ry="7" fill="#ff7fa6" opacity="0.55" />
+      <path d="M140 128q8 7 16 0" fill="none" stroke="#3d2342" stroke-width="3" stroke-linecap="round" />
+      
+      <path d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd66b" />
+      <path d="M192 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff9fbe" />
+</g>
 </svg>

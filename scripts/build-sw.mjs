@@ -75,7 +75,9 @@ self.addEventListener('fetch', (event) => {
         try {
           return await fetch(req);
         } catch {
-          return (await cache.match('/index.html')) || Response.error();
+          // Offline dan halaman belum tersimpan: aplikasi untuk alamat di /app/, selain itu landing page.
+          const cadangan = url.pathname.startsWith('/app') ? '/app/index.html' : '/index.html';
+          return (await cache.match(cadangan)) || Response.error();
         }
       }),
     );

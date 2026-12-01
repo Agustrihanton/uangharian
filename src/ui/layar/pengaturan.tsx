@@ -189,7 +189,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
       window.location.replace(hashUntuk('hari-ini'));
     } catch {
       // Data sudah terhapus; muat ulang halaman supaya layar tidak menampilkan data lama.
-      window.location.replace('/');
+      window.location.replace('/app/');
     }
   }
 
@@ -343,7 +343,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
       </section>
 
       <nav aria-label="Tentang aplikasi" className="mt-10 flex flex-wrap gap-x-6">
-        <a href="/tentang/" className={TOMBOL_TEKS}>
+        <a href="/" className={TOMBOL_TEKS}>
           Tentang Uang Harian
         </a>
         <a href="/privasi/" className={TOMBOL_TEKS}>

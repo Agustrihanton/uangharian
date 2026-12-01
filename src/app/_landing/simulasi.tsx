@@ -37,7 +37,7 @@ export function Simulasi() {
 
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12">
-      <form className="grid gap-4" onSubmit={(e) => e.preventDefault()} aria-label="Isian simulasi">
+      <form className="grid content-start gap-4 rounded-3xl bg-permukaan p-5 sm:p-6" onSubmit={(e) => e.preventDefault()} aria-label="Isian simulasi">
         <InputRupiah id={`${id}-masuk`} label="Uang belanja sebulan" nilai={uangMasuk} onUbah={setUangMasuk} />
         <InputRupiah
           id={`${id}-tetap`}
@@ -63,50 +63,49 @@ export function Simulasi() {
         <PilihanChip nama={`${id}-hari`} legend="Sampai gajian" opsi={OPSI_HARI} dipilih={hari} onPilih={setHari} />
       </form>
 
-      <div className="rounded-3xl bg-permukaan p-5 sm:p-7" aria-live="polite">
+      <div className="grid content-start gap-3" aria-live="polite">
         {kosong ? (
-          <p className="text-lg">Isi uang belanja sebulan untuk melihat hasilnya.</p>
+          <p className="rounded-3xl bg-permukaan p-6 text-lg">Isi uang belanja sebulan dulu, nanti hasilnya muncul di sini.</p>
         ) : kurang ? (
-          <p className="text-lg leading-relaxed">
+          <p className="rounded-3xl bg-persik p-6 text-lg leading-relaxed">
             <span className="font-bold">Kurang {formatRupiah(-uangHarian)}.</span> Tagihan dan tabungan lebih besar dari
-            uang belanja. Di aplikasi, periode seperti ini tidak bisa disimpan sampai alokasinya dikurangi.
+            uang belanja. Di aplikasi, periode seperti ini belum bisa disimpan sampai alokasinya dikurangi.
           </p>
         ) : (
           <>
-            <p className="font-semibold text-redup">Jatah belanja per hari</p>
-            <p className="mt-1">
-              <AngkaRupiah nilai={jatah} />
-            </p>
-            <p className="mt-2 text-sm text-redup">
-              Uang harian {formatRupiah(uangHarian)} dibagi {jumlahHari} hari.
-            </p>
-
-            <div className="garis-nota mt-6">
-              <div className="pt-0 pb-5">
-                <p className="font-semibold text-redup">Bisa disisihkan bulan ini</p>
-                <p className="mt-1">
-                  <AngkaRupiah nilai={sebulan} />
-                </p>
-                <p className="mt-2 text-sm text-redup">
-                  Nabung di depan {formatRupiah(nabung ?? 0)} + {formatRupiah(celenginPerHari)} × {jumlahHari} hari dicelengin.
-                </p>
-              </div>
-              <div className="pt-5">
-                <p className="font-semibold text-redup">Kalau dijalani setahun</p>
-                <p className="mt-1">
-                  <AngkaRupiah nilai={setahun} />
-                </p>
-              </div>
+            <div className="rounded-3xl bg-catatan p-5 sm:p-6">
+              <p className="font-bold text-redup">Jatah belanja per hari</p>
+              <p className="mt-1">
+                <AngkaRupiah nilai={jatah} />
+              </p>
+              <p className="mt-2 text-sm text-redup">
+                Uang harian {formatRupiah(uangHarian)} dibagi {jumlahHari} hari.
+              </p>
+            </div>
+            <div className="rounded-3xl bg-mint p-5 sm:p-6">
+              <p className="font-bold text-redup">Bisa disisihkan bulan ini</p>
+              <p className="mt-1">
+                <AngkaRupiah nilai={sebulan} />
+              </p>
+              <p className="mt-2 text-sm text-redup">
+                Nabung di depan {formatRupiah(nabung ?? 0)} + {formatRupiah(celenginPerHari)} × {jumlahHari} hari dicelengin.
+              </p>
+            </div>
+            <div className="rounded-3xl bg-mentega p-5 sm:p-6">
+              <p className="font-bold text-redup">Kalau dijalani setahun</p>
+              <p className="mt-1">
+                <AngkaRupiah nilai={setahun} />
+              </p>
             </div>
             {celengin !== null && celengin > jatah ? (
-              <p className="mt-4 rounded-xl bg-catatan px-3 py-2 text-sm">
+              <p className="rounded-2xl bg-persik px-4 py-3 text-sm">
                 Sisa yang dicelengin tidak bisa lebih dari jatah per hari, jadi dihitung {formatRupiah(jatah)}.
               </p>
             ) : null}
           </>
         )}
-        <p className="mt-6 text-sm leading-relaxed text-redup">
-          Ini hitungan dari angka yang Anda isi, bukan janji hasil. Di aplikasi, jatah dihitung ulang setiap hari dari
+        <p className="px-1 text-sm leading-relaxed text-redup">
+          Ini hitungan dari angka yang kamu isi, bukan janji hasil. Di aplikasi, jatah dihitung ulang setiap hari dari
           belanja yang benar-benar dicatat.
         </p>
       </div>

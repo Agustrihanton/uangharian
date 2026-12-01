@@ -1,8 +1,24 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { DaftarSw } from './daftar-sw';
 import './globals.css';
 import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from './seo';
+
+// Huruf membulat yang ramah (DESIGN.md). File woff2 (subset latin, variable) ada di repo: build tidak butuh
+// internet, tidak ada request ke Google, aman untuk CSP, dan ikut tersimpan untuk offline. Lisensi: fonts/LISENSI.md.
+const nunito = localFont({
+  src: './fonts/nunito-latin.woff2',
+  weight: '200 1000',
+  display: 'swap',
+  variable: '--font-nunito',
+});
+const fredoka = localFont({
+  src: './fonts/fredoka-latin.woff2',
+  weight: '300 700',
+  display: 'swap',
+  variable: '--font-fredoka',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(ALAMAT_SITUS),
@@ -29,14 +45,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F6F1E7' },
-    { media: '(prefers-color-scheme: dark)', color: '#1E1B2E' },
+    { media: '(prefers-color-scheme: light)', color: '#FFF4F6' },
+    { media: '(prefers-color-scheme: dark)', color: '#2A1A2E' },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={`${nunito.variable} ${fredoka.variable}`}>
       <body className="bg-latar text-tinta antialiased">
         {children}
         <DaftarSw />
