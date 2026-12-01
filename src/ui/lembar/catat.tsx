@@ -4,13 +4,16 @@ import { useId, useMemo, useState } from 'react';
 import {
   catatPengeluaran,
   formatRupiah,
+  hitungJatahHari,
   hapusPengeluaran,
   saldoAmplop,
   saldoCelengan,
   ubahPengeluaran,
   type Periode,
+  type Tanggal,
   type TransaksiPengeluaran,
 } from '@/lib/anggaran';
+import { formatTanggal } from '../format';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
 import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
@@ -22,8 +25,21 @@ import { kunciPos, posDariKunci } from '../label';
 
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
-/** Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. */
-export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ubahId?: string; onTutup: () => void }) {
+/**
+ * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. `tanggal` dipakai untuk
+ * mencatat belanja hari lalu yang terlupa sebelum hari itu ditutup; bawaannya hari ini.
+ */
+export function LembarCatat({
+  periode,
+  ubahId,
+  tanggal,
+  onTutup,
+}: {
+  periode: Periode;
+  ubahId?: string;
+  tanggal?: Tanggal;
+  onTutup: () => void;
+}) {
   const d = useData();
   const lama = useMemo(
     () =>
@@ -42,6 +58,10 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
   const idCatatan = useId();
 
   const nominal = nominalDariTeks(teks);
+  const tanggalCatat = lama?.tanggal ?? tanggal ?? d.hariIni;
+  const hariLain = tanggalCatat !== d.hariIni;
+  const jatahHari = useMemo(() => hitungJatahHari(periode, d.data.transaksi, tanggalCatat), [periode, d.data.transaksi, tanggalCatat]);
+  const sudahDitutup = !lama && jatahHari.ok && jatahHari.nilai.tutupHari !== null;
 
   const opsiPos = useMemo<OpsiPilihan<string>[]>(() => {
     const amplop = saldoAmplop(periode, d.data.transaksi);
@@ -72,7 +92,7 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
     const isi = { nominal, pos: posDariKunci(pos), catatan: bukaCatatan ? catatan : undefined };
     const hasil = lama
       ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
-      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: d.hariIni }, d.hariIni, meta);
+      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
     if (!hasil.ok) {
       setGalat(hasil.pesan);
       return;
@@ -105,8 +125,18 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
   }
 
   return (
-    <Lembar judul={lama ? 'Ubah catatan' : 'Catat belanja'} onTutup={onTutup} onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+    <Lembar
+      judul={lama ? 'Ubah catatan' : 'Catat belanja'}
+      keterangan={hariLain ? `Untuk ${formatTanggal(tanggalCatat, d.hariIni)}` : undefined}
+      onTutup={onTutup}
+      onKeyDown={(e) => tanganiKeyboard(e, tekan)}
+    >
       <div>
+        {sudahDitutup && pos === 'harian' ? (
+          <p className="mb-2 rounded-xl bg-catatan px-3 py-2 text-sm leading-snug">
+            {hariLain ? 'Hari itu' : 'Hari ini'} sudah ditutup. Belanja dari uang harian ini mengurangi jatah hari-hari berikutnya.
+          </p>
+        ) : null}
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
         </p>

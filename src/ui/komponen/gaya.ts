@@ -2,7 +2,7 @@
 
 /** Aksi utama satu layar (rose). Tinggi 56px, lebar penuh. */
 export const TOMBOL_UTAMA =
-  'transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-aksen px-5 text-center text-[1.0625rem] font-bold text-di-aksen hover:bg-aksen-tekan active:bg-aksen-tekan disabled:opacity-40 disabled:hover:bg-aksen';
+  'transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-xl bg-aksen px-5 text-center text-[1.0625rem] font-bold text-di-aksen hover:bg-aksen-tekan active:bg-aksen-tekan disabled:bg-garis disabled:text-redup disabled:hover:bg-garis';
 
 /** Aksi kedua: garis tepi, latar permukaan. Tinggi 48px. */
 export const TOMBOL_KEDUA =

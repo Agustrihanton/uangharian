@@ -22,7 +22,10 @@ export interface NilaiData {
   hariIni: Tanggal;
   jam: string;
   persisten: boolean;
-  /** Simpan record hasil fungsi mesin hitung (atomik), lalu muat ulang data. Melempar galat bila gagal. */
+  /**
+   * Simpan record hasil fungsi mesin hitung (atomik), lalu muat ulang data. Melempar galat hanya bila
+   * penulisan gagal; bila penulisan berhasil tetapi muat ulang gagal, data dimuat ulang di latar.
+   */
   simpan: (perubahan: { periode?: Periode[]; transaksi?: Transaksi[] }) => Promise<void>;
   ubahAtur: (perubahan: Partial<Pengaturan>) => Promise<void>;
   muatUlang: () => Promise<void>;
@@ -35,6 +38,24 @@ export function useData(): NilaiData {
   const nilai = useContext(KonteksData);
   if (!nilai) throw new Error('useData harus dipakai di dalam PenyediaData.');
   return nilai;
+}
+
+/** Kanal antar-tab: aplikasi terpasang dan tab browser memakai penyimpanan yang sama. */
+const NAMA_KANAL = 'uang-harian-data';
+
+function bukaKanal(): BroadcastChannel | null {
+  try {
+    return typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(NAMA_KANAL);
+  } catch {
+    return null;
+  }
+}
+
+/** Beri tahu tab lain bahwa data berubah (simpan, pulihkan backup, hapus semua). */
+export function umumkanPerubahan(): void {
+  const kanal = bukaKanal();
+  kanal?.postMessage('berubah');
+  kanal?.close();
 }
 
 function pesanGalat(galat: unknown): string {
@@ -68,8 +89,11 @@ export function PenyediaData({
       const w = sekarang();
       setWaktu(w);
       if (!sudahSiap.current) {
-        setPersisten(await siapkanPenyimpanan(w.hariIni));
         sudahSiap.current = true;
+        // Jangan menunggu: di Firefox permintaan penyimpanan persisten bisa menunggu jawaban pengguna.
+        siapkanPenyimpanan(w.hariIni)
+          .then(setPersisten)
+          .catch(() => undefined);
       }
       await muatUlang();
       setTahap({ tahap: 'siap' });
@@ -88,23 +112,38 @@ export function PenyediaData({
       const w = sekarang();
       setWaktu((lama) => (lama.hariIni === w.hariIni && lama.jam === w.jam ? lama : w));
     };
+    // Kembali ke aplikasi: tab atau jendela lain mungkin sudah mengubah data.
+    const muatDiam = () => {
+      if (sudahSiap.current) muatUlang().catch(() => undefined);
+    };
     const saatTerlihat = () => {
-      if (document.visibilityState === 'visible') perbarui();
+      if (document.visibilityState !== 'visible') return;
+      perbarui();
+      muatDiam();
     };
     document.addEventListener('visibilitychange', saatTerlihat);
     window.addEventListener('focus', perbarui);
     const jeda = window.setInterval(perbarui, 60_000);
+    const kanal = bukaKanal();
+    if (kanal) kanal.onmessage = muatDiam;
     return () => {
       document.removeEventListener('visibilitychange', saatTerlihat);
       window.removeEventListener('focus', perbarui);
       window.clearInterval(jeda);
+      kanal?.close();
     };
-  }, []);
+  }, [muatUlang]);
 
   const simpan = useCallback<NilaiData['simpan']>(
     async (perubahan) => {
       await simpanData(perubahan);
-      await muatUlang();
+      umumkanPerubahan();
+      try {
+        await muatUlang();
+      } catch {
+        // Sudah tersimpan; jangan dilaporkan sebagai gagal simpan (pengguna bisa mencoba lagi dan membuat duplikat).
+        window.setTimeout(() => muatUlang().catch(() => undefined), 1_000);
+      }
     },
     [muatUlang],
   );

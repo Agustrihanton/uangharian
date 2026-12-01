@@ -1,4 +1,7 @@
+'use client';
+
 // Layar keadaan aplikasi: memuat, galat penyimpanan, dan belum ada periode.
+import { useEffect, useState } from 'react';
 import { hashUntuk } from '../format';
 import { JUDUL_LAYAR, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 
@@ -34,7 +37,25 @@ export function LayarGalat({ pesan, onCobaLagi }: { pesan: string; onCobaLagi: (
   );
 }
 
+/**
+ * iPhone menyimpan data aplikasi di layar utama terpisah dari Safari. Bila belum dipasang, catatan yang
+ * diisi di Safari tidak ikut pindah, jadi pasang dulu sebelum mulai mengisi.
+ */
+function useIphoneBelumDipasang(): boolean {
+  const [hasil, setHasil] = useState(false);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const terpasang =
+      (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+      window.matchMedia('(display-mode: standalone)').matches;
+    setHasil(ios && !terpasang);
+  }, []);
+  return hasil;
+}
+
 export function LayarKosong() {
+  const iphoneBelumDipasang = useIphoneBelumDipasang();
   return (
     <main className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10`}>
       <p className="font-semibold text-redup">Uang Harian</p>
@@ -44,6 +65,12 @@ export function LayarKosong() {
         rata menjadi jatah harian sampai gajian.
       </p>
       <p className="mt-3 text-sm text-redup">Semua catatan hanya tersimpan di HP ini. Tidak perlu akun.</p>
+      {iphoneBelumDipasang ? (
+        <p className="mt-4 rounded-xl bg-catatan px-3 py-2 text-sm leading-snug">
+          Di iPhone, pasang dulu ke layar utama sebelum mulai mengisi: ketuk tombol Bagikan, lalu &ldquo;Tambah ke Layar
+          Utama&rdquo;. Catatan yang diisi di Safari tidak ikut pindah ke aplikasi di layar utama.
+        </p>
+      ) : null}
       <a href="/tentang/" className={`${TOMBOL_TEKS} -ml-1 self-start`}>
         Kenapa cara ini berhasil?
       </a>

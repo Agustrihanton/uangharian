@@ -3,16 +3,18 @@
 import { useMemo, useState } from 'react';
 import { buatPeriode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
-import { hashUntuk } from '../format';
+import { gantiLayar, useLangkah } from '../navigasi';
 import { pratinjauPeriode, type Pratinjau } from '../pratinjau';
 import { TautanKembali } from './keadaan';
 import { FormPeriode, isiAwal, keInput, RingkasanAlokasi, type IsiForm } from './periode-form';
+
+const LANGKAH = ['isi', 'cek'] as const;
 
 /** Periode pertama (atau periode baru bila tidak ada periode aktif). */
 export function LayarPeriodeBaru() {
   const d = useData();
   const [isi, setIsi] = useState<IsiForm>(() => isiAwal(d.hariIni));
-  const [langkah, setLangkah] = useState<'isi' | 'cek'>('isi');
+  const [langkah, setLangkah] = useLangkah('periode-baru', LANGKAH);
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
 
@@ -35,7 +37,7 @@ export function LayarPeriodeBaru() {
     setMenyimpan(true);
     try {
       await d.simpan({ periode: [hasil.nilai.periode] });
-      window.location.hash = hashUntuk('hari-ini');
+      gantiLayar('hari-ini');
     } catch {
       setGalat('Belum tersimpan. Coba sekali lagi.');
       setMenyimpan(false);
@@ -74,7 +76,6 @@ export function LayarPeriodeBaru() {
       onLanjut={() => {
         setGalat(null);
         setLangkah('cek');
-        window.scrollTo(0, 0);
       }}
     />
   );

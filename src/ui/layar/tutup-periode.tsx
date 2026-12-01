@@ -10,6 +10,7 @@ import {
   type PilihanTutupPeriode,
 } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
+import { gantiLayar, useLangkah } from '../navigasi';
 import { bulanDepan, formatTanggal, hashUntuk } from '../format';
 import { JUDUL_LAYAR, KETERANGAN, KOLOM, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { InputRupiah } from '../komponen/input-rupiah';
@@ -17,13 +18,13 @@ import { pratinjauTutupPeriode, type Pratinjau } from '../pratinjau';
 import { TautanKembali } from './keadaan';
 import { FormPeriode, isiAwal, isiDariPeriode, keInput, RingkasanAlokasi, type IsiForm } from './periode-form';
 
-type Langkah = 'sisa' | 'isi' | 'cek';
+const LANGKAH = ['sisa', 'isi', 'cek'] as const;
 
 /** Akhir periode: sisihkan sisa ke celengan, lalu atur periode baru. Semua tersimpan sekaligus. */
 export function LayarTutupPeriode({ periode }: { periode: Periode }) {
   const d = useData();
   const ringkasan = ringkasanTutupPeriode(periode, d.data.transaksi, d.hariIni);
-  const [langkah, setLangkah] = useState<Langkah>('sisa');
+  const [langkah, setLangkah] = useLangkah('tutup-periode', LANGKAH);
   const [harian, setHarian] = useState<number | null>(() => Math.max(ringkasan.sisaHarian, 0));
   const [amplop, setAmplop] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(ringkasan.amplop.map((a) => [a.amplopId, Math.max(a.sisa, 0)])),
@@ -83,14 +84,12 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
     try {
       const { periodeLama, periodeBaru, transaksi } = hasil.nilai;
       await d.simpan({ periode: [periodeLama, periodeBaru], transaksi });
-      window.location.hash = hashUntuk('hari-ini');
+      gantiLayar('hari-ini');
     } catch {
       setGalat('Belum tersimpan. Coba sekali lagi.');
       setMenyimpan(false);
     }
   }
-
-  const keAtas = () => window.scrollTo(0, 0);
 
   if (langkah === 'cek' && hasilInput.ok && pratinjau.ok) {
     return (
@@ -129,7 +128,6 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
         onLanjut={() => {
           setGalat(null);
           setLangkah('cek');
-          keAtas();
         }}
       />
     );
@@ -197,7 +195,6 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
         disabled={Boolean(kelebihan)}
         onClick={() => {
           setLangkah('isi');
-          keAtas();
         }}
       >
         Lanjut atur gajian baru

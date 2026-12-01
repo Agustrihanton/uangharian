@@ -56,7 +56,8 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
                   <input
                     type="checkbox"
                     checked={t.sudahDibayar}
-                    disabled={sibuk === t.id}
+                    // Semua dikunci selama menyimpan: perubahan kedua dibangun dari periode terbaru, bukan yang lama.
+                    disabled={sibuk !== null}
                     onChange={(e) => tandai(t.id, e.target.checked)}
                     className="size-6 shrink-0 accent-[var(--aksen)]"
                   />

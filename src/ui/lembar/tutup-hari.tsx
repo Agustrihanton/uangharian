@@ -41,12 +41,15 @@ function teksAkibat(j: JatahHari, hariIni: boolean): string {
 export function LembarTutupHari({
   periode,
   manual,
+  onCatat,
   onSelesai,
   onTunda,
 }: {
   periode: Periode;
   /** Dibuka dari tombol "Tutup hari": hari ini ikut ditanyakan kapan pun. */
   manual: boolean;
+  /** Buka lembar catat untuk hari lalu yang sedang ditanyakan (belanja yang terlupa). */
+  onCatat: (tanggal: string) => void;
   onSelesai: () => void;
   /** "Nanti saja": tidak ditanya lagi sampai aplikasi dibuka besok atau dimuat ulang. */
   onTunda: () => void;
@@ -79,6 +82,9 @@ export function LembarTutupHari({
     setGalat(null);
     try {
       await d.simpan({ transaksi: [hasil.nilai] });
+      // Hari berikutnya di antrean muncul dengan tombol di posisi yang sama: tahan sebentar supaya
+      // ketukan ganda tidak ikut menutup hari berikutnya (tutup hari tidak bisa dibatalkan).
+      await new Promise((selesai) => window.setTimeout(selesai, 700));
     } catch {
       setGalat('Belum tersimpan. Coba sekali lagi.');
     } finally {
@@ -87,12 +93,13 @@ export function LembarTutupHari({
   }
 
   const judul = hariIni ? 'Tutup hari ini' : `Tutup ${formatTanggal(tanggal, d.hariIni)}`;
+  const hariItu = hariIni ? 'hari ini' : 'hari itu';
   const urutan = jumlahAwal > 1 ? `Hari ${ke} dari ${jumlahAwal}. ` : '';
 
   return (
     <Lembar
       judul={judul}
-      keterangan={`${urutan}${hariIni ? formatTanggal(tanggal, d.hariIni) : 'Hari ini belum sempat ditutup.'}`}
+      keterangan={`${urutan}${hariIni ? formatTanggal(tanggal, d.hariIni) : 'Hari itu belum sempat ditutup.'}`}
       onTutup={onTunda}
     >
       {!jatah.ok ? (
@@ -108,20 +115,38 @@ export function LembarTutupHari({
           <p className={`mt-2 ${KETERANGAN}`}>
             Terpakai {formatRupiah(jatah.nilai.terpakai)} dari jatah {formatRupiah(jatah.nilai.jatah)}.
           </p>
+          {hariIni ? null : (
+            <div className="mt-4 rounded-xl bg-catatan px-3 py-2">
+              <p className="text-sm leading-snug">Ada belanja hari itu yang belum dicatat? Catat dulu sebelum menutupnya.</p>
+              <button type="button" className={TOMBOL_TEKS} onClick={() => onCatat(tanggal)} disabled={menyimpan}>
+                Catat belanja {formatTanggal(tanggal, d.hariIni)}
+              </button>
+            </div>
+          )}
           <p className="mt-5 font-semibold">Sisanya mau diapakan?</p>
+          {/* Untuk hari lalu, "tambahan" jadi pilihan utama: belanja yang terlupa masih bisa tertutup sisanya. */}
           <div className="mt-3 grid gap-2">
-            <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('celengin')} disabled={menyimpan}>
-              Celengin {formatRupiah(jatah.nilai.sisaJatah)}
-            </button>
-            <button type="button" className={TOMBOL_KEDUA} onClick={() => pilih('tambahan')} disabled={menyimpan}>
-              Jadi tambahan besok
-            </button>
+            {(hariIni ? (['celengin', 'tambahan'] as const) : (['tambahan', 'celengin'] as const)).map((p, i) => (
+              <button
+                key={p}
+                type="button"
+                className={i === 0 ? TOMBOL_UTAMA : TOMBOL_KEDUA}
+                onClick={() => pilih(p)}
+                disabled={menyimpan}
+              >
+                {p === 'celengin'
+                  ? `Celengin ${formatRupiah(jatah.nilai.sisaJatah)}`
+                  : hariIni
+                    ? 'Jadi tambahan besok'
+                    : 'Jadi tambahan hari berikutnya'}
+              </button>
+            ))}
           </div>
           <p className={`mt-2 ${KETERANGAN}`}>{teksAkibat(jatah.nilai, hariIni)}</p>
         </div>
       ) : (
         <div>
-          <p className="text-redup">Belanja hari ini</p>
+          <p className="text-redup">Belanja {hariItu}</p>
           <p className="mt-1">
             <AngkaRupiah nilai={jatah.nilai.terpakai} ukuran="keypad" />
           </p>
@@ -130,7 +155,7 @@ export function LembarTutupHari({
               ? `Lebih ${formatRupiah(-jatah.nilai.sisaJatah)} dari jatah ${formatRupiah(jatah.nilai.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.`
               : jatah.nilai.saldoHabis
                 ? 'Uang harian sudah habis, jadi tidak ada sisa untuk dicelengin.'
-                : 'Jatah hari ini pas terpakai semua.'}
+                : `Jatah ${hariItu} pas terpakai semua.`}
           </p>
           <div className="mt-5">
             <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('konfirmasi')} disabled={menyimpan}>

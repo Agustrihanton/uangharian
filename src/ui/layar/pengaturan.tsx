@@ -2,11 +2,19 @@
 
 import { useId, useState, type ChangeEvent } from 'react';
 import { akhirPeriode, apakahJam } from '@/lib/anggaran';
-import { eksporBackup, hapusSemuaData, imporBackup, parseBackup, type FileBackup } from '@/lib/db';
+import {
+  eksporBackup,
+  hapusSemuaData,
+  imporBackup,
+  parseBackup,
+  tandaiBackupSelesai,
+  UKURAN_MAKS_BACKUP,
+  type FileBackup,
+} from '@/lib/db';
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
-import { useData } from '../data/penyedia-data';
+import { umumkanPerubahan, useData } from '../data/penyedia-data';
 import { formatTanggal, hashUntuk } from '../format';
-import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM, LABEL, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -21,6 +29,28 @@ function unduhFile(teks: string, namaFile: string, tipe: string): void {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
+}
+
+/**
+ * Di HP, bagikan lewat menu share (andal juga di iPhone yang memasang aplikasi ke layar utama, tempat
+ * unduhan blob sering gagal diam-diam). Di komputer, atau bila share ditolak browser, unduh biasa.
+ */
+async function simpanFileBackup(teks: string, namaFile: string): Promise<'dibagikan' | 'diunduh' | 'batal'> {
+  const layarSentuh = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  if (layarSentuh && typeof navigator.canShare === 'function') {
+    const file = new File([teks], namaFile, { type: 'application/json' });
+    if (navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: namaFile });
+        return 'dibagikan';
+      } catch (galat) {
+        if (galat instanceof DOMException && galat.name === 'AbortError') return 'batal';
+        // NotAllowedError dan sejenisnya: lanjut ke unduhan biasa.
+      }
+    }
+  }
+  unduhFile(teks, namaFile, 'application/json');
+  return 'diunduh';
 }
 
 type Pesan = { jenis: 'info' | 'galat'; teks: string } | null;
@@ -50,9 +80,20 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
     setSibuk(true);
     try {
       const { teks, namaFile } = await eksporBackup(new Date().toISOString(), d.hariIni);
-      unduhFile(teks, namaFile, 'application/json');
+      const hasil = await simpanFileBackup(teks, namaFile);
+      if (hasil === 'batal') {
+        setPesanBackup({ jenis: 'info', teks: 'Backup dibatalkan. Belum ada file yang disimpan.' });
+        return;
+      }
+      await tandaiBackupSelesai(d.hariIni);
       await d.muatUlang();
-      setPesanBackup({ jenis: 'info', teks: `File ${namaFile} sudah diunduh. Simpan juga di Google Drive, WhatsApp ke diri sendiri, atau laptop.` });
+      setPesanBackup({
+        jenis: 'info',
+        teks:
+          hasil === 'dibagikan'
+            ? `File ${namaFile} sudah dibagikan. Pastikan tersimpan di Google Drive, WhatsApp ke diri sendiri, atau laptop.`
+            : `File ${namaFile} sudah diunduh. Simpan juga di Google Drive, WhatsApp ke diri sendiri, atau laptop.`,
+      });
     } catch {
       setPesanBackup({ jenis: 'galat', teks: 'File backup belum bisa dibuat. Coba sekali lagi.' });
     } finally {
@@ -66,6 +107,10 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
     setCalonImpor(null);
     setPesanImpor(null);
     if (!file) return;
+    if (file.size > UKURAN_MAKS_BACKUP) {
+      setPesanImpor({ jenis: 'galat', teks: 'File ini terlalu besar untuk file backup Uang Harian.' });
+      return;
+    }
     let teks: string;
     try {
       teks = await file.text();
@@ -91,7 +136,9 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
         return;
       }
       setCalonImpor(null);
-      await d.muatUlang();
+      umumkanPerubahan();
+      // Pemulihan sudah tersimpan; gagal muat ulang tidak boleh dilaporkan sebagai pemulihan gagal.
+      await d.muatUlang().catch(() => window.location.reload());
       setPesanImpor({
         jenis: 'info',
         teks: `Data dipulihkan: ${hasil.nilai.jumlahPeriode} periode dan ${hasil.nilai.jumlahTransaksi} catatan.`,
@@ -128,14 +175,21 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
     setSibuk(true);
     try {
       await hapusSemuaData();
-      // Pengaturan ikut terhapus; catat ulang tanggal mulai pakai supaya pengingat backup tetap jalan.
-      await d.ubahAtur({ mulaiPakai: d.hariIni });
-      await d.muatUlang();
-      window.location.hash = hashUntuk('hari-ini');
     } catch {
       setSibuk(false);
       setTanyaHapus(false);
       setPesanBackup({ jenis: 'galat', teks: 'Data belum terhapus. Coba sekali lagi.' });
+      return;
+    }
+    umumkanPerubahan();
+    try {
+      // Pengaturan ikut terhapus; catat ulang tanggal mulai pakai supaya pengingat backup tetap jalan.
+      await d.ubahAtur({ mulaiPakai: d.hariIni });
+      await d.muatUlang();
+      window.location.replace(hashUntuk('hari-ini'));
+    } catch {
+      // Data sudah terhapus; muat ulang halaman supaya layar tidak menampilkan data lama.
+      window.location.replace('/');
     }
   }
 
@@ -188,7 +242,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
         <input
           id={`${id}-file`}
           type="file"
-          accept="application/json,.json"
+          accept=".json,application/json,text/plain,application/octet-stream"
           className="pemilih-file sr-only"
           onChange={(e) => void pilihFile(e)}
         />
@@ -287,6 +341,15 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
           </>
         )}
       </section>
+
+      <nav aria-label="Tentang aplikasi" className="mt-10 flex flex-wrap gap-x-6">
+        <a href="/tentang/" className={TOMBOL_TEKS}>
+          Tentang Uang Harian
+        </a>
+        <a href="/privasi/" className={TOMBOL_TEKS}>
+          Kebijakan privasi
+        </a>
+      </nav>
     </main>
   );
 }

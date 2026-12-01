@@ -21,7 +21,7 @@ import { KETERANGAN, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../k
 import { jamDari, labelPos } from '../label';
 
 export type BukaLembar =
-  | { jenis: 'catat'; ubahId?: string }
+  | { jenis: 'catat'; ubahId?: string; tanggal?: string }
   | { jenis: 'uang-masuk' }
   | { jenis: 'tutup-hari'; manual: boolean }
   | { jenis: 'transfer' };
@@ -75,6 +75,8 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
     .sort((a, b) => (a.dibuatPada < b.dibuatPada ? 1 : -1));
 
   const j = r.jatahHariIni;
+  // Sisa yang sudah dicelengin saat tutup hari tidak boleh tampil sebagai uang yang masih bisa dibelanjakan.
+  const sisaTampil = j ? Math.max(j.sisaJatah - (j.tutupHari?.nominalDicelengin ?? 0), 0) : 0;
 
   return (
     <main className={`${KOLOM} pt-6 pb-32`}>
@@ -156,10 +158,10 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
                   Sisa jatah hari ini
                 </h1>
                 <p className="mt-2">
-                  <AngkaRupiah nilai={Math.max(j.sisaJatah, 0)} />
+                  <AngkaRupiah nilai={sisaTampil} />
                 </p>
                 <div className="mt-4">
-                  <MeterSisa sisa={j.sisaJatah} dari={j.jatah} tebal />
+                  <MeterSisa sisa={sisaTampil} dari={j.jatah} tebal />
                 </div>
                 <p className="mt-3 leading-snug">{keteranganJatah(j)}</p>
               </>
@@ -244,7 +246,7 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
               {r.amplop.length > 0 ? (
                 <div className="flex items-baseline justify-between gap-3 py-3">
                   <dt className="min-w-0">
-                    <a href={hashUntuk('amplop')} className="underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+                    <a href={hashUntuk('amplop')} className="-my-2.5 inline-block py-2.5 underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
                       Amplop
                     </a>
                     <span className="block text-sm text-redup">
@@ -258,7 +260,7 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
               ) : null}
               <div className="flex items-baseline justify-between gap-3 py-3">
                 <dt className="min-w-0">
-                  <a href={hashUntuk('celengan')} className="underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+                  <a href={hashUntuk('celengan')} className="-my-2.5 inline-block py-2.5 underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
                     Celengan
                   </a>
                   <span className="block text-sm text-redup">

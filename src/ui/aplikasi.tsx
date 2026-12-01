@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { harusTanyaTutupHari } from '@/lib/anggaran';
 import { PenyediaData, useData } from './data/penyedia-data';
-import { layarDariHash, type Layar } from './format';
+import type { Layar } from './format';
 import { NavBawah } from './komponen/nav-bawah';
 import { LayarAmplop } from './layar/amplop';
 import { LayarBeranda, type BukaLembar } from './layar/beranda';
@@ -17,18 +17,31 @@ import { LembarCatat } from './lembar/catat';
 import { LembarTransfer } from './lembar/transfer';
 import { LembarTutupHari } from './lembar/tutup-hari';
 import { LembarUangMasuk } from './lembar/uang-masuk';
+import { gantiLayar, useLayar } from './navigasi';
 
-/** Satu route `/` dengan layar berbasis hash: offline cukup satu index.html, tombol kembali Android tetap jalan. */
+// Satu route `/` dengan layar berbasis hash (lihat navigasi.ts): offline cukup satu index.html.
+
+const JUDUL_HALAMAN: Record<Layar, string> = {
+  'hari-ini': 'Hari ini',
+  amplop: 'Tagihan dan amplop',
+  celengan: 'Celengan',
+  atur: 'Atur',
+  'periode-baru': 'Atur uang sampai gajian',
+  'ubah-periode': 'Ubah periode',
+  'tutup-periode': 'Tutup periode',
+};
+
 function langganHash(ubah: () => void): () => void {
   window.addEventListener('hashchange', ubah);
   return () => window.removeEventListener('hashchange', ubah);
 }
 
-function useLayar(): Layar {
+/** Hash lengkap termasuk langkah wizard, untuk memindah fokus saat layar atau langkah berganti. */
+function useHashLengkap(): string {
   return useSyncExternalStore(
     langganHash,
-    () => layarDariHash(window.location.hash),
-    () => 'hari-ini' as Layar,
+    () => window.location.hash,
+    () => '',
   );
 }
 
@@ -61,9 +74,30 @@ function Isi() {
   const [tundaPada, setTundaPada] = useState<string | null>(bacaTunda);
   const periode = d.periode;
 
+  const hash = useHashLengkap();
+  const sudahTampil = useRef(false);
+
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = `${JUDUL_HALAMAN[layar]} · Uang Harian`;
   }, [layar]);
+
+  // Pembaca layar mengumumkan layar atau langkah baru: fokus pindah ke judulnya (bukan saat pertama dibuka).
+  useEffect(() => {
+    if (!sudahTampil.current) {
+      sudahTampil.current = true;
+      return;
+    }
+    const judul = document.querySelector<HTMLElement>('main h1');
+    if (!judul) return;
+    judul.tabIndex = -1;
+    judul.focus({ preventScroll: true });
+  }, [hash]);
+
+  // Wizard yang sudah selesai tidak boleh terbuka lagi lewat tombol kembali.
+  useEffect(() => {
+    if (periode && layar === 'periode-baru') gantiLayar('hari-ini');
+  }, [periode, layar]);
 
   const tutupLembar = useCallback(() => setLembar(null), []);
 
@@ -126,13 +160,14 @@ function Isi() {
     <>
       {isi}
       {layar === 'tutup-periode' || layar === 'ubah-periode' ? null : <NavBawah aktif={layar === 'periode-baru' ? 'hari-ini' : layar} />}
-      {lembar?.jenis === 'catat' ? <LembarCatat periode={periode} ubahId={lembar.ubahId} onTutup={tutupLembar} /> : null}
+      {lembar?.jenis === 'catat' ? <LembarCatat periode={periode} ubahId={lembar.ubahId} tanggal={lembar.tanggal} onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'uang-masuk' ? <LembarUangMasuk periode={periode} onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'transfer' ? <LembarTransfer onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'tutup-hari' ? (
         <LembarTutupHari
           periode={periode}
           manual={lembar.manual}
+          onCatat={(tanggal) => setLembar({ jenis: 'catat', tanggal })}
           onSelesai={tutupLembar}
           onTunda={lembar.manual ? tutupLembar : tunda}
         />

@@ -3,10 +3,13 @@
 import { useState } from 'react';
 import { ubahPeriode, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
-import { formatTanggal, hashUntuk } from '../format';
+import { formatTanggal } from '../format';
+import { gantiLayar, useLangkah } from '../navigasi';
 import { pratinjauUbahPeriode } from '../pratinjau';
 import { TautanKembali } from './keadaan';
 import { FormPeriode, isiUntukUbah, keInput, RingkasanAlokasi, type IsiForm } from './periode-form';
+
+const LANGKAH = ['isi', 'cek'] as const;
 
 /**
  * Ubah susunan periode yang sedang berjalan: uang masuk, tanggal, tagihan, amplop, dan nabung.
@@ -15,7 +18,7 @@ import { FormPeriode, isiUntukUbah, keInput, RingkasanAlokasi, type IsiForm } fr
 export function LayarUbahPeriode({ periode }: { periode: Periode }) {
   const d = useData();
   const [isi, setIsi] = useState<IsiForm>(() => isiUntukUbah(periode));
-  const [langkah, setLangkah] = useState<'isi' | 'cek'>('isi');
+  const [langkah, setLangkah] = useLangkah('ubah-periode', LANGKAH);
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
 
@@ -34,7 +37,7 @@ export function LayarUbahPeriode({ periode }: { periode: Periode }) {
     setMenyimpan(true);
     try {
       await d.simpan({ periode: [hasil.nilai.periode], transaksi: hasil.nilai.transaksi });
-      window.location.hash = hashUntuk('hari-ini');
+      gantiLayar('hari-ini');
     } catch {
       setGalat('Belum tersimpan. Coba sekali lagi.');
       setMenyimpan(false);
@@ -76,7 +79,6 @@ export function LayarUbahPeriode({ periode }: { periode: Periode }) {
       onLanjut={() => {
         setGalat(null);
         setLangkah('cek');
-        window.scrollTo(0, 0);
       }}
     />
   );
