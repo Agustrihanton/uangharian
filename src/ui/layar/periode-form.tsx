@@ -5,8 +5,9 @@ import {
   formatRupiah,
   salinSusunan,
   type Alokasi,
-  type InputAmplop,
   type InputPeriode,
+  type InputUbahAmplop,
+  type InputUbahPeriode,
   type Periode,
   type Tanggal,
 } from '@/lib/anggaran';
@@ -20,12 +21,17 @@ import type { Pratinjau } from '../pratinjau';
 
 export interface BarisTagihan {
   kunci: string;
+  /** Terisi untuk tagihan yang sudah tersimpan (layar ubah periode). */
+  id?: string;
+  sudahDibayar?: boolean;
   nama: string;
   nominal: number | null;
 }
 
 export interface BarisAmplop {
   kunci: string;
+  /** Terisi untuk amplop yang sudah tersimpan supaya catatan belanjanya tetap tersambung. */
+  id?: string;
   nama: string;
   jenis: 'per-periode' | 'per-hari';
   nominal: number | null;
@@ -63,10 +69,26 @@ export function isiDariPeriode(isi: IsiForm, periode: Periode): IsiForm {
   };
 }
 
+/** Isi form dari periode yang sedang berjalan, lengkap dengan id supaya bisa diubah di tempat. */
+export function isiUntukUbah(periode: Periode): IsiForm {
+  return {
+    mulai: periode.mulai,
+    gajian: periode.gajianBerikutnya,
+    uangMasuk: periode.uangMasuk,
+    tagihan: periode.tagihan.map((t) => ({ kunci: t.id, id: t.id, sudahDibayar: t.sudahDibayar, nama: t.nama, nominal: t.nominal })),
+    amplop: periode.amplop.map((a): BarisAmplop =>
+      a.aturan.jenis === 'per-periode'
+        ? { kunci: a.id, id: a.id, nama: a.nama, jenis: 'per-periode', nominal: a.aturan.nominal, hari: [...HARI_SEKOLAH] }
+        : { kunci: a.id, id: a.id, nama: a.nama, jenis: 'per-hari', nominal: a.aturan.nominalPerHari, hari: [...a.aturan.hariBerlaku] },
+    ),
+    nabung: periode.nabungDiDepan > 0 ? periode.nabungDiDepan : null,
+  };
+}
+
 const barisKosong = (b: { nama: string; nominal: number | null }) => b.nama.trim() === '' && b.nominal === null;
 
 /** Form menjadi `InputPeriode`. Baris yang sama sekali kosong diabaikan; sisanya divalidasi mesin hitung. */
-export function keInput(isi: IsiForm): { ok: true; input: InputPeriode; kunciAmplop: string[] } | { ok: false; pesan: string } {
+export function keInput(isi: IsiForm): { ok: true; input: InputUbahPeriode; kunciAmplop: string[] } | { ok: false; pesan: string } {
   if (isi.uangMasuk === null) return { ok: false, pesan: 'Isi dulu uang yang masuk.' };
   const amplop = isi.amplop.filter((a) => !barisKosong(a));
   return {
@@ -76,8 +98,11 @@ export function keInput(isi: IsiForm): { ok: true; input: InputPeriode; kunciAmp
       mulai: isi.mulai,
       gajianBerikutnya: isi.gajian,
       uangMasuk: isi.uangMasuk,
-      tagihan: isi.tagihan.filter((t) => !barisKosong(t)).map((t) => ({ nama: t.nama, nominal: t.nominal ?? 0 })),
-      amplop: amplop.map((a): InputAmplop => ({
+      tagihan: isi.tagihan
+        .filter((t) => !barisKosong(t))
+        .map((t) => ({ id: t.id, sudahDibayar: t.sudahDibayar, nama: t.nama, nominal: t.nominal ?? 0 })),
+      amplop: amplop.map((a): InputUbahAmplop => ({
+        id: a.id,
         nama: a.nama,
         aturan:
           a.jenis === 'per-periode'
@@ -214,9 +239,9 @@ export function FormPeriode({
         <ul className="garis-nota mt-3">
           {isi.tagihan.map((t, i) => (
             <li key={t.kunci} className="flex items-end gap-2 py-3">
-              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,9rem)] gap-2">
+              <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,9rem)] items-end gap-2">
                 <div className="min-w-0">
-                  <label htmlFor={`${id}-tn-${t.kunci}`} className="mb-1 block text-sm font-semibold">
+                  <label htmlFor={`${id}-tn-${t.kunci}`} className={LABEL}>
                     Nama
                   </label>
                   <input
@@ -261,7 +286,7 @@ export function FormPeriode({
               <li key={a.kunci} className="py-4">
                 <div className="flex items-end gap-2">
                   <div className="min-w-0 flex-1">
-                    <label htmlFor={`${id}-an-${a.kunci}`} className="mb-1 block text-sm font-semibold">
+                    <label htmlFor={`${id}-an-${a.kunci}`} className={LABEL}>
                       Untuk siapa atau apa
                     </label>
                     <input
@@ -398,6 +423,9 @@ export function RingkasanAlokasi({
   onSimpan,
   onUbah,
   atas,
+  labelJatah,
+  keteranganJatah,
+  pengantar,
 }: {
   input: InputPeriode;
   alokasi: Alokasi;
@@ -409,20 +437,25 @@ export function RingkasanAlokasi({
   onSimpan: () => void;
   onUbah: () => void;
   atas?: ReactNode;
+  /** Pengganti "Jatah per hari mulai ...", misalnya untuk jatah hari ini saat periode diubah. */
+  labelJatah?: string;
+  keteranganJatah?: string;
+  pengantar?: string;
 }) {
   return (
     <main className={`${KOLOM} pt-4 pb-12`}>
       {atas}
       <h1 className={`${JUDUL_LAYAR} mt-2`}>Cek dulu sebelum disimpan</h1>
+      {pengantar ? <p className="mt-2 text-redup">{pengantar}</p> : null}
 
       <section className="mt-6" aria-label="Jatah per hari">
-        <p className="text-redup">Jatah per hari mulai {formatTanggal(input.mulai)}</p>
+        <p className="text-redup">{labelJatah ?? `Jatah per hari mulai ${formatTanggal(input.mulai)}`}</p>
         <p className="mt-2">
           <AngkaRupiah nilai={jatahAwal} />
         </p>
         <p className={`mt-3 ${KETERANGAN}`}>
-          Uang harian {formatRupiah(alokasi.posHarian + sisaDibawa)} dibagi {alokasi.jumlahHari} hari sampai{' '}
-          {formatTanggal(alokasi.akhir, input.mulai)}.
+          {keteranganJatah ??
+            `Uang harian ${formatRupiah(alokasi.posHarian + sisaDibawa)} dibagi ${alokasi.jumlahHari} hari sampai ${formatTanggal(alokasi.akhir, input.mulai)}.`}
         </p>
       </section>
 

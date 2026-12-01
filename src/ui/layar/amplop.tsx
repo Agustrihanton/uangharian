@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { formatRupiah, ringkasanPeriode, tandaiTagihan, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
-import { teksHariBerlaku } from '../format';
-import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM } from '../komponen/gaya';
+import { hashUntuk, teksHariBerlaku } from '../format';
+import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM, TOMBOL_KEDUA } from '../komponen/gaya';
+import { MeterSisa } from '../komponen/meter';
 
 /** Tagihan tetap (tandai sudah dibayar) dan sisa tiap amplop. */
 export function LayarAmplop({ periode }: { periode: Periode }) {
@@ -93,7 +94,10 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
                     <span className="min-w-0 font-semibold break-words">{a.nama}</span>
                     <span className="angka shrink-0 font-semibold">{formatRupiah(Math.max(a.sisa, 0))}</span>
                   </div>
-                  <p className={KETERANGAN}>
+                  <div className="mt-2">
+                    <MeterSisa sisa={a.sisa} dari={a.nominal} />
+                  </div>
+                  <p className={`mt-2 ${KETERANGAN}`}>
                     {a.sisa < 0
                       ? `Terpakai ${formatRupiah(a.terpakai)}, lebih ${formatRupiah(-a.sisa)} dari isi amplop ${formatRupiah(a.nominal)}.`
                       : `Sisa dari ${formatRupiah(a.nominal)}${
@@ -108,6 +112,10 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
           </ul>
         )}
       </section>
+
+      <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-10 w-full`}>
+        Ubah tagihan, amplop, atau uang masuk
+      </a>
     </main>
   );
 }

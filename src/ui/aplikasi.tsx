@@ -12,6 +12,7 @@ import { LayarGalat, LayarKosong, LayarMemuat } from './layar/keadaan';
 import { LayarPengaturan } from './layar/pengaturan';
 import { LayarPeriodeBaru } from './layar/periode-baru';
 import { LayarTutupPeriode } from './layar/tutup-periode';
+import { LayarUbahPeriode } from './layar/ubah-periode';
 import { LembarCatat } from './lembar/catat';
 import { LembarTransfer } from './lembar/transfer';
 import { LembarTutupHari } from './lembar/tutup-hari';
@@ -111,6 +112,9 @@ function Isi() {
       case 'tutup-periode':
         isi = <LayarTutupPeriode periode={periode} />;
         break;
+      case 'ubah-periode':
+        isi = <LayarUbahPeriode periode={periode} />;
+        break;
       default:
         isi = <LayarBeranda periode={periode} onBuka={setLembar} />;
     }
@@ -121,7 +125,7 @@ function Isi() {
   return (
     <>
       {isi}
-      {layar === 'tutup-periode' ? null : <NavBawah aktif={layar === 'periode-baru' ? 'hari-ini' : layar} />}
+      {layar === 'tutup-periode' || layar === 'ubah-periode' ? null : <NavBawah aktif={layar === 'periode-baru' ? 'hari-ini' : layar} />}
       {lembar?.jenis === 'catat' ? <LembarCatat periode={periode} ubahId={lembar.ubahId} onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'uang-masuk' ? <LembarUangMasuk periode={periode} onTutup={tutupLembar} /> : null}
       {lembar?.jenis === 'transfer' ? <LembarTransfer onTutup={tutupLembar} /> : null}

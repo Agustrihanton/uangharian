@@ -23,13 +23,13 @@ src/
   ui/                   Lapisan tampilan (client): hanya memanggil lib, tidak menghitung uang
     aplikasi.tsx        Kerangka: layar berbasis hash, antrean tutup hari otomatis, lembar bawah
     data/               PenyediaData (context data + simpan + muat ulang), waktu (hariIni/jam, buatId, meta)
-    layar/              Beranda, amplop, celengan, pengaturan, form periode, tutup periode, keadaan (memuat/galat/kosong)
+    layar/              Beranda, amplop, celengan, pengaturan, form periode, ubah periode, tutup periode, keadaan (memuat/galat/kosong)
     lembar/             Lembar bawah: catat, uang masuk, tutup hari, transfer
-    komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, nav bawah
+    komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, nav bawah, batang sisa
     format.ts           Teks tanggal Indonesia, sisa hari, hari berlaku, peta hash ke layar
     keypad-nilai.ts     Logika keypad angka
     label.ts            Nama pos dan riwayat celengan untuk ditampilkan
-    pratinjau.ts        Pratinjau alokasi + jatah awal lewat buatPeriode/tutupPeriode dengan meta sementara
+    pratinjau.ts        Pratinjau alokasi + jatah lewat buatPeriode/tutupPeriode/ubahPeriode dengan meta sementara
   lib/
     anggaran/           Mesin hitung: fungsi murni, tanpa DOM/IndexedDB/Date.now
       tipe.ts           Tipe data (Periode, Transaksi, DataAnggaran, Meta)
@@ -67,7 +67,7 @@ ui   ->  lib/pengingat  ->  lib/anggaran
 
 ### Navigasi
 
-Satu route `/` (satu `index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#atur`, `#periode-baru`, `#tutup-periode`. Tombol kembali Android berpindah antar hash. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
+Satu route `/` (satu `index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Tombol kembali Android berpindah antar hash. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
 
 Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam HP (lihat `src/ui/data/waktu.ts`) untuk mencoba hari kedua, jam 19.00, atau hari gajian.
 
@@ -234,6 +234,7 @@ Konstanta: `JAM_TANYA_TUTUP_HARI = '19:00'`, `BATAS_HARI_KE_BELAKANG = 7`.
 | `perluTutupPeriode(periode, hariIni): boolean` | Periode aktif dan tanggal gajian sudah tiba |
 | `ringkasanTutupPeriode(periode, transaksi, hariIni)` | `{ bisaDitutup, sisaHarian, amplop[] }` untuk form tutup periode |
 | `tutupPeriode(data, periodeId, { harianDicelengin, amplopDicelengin: { [amplopId]: nominal } }, inputPeriodeBaru, hariIni, meta)` | `Hasil<{ periodeLama, periodeBaru, alokasiBaru, transaksi }>`. Simpan semuanya sekaligus dengan `simpanData` |
+| `ubahPeriode(data, periodeId, inputUbah, meta)` | Ubah susunan periode aktif (uang masuk, tanggal, tagihan, amplop, nabung). Baris lama membawa `id` supaya pengeluaran amplop dan tanda sudah dibayar tetap tersambung. `Hasil<{ periode, alokasi, transaksi }>`; `transaksi` berisi uang masuk "Sisa periode lalu" yang pindah ke tanggal mulai baru. Ditolak bila ada catatan di luar rentang baru, amplop yang dihapus sudah dipakai (`AMPLOP_SUDAH_DIPAKAI`), atau nabung dikurangi melebihi isi celengan |
 
 **Pengingat backup**: `perluPengingatBackup(backupTerakhir, mulaiPakai, hariIni): boolean` (lebih dari 14 hari).
 
@@ -365,7 +366,7 @@ const ics = buatIcsTutupHari({ mulai: hariIni, jam: pengaturan.jamPengingat, uid
 
 ## Kode galat
 
-`NOMINAL_TIDAK_VALID`, `NAMA_KOSONG`, `TANGGAL_TIDAK_VALID`, `JAM_TIDAK_VALID`, `HARI_BERLAKU_TIDAK_VALID`, `ALOKASI_MELEBIHI`, `PERIODE_TIDAK_DITEMUKAN`, `PERIODE_DITUTUP`, `PERIODE_AKTIF_ADA`, `PERIODE_BERTUMPUK`, `PERIODE_BELUM_BERAKHIR`, `TANGGAL_DI_LUAR_PERIODE`, `TANGGAL_DI_MASA_DEPAN`, `TAGIHAN_TIDAK_DITEMUKAN`, `AMPLOP_TIDAK_DITEMUKAN`, `TRANSAKSI_TIDAK_DITEMUKAN`, `SALDO_CELENGAN_KURANG`, `HARI_SUDAH_DITUTUP`, `HARI_SEBELUMNYA_BELUM_DITUTUP`, `HARI_TERLALU_LAMA`, `PILIHAN_TIDAK_VALID`, `BACKUP_TIDAK_VALID`.
+`NOMINAL_TIDAK_VALID`, `NAMA_KOSONG`, `TANGGAL_TIDAK_VALID`, `JAM_TIDAK_VALID`, `HARI_BERLAKU_TIDAK_VALID`, `ALOKASI_MELEBIHI`, `PERIODE_TIDAK_DITEMUKAN`, `PERIODE_DITUTUP`, `PERIODE_AKTIF_ADA`, `PERIODE_BERTUMPUK`, `PERIODE_BELUM_BERAKHIR`, `TANGGAL_DI_LUAR_PERIODE`, `TANGGAL_DI_MASA_DEPAN`, `TAGIHAN_TIDAK_DITEMUKAN`, `AMPLOP_TIDAK_DITEMUKAN`, `AMPLOP_SUDAH_DIPAKAI`, `TRANSAKSI_TIDAK_DITEMUKAN`, `SALDO_CELENGAN_KURANG`, `HARI_SUDAH_DITUTUP`, `HARI_SEBELUMNYA_BELUM_DITUTUP`, `HARI_TERLALU_LAMA`, `PILIHAN_TIDAK_VALID`, `BACKUP_TIDAK_VALID`.
 
 ## Catatan tafsiran
 

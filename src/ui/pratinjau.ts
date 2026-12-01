@@ -1,13 +1,17 @@
 // Pratinjau angka sebelum menyimpan. Memanggil fungsi mesin hitung yang sama dengan saat menyimpan,
 // dengan meta sementara, supaya angka di layar ringkasan persis sama dengan yang nanti tersimpan.
 import {
+  akhirPeriode,
   buatPeriode,
+  CATATAN_SISA_PERIODE,
   hitungAlokasi,
   hitungJatahHari,
   tutupPeriode,
+  ubahPeriode,
   type Alokasi,
   type DataAnggaran,
   type InputPeriode,
+  type InputUbahPeriode,
   type PilihanTutupPeriode,
   type Tanggal,
   type Transaksi,
@@ -56,4 +60,29 @@ export function pratinjauTutupPeriode(
     jatahAwal: jatah.ok ? jatah.nilai.jatah : 0,
     sisaDibawa: sisa && sisa.jenis === 'uang-masuk' ? sisa.nominal : 0,
   };
+}
+
+/**
+ * Pratinjau ubah periode berjalan. `jatahAwal` adalah jatah pada `tanggalJatah`: hari ini bila masih
+ * di dalam periode baru, atau tanggal mulai bila periode baru belum mulai.
+ */
+export function pratinjauUbahPeriode(
+  data: DataAnggaran,
+  periodeId: string,
+  input: InputUbahPeriode,
+  hariIni: Tanggal,
+): Pratinjau & { tanggalJatah?: Tanggal } {
+  const alokasi = hitungAlokasi(input);
+  if (!alokasi.ok) return { ok: false, pesan: alokasi.pesan, alokasi: null };
+  const hasil = ubahPeriode(data, periodeId, input, META_PRATINJAU);
+  if (!hasil.ok) return { ok: false, pesan: hasil.pesan, alokasi: alokasi.nilai };
+  const { periode, transaksi } = hasil.nilai;
+  const semua = data.transaksi.map((t) => transaksi.find((x) => x.id === t.id) ?? t);
+  const akhir = akhirPeriode(periode);
+  const tanggalJatah = hariIni < periode.mulai ? periode.mulai : hariIni > akhir ? akhir : hariIni;
+  const jatah = hitungJatahHari(periode, semua, tanggalJatah);
+  const sisaDibawa = semua
+    .filter((t) => t.periodeId === periode.id && !t.dihapusPada && t.jenis === 'uang-masuk' && t.catatan === CATATAN_SISA_PERIODE)
+    .reduce((jumlah, t) => jumlah + (t.jenis === 'uang-masuk' ? t.nominal : 0), 0);
+  return { ok: true, alokasi: hasil.nilai.alokasi, jatahAwal: jatah.ok ? jatah.nilai.jatah : 0, sisaDibawa, tanggalJatah };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type ChangeEvent } from 'react';
-import { apakahJam } from '@/lib/anggaran';
+import { akhirPeriode, apakahJam } from '@/lib/anggaran';
 import { eksporBackup, hapusSemuaData, imporBackup, parseBackup, type FileBackup } from '@/lib/db';
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
 import { useData } from '../data/penyedia-data';
@@ -145,6 +145,21 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
     <main className={`${KOLOM} pt-6 pb-32`}>
       {adaPeriode ? null : <TautanKembali />}
       <h1 className={`${JUDUL_LAYAR} ${adaPeriode ? '' : 'mt-2'}`}>Atur</h1>
+
+      {d.periode ? (
+        <section className="mt-8" aria-labelledby={`${id}-periode`}>
+          <h2 id={`${id}-periode`} className={JUDUL_BAGIAN}>
+            Periode ini
+          </h2>
+          <p className={`mt-1 ${KETERANGAN}`}>
+            {formatTanggal(d.periode.mulai, d.hariIni)} sampai {formatTanggal(akhirPeriode(d.periode), d.hariIni)}. Salah isi uang masuk,
+            tanggal, tagihan, atau amplop? Ubah di sini tanpa menghapus catatan belanja.
+          </p>
+          <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-3 w-full`}>
+            Ubah periode ini
+          </a>
+        </section>
+      ) : null}
 
       <section className="mt-8" aria-labelledby={`${id}-backup`}>
         <h2 id={`${id}-backup`} className={JUDUL_BAGIAN}>

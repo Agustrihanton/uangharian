@@ -7,6 +7,7 @@ Nama kerja, belum nama final. Project pertama Humaira Labs. Disusun 2026-12-01 d
 - P1 Pengguna utama: istri, yang memegang uang belanja rumah. Satu HP, satu orang yang mencatat.
 - P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok".
 - P3 Distribusi: dipakai sendiri di rumah dulu sebagai uji coba. Belum dibagikan ke publik, jadi belum perlu kebijakan privasi publik.
+- P4 Ubah periode (2026-12-01): susunan periode yang sedang berjalan boleh diubah, termasuk tanggal mulai. Catatan belanja tidak berubah; jatah, termasuk jatah hari ini, dihitung ulang dari susunan baru.
 
 ## Masalah
 

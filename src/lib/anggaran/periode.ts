@@ -158,7 +158,7 @@ export function alokasiPeriode(periode: Periode): Alokasi {
   );
 }
 
-function salinAturan(aturan: AturanAmplop): AturanAmplop {
+export function salinAturan(aturan: AturanAmplop): AturanAmplop {
   return aturan.jenis === 'per-periode'
     ? { jenis: 'per-periode', nominal: aturan.nominal }
     : { jenis: 'per-hari', nominalPerHari: aturan.nominalPerHari, hariBerlaku: [...aturan.hariBerlaku] };

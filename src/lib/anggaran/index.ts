@@ -71,4 +71,11 @@ export {
   type PilihanTutupPeriode,
   type RingkasanTutupPeriode,
 } from './tutup-periode';
+export {
+  ubahPeriode,
+  type HasilUbahPeriode,
+  type InputUbahAmplop,
+  type InputUbahPeriode,
+  type InputUbahTagihan,
+} from './ubah-periode';
 export { BATAS_HARI_BACKUP, perluPengingatBackup } from './pengingat';
