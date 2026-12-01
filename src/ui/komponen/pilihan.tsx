@@ -19,7 +19,7 @@ function Centang() {
 const CHIP_DASAR =
   'transisi-tekan inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-1.5 text-left font-semibold';
 const CHIP_PILIH = 'border-aksen bg-aksen text-di-aksen';
-const CHIP_BIASA = 'border-garis-kuat bg-permukaan text-tinta hover:bg-catatan';
+const CHIP_BIASA = 'border-garis-kuat bg-permukaan text-tinta hover:bg-sorot';
 
 /**
  * Satu pilihan dari beberapa (radio), tampil sebagai chip bulat. Chip terpilih terisi rose dan

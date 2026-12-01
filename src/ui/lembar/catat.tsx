@@ -19,8 +19,9 @@ import {
 import { formatTanggal } from '../format';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
-import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
+import { IkonLebih } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
@@ -204,16 +205,25 @@ export function LembarCatat({
     >
       <div>
         {peringatanDitutup ? (
-          <p className="mb-2 rounded-xl bg-catatan px-3 py-2 text-sm leading-snug">{peringatanDitutup}</p>
+          <p className={`mb-2 text-sm leading-snug ${KOTAK_INFO}`}>{peringatanDitutup}</p>
         ) : null}
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
         </p>
         {dampak !== null && nominal > 0 ? (
-          <p className={`text-center ${KETERANGAN}`} aria-live="polite">
-            {dampak.sisaSesudah >= 0
-              ? `Sisa jatah ${hariItu} jadi ${formatRupiah(dampak.sisaSesudah)}.`
-              : `Lebih ${formatRupiah(dampak.lebih)} dari sisa jatah ${hariItu}.`}
+          // Lebih jatah memakai lila dan ikon keranjang (arti "lebih"), bukan merah (DESIGN.md, Palet).
+          <p
+            className={`flex items-center justify-center gap-1.5 text-center text-sm ${dampak.sisaSesudah >= 0 ? 'text-redup' : 'font-semibold text-lebih-kuat'}`}
+            aria-live="polite"
+          >
+            {dampak.sisaSesudah >= 0 ? (
+              `Sisa jatah ${hariItu} jadi ${formatRupiah(dampak.sisaSesudah)}.`
+            ) : (
+              <>
+                <IkonLebih className="size-4 shrink-0" />
+                Lebih {formatRupiah(dampak.lebih)} dari sisa jatah {hariItu}.
+              </>
+            )}
           </p>
         ) : null}
 
@@ -242,7 +252,7 @@ export function LembarCatat({
                   aria-pressed={aktif}
                   onClick={() => setCatatan(aktif ? '' : teks)}
                   className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${
-                    aktif ? 'border-aksen bg-aksen text-di-aksen' : 'border-garis-kuat bg-permukaan text-tinta hover:bg-catatan'
+                    aktif ? 'border-aksen bg-aksen text-di-aksen' : 'border-garis-kuat bg-permukaan text-tinta hover:bg-sorot'
                   }`}
                 >
                   {teks}
@@ -261,7 +271,7 @@ export function LembarCatat({
         </div>
 
         {galat ? (
-          <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
             {galat}
           </p>
         ) : null}

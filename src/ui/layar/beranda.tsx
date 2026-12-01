@@ -20,8 +20,9 @@ import { useData } from '../data/penyedia-data';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
+import { IkonSisih, KotakStatus } from '../komponen/kotak-status';
 import { MeterSisa } from '../komponen/meter';
-import { KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
 import { jamDari, labelPos } from '../label';
 
@@ -53,19 +54,40 @@ function useTunda(kunci: string, hariIni: string): [boolean, () => void] {
   ];
 }
 
-function keteranganJatah(j: JatahHari): string {
+/**
+ * Kalimat di bawah angka sisa jatah. Dua keadaan yang angkanya sama-sama Rp 0 dibedakan dengan kotak:
+ * hijau bila sisanya sudah masuk celengan, lila bila belanja melebihi jatah (DESIGN.md, Palet).
+ */
+function KeteranganJatah({ j }: { j: JatahHari }) {
   if (j.tutupHari) {
     const dicelengin = j.tutupHari.nominalDicelengin;
+    // Sisa yang tidak dicelengin (P12) tetap di uang harian, bukan uang yang masih bisa dibelanjakan hari ini.
     const tertahan = j.sisaJatah - dicelengin;
-    const awal = dicelengin > 0 ? `Hari ini sudah ditutup. ${formatRupiah(dicelengin)} masuk celengan.` : 'Hari ini sudah ditutup.';
-    return tertahan > 0 ? `${awal} ${formatRupiah(tertahan)} tetap di uang harian untuk hari-hari berikutnya.` : awal;
+    const sisaTetap = tertahan > 0 ? ` ${formatRupiah(tertahan)} tetap di uang harian untuk hari-hari berikutnya.` : '';
+    if (dicelengin > 0) {
+      return (
+        <KotakStatus jenis="sisih" className="mt-3">
+          Hari ini sudah ditutup. <strong className="angka">{formatRupiah(dicelengin)}</strong> masuk celengan.{sisaTetap}
+        </KotakStatus>
+      );
+    }
+    return <p className="mt-3 leading-snug">Hari ini sudah ditutup.{sisaTetap}</p>;
   }
   if (j.sisaJatah < 0) {
-    return `Lebih ${formatRupiah(-j.sisaJatah)} dari jatah ${formatRupiah(j.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.`;
+    return (
+      <KotakStatus jenis="lebih" className="mt-3">
+        Lebih <strong className="angka">{formatRupiah(-j.sisaJatah)}</strong> dari jatah {formatRupiah(j.jatah)}. Jatah hari
+        berikutnya menyesuaikan sendiri.
+      </KotakStatus>
+    );
   }
-  if (j.terpakai === 0) return `Jatah hari ini ${formatRupiah(j.jatah)}, belum ada belanja.`;
-  if (j.sisaJatah === 0) return `Jatah ${formatRupiah(j.jatah)} pas terpakai semua.`;
-  return `Terpakai ${formatRupiah(j.terpakai)} dari jatah ${formatRupiah(j.jatah)}.`;
+  const teks =
+    j.terpakai === 0
+      ? `Jatah hari ini ${formatRupiah(j.jatah)}, belum ada belanja.`
+      : j.sisaJatah === 0
+        ? `Jatah ${formatRupiah(j.jatah)} pas terpakai semua.`
+        : `Terpakai ${formatRupiah(j.terpakai)} dari jatah ${formatRupiah(j.jatah)}.`;
+  return <p className="mt-3 leading-snug">{teks}</p>;
 }
 
 export function LayarBeranda({
@@ -217,7 +239,7 @@ export function LayarBeranda({
                   <div className="mt-4">
                     <MeterSisa sisa={sisaTampil} dari={j.jatah} tebal />
                   </div>
-                  <p className="mt-3 leading-snug">{keteranganJatah(j)}</p>
+                  <KeteranganJatah j={j} />
                 </>
               )}
             </section>
@@ -270,7 +292,7 @@ export function LayarBeranda({
               </div>
             ) : null}
             {galatBuka ? (
-              <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+              <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
                 {galatBuka}
               </p>
             ) : null}
@@ -291,7 +313,7 @@ export function LayarBeranda({
                         <button
                           type="button"
                           onClick={() => onBuka({ jenis: 'catat', ubahId: t.id })}
-                          className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-catatan"
+                          className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-sorot"
                           aria-label={`Ubah catatan ${t.catatan ?? labelPos(periode, t.pos)} ${formatRupiah(t.nominal)}`}
                         >
                           <span className="min-w-0">
@@ -372,7 +394,10 @@ export function LayarBeranda({
                         : 'Nabung di depan dan sisa yang dicelengin'}
                     </span>
                   </dt>
-                  <dd className="angka shrink-0 font-semibold">{formatRupiah(sisihan.total)}</dd>
+                  <dd className="angka inline-flex shrink-0 items-center gap-1.5 font-semibold text-sisih-kuat">
+                    <IkonSisih className="size-4" />
+                    {formatRupiah(sisihan.total)}
+                  </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3 py-3">
                   <dt className="min-w-0">

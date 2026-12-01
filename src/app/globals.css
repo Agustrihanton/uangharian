@@ -1,43 +1,52 @@
 @import "tailwindcss";
 
-/* Token warna "manis": alasan dan rasio kontras ada di docs/DESIGN.md. */
+/*
+ * Token warna arah A "rapikan pink": satu warna, satu arti. Alasan dan rasio kontras ada di docs/DESIGN.md.
+ * Pink (aksen) hanya untuk aksi dan pilihan aktif; hijau (sisih) hanya untuk uang yang tersisih;
+ * lila (lebih) hanya untuk belanja yang melebihi jatah atau isi amplop.
+ */
 :root {
   color-scheme: light dark;
-  --latar: #fff4f6;
+  --latar: #faf7f5;
   --permukaan: #ffffff;
-  --tinta: #3d2342;
-  --redup: #765a74;
-  --garis: #f6dbe3;
-  --garis-kuat: #a8728c;
+  --tinta: #32262e;
+  --redup: #6c5c66;
+  --garis: #eee6e8;
+  --garis-kuat: #8c7a86;
   --aksen: #c7336a;
   --aksen-tekan: #a9285a;
   --di-aksen: #ffffff;
-  --catatan: #ffe6ee;
-  /* Warna hiasan pastel: hanya untuk latar kartu, ilustrasi, dan bentuk; teks di atasnya tetap tinta/redup. */
-  --persik: #ffe3d3;
-  --mint: #d9f2e7;
-  --lila: #ece4fb;
-  --mentega: #fff1c9;
+  /* Pengingat dan info: netral hangat, tidak pink, supaya tidak mirip aksi atau hadiah. */
+  --catatan: #f4ece8;
+  /* Hover dan tekan: keadaan interaksi, terpisah dari arti. */
+  --sorot: #f5ecf0;
+  /* Uang tersisih: nabung di depan, sisa yang dicelengin, isi celengan. */
+  --sisih: #dcf2e6;
+  --sisih-kuat: #2e7555;
+  /* Lebih belanja: lembut, bukan merah atau kuning peringatan. */
+  --lebih: #ece8f7;
+  --lebih-kuat: #665a9b;
   --pipi: #ffb3c8;
-  --tirai: rgb(61 35 66 / 0.45);
+  --tirai: rgb(50 38 46 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --latar: #2a1a2e;
-    --permukaan: #36223b;
-    --tinta: #fff0f5;
-    --redup: #d8bdd0;
-    --garis: #4b3150;
-    --garis-kuat: #a07a9a;
+    --latar: #1e1a1e;
+    --permukaan: #2a232a;
+    --tinta: #f8f0f4;
+    --redup: #ccbec8;
+    --garis: #3a323a;
+    --garis-kuat: #8f808c;
     --aksen: #ff86ae;
     --aksen-tekan: #ffa3c2;
-    --di-aksen: #2a1a2e;
-    --catatan: #45294b;
-    --persik: #4a2e3a;
-    --mint: #26393a;
-    --lila: #392d4f;
-    --mentega: #463c2c;
+    --di-aksen: #1e1a1e;
+    --catatan: #342b32;
+    --sorot: #382e36;
+    --sisih: #1c3a2d;
+    --sisih-kuat: #7dd2a8;
+    --lebih: #2d2844;
+    --lebih-kuat: #b4a8e8;
     --pipi: #b0587a;
     --tirai: rgb(0 0 0 / 0.6);
   }
@@ -54,10 +63,11 @@
   --color-aksen-tekan: var(--aksen-tekan);
   --color-di-aksen: var(--di-aksen);
   --color-catatan: var(--catatan);
-  --color-persik: var(--persik);
-  --color-mint: var(--mint);
-  --color-lila: var(--lila);
-  --color-mentega: var(--mentega);
+  --color-sorot: var(--sorot);
+  --color-sisih: var(--sisih);
+  --color-sisih-kuat: var(--sisih-kuat);
+  --color-lebih: var(--lebih);
+  --color-lebih-kuat: var(--lebih-kuat);
   --color-pipi: var(--pipi);
   --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
   --font-judul: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;

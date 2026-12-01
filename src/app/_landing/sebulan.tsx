@@ -214,7 +214,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             </p>
           </div>
           {/* Di HP kartu hasil hemat ada jauh di bawah kalender, jadi isinya diringkas di sini. */}
-          <p aria-hidden="true" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-sm font-extrabold lg:hidden">
+          <p aria-hidden="true" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sisih px-3 py-1 text-sm font-extrabold lg:hidden">
             <Koin className="size-4" />
             Hasil hemat <span className="angka">{formatRupiah(hari[hariTampil - 1]?.hasilHemat ?? 0)}</span>
           </p>
@@ -254,12 +254,12 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
                           : 'pas jatah'
                   }`}
                   className={`gerak-muncul angka relative flex aspect-square flex-col items-start justify-between rounded-xl p-1 text-left text-xs font-bold sm:p-1.5 sm:text-sm ${
-                    lebih ? 'bg-persik' : 'bg-mint'
+                    lebih ? 'bg-lebih' : x.dicelengin > 0 ? 'bg-sisih' : 'bg-catatan'
                   } ${aktifIni ? 'ring-2 ring-tinta ring-offset-2 ring-offset-permukaan' : ''}`}
                 >
                   {tgl}
                   {lebih ? (
-                    <Keranjang className="size-3.5 self-end text-redup sm:size-4" />
+                    <Keranjang className="size-3.5 self-end text-lebih-kuat sm:size-4" />
                   ) : x.dicelengin > 0 ? (
                     <Koin className="size-3.5 self-end sm:size-4" />
                   ) : null}
@@ -275,7 +275,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
               <Keranjang className="size-4" /> Belanja lebih, jatah berikutnya menyesuaikan
             </li>
             <li className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-4 rounded-[4px] bg-mint" /> Tanpa koin: sisanya menutup belanja lebih
+              <span aria-hidden="true" className="size-4 rounded-[4px] bg-catatan" /> Tanpa koin: sisanya menutup belanja lebih
             </li>
           </ul>
         </div>
@@ -296,7 +296,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             <p className="mt-3 min-h-[4lh] leading-relaxed sm:min-h-[3lh]">{ceritaHari(h, besok, hari[0]!.jatah)}</p>
           </div>
 
-          <div className="rounded-3xl bg-mint p-5 sm:p-6">
+          <div className="rounded-3xl bg-sisih p-5 sm:p-6">
             <div className="flex items-center gap-4">
               <MaskotCelengan key={hasilHemat} koin={false} className="gerak-pantul w-20 shrink-0" />
               <div className="min-w-0">

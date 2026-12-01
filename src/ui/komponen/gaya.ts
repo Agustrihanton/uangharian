@@ -6,7 +6,7 @@ export const TOMBOL_UTAMA =
 
 /** Aksi kedua: garis tepi, latar permukaan. Tinggi 48px. */
 export const TOMBOL_KEDUA =
-  'transisi-tekan inline-flex min-h-12 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-4 text-center font-bold text-tinta hover:bg-catatan active:bg-catatan disabled:opacity-40 disabled:hover:bg-permukaan';
+  'transisi-tekan inline-flex min-h-12 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-4 text-center font-bold text-tinta hover:bg-sorot active:bg-sorot disabled:opacity-40 disabled:hover:bg-permukaan';
 
 /** Aksi ringan berbentuk tautan bergaris bawah. Tinggi 44px. */
 export const TOMBOL_TEKS =
@@ -18,6 +18,15 @@ export const INPUT =
 export const LABEL = 'mb-1.5 block font-semibold';
 
 export const KETERANGAN = 'text-sm text-redup';
+
+/**
+ * Pesan galat: dibedakan dari pengingat lewat bentuk (tepi tinta tebal) dan teks, bukan lewat hue baru,
+ * supaya tidak ada merah dan palet tidak bertambah (DESIGN.md, Palet). Selalu dipasang dengan role="alert".
+ */
+export const KOTAK_GALAT = 'rounded-xl border-2 border-tinta bg-permukaan px-3 py-2 font-semibold';
+
+/** Info dan pengingat: latar netral hangat, tanpa tepi. */
+export const KOTAK_INFO = 'rounded-xl bg-catatan px-3 py-2';
 
 /** Kolom halaman: satu kolom sempit di tengah (lihat DESIGN.md, Layout). */
 export const KOLOM = 'mx-auto w-full max-w-[30rem] px-4';

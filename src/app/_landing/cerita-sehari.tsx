@@ -55,19 +55,19 @@ const ADEGAN: { waktu: string; judul: string; isi: string; warna: string }[] = [
     waktu: 'Gajian',
     judul: 'Kunci dulu yang pasti keluar',
     isi: 'Tagihan, jajan anak, uang pribadi, dan tabungan keluarga disisihkan di depan. Sisanya dibagi rata sampai gajian berikutnya.',
-    warna: 'bg-persik',
+    warna: 'bg-catatan',
   },
   {
     waktu: '07.00',
     judul: 'Pagi: cukup lihat satu angka',
     isi: `Tidak perlu menghitung. Hari ini boleh belanja ${formatRupiah(JATAH)}, itu saja yang perlu diingat.`,
-    warna: 'bg-mentega',
+    warna: 'bg-catatan',
   },
   {
     waktu: '09.30',
     judul: 'Di pasar: catat sambil jalan',
     isi: 'Ketik nominal di keypad besar, ketuk "Sayur dan lauk", lalu simpan. Sisa jatah langsung berkurang di depan mata.',
-    warna: 'bg-mint',
+    warna: 'bg-catatan',
   },
   {
     waktu: '16.00',
@@ -79,19 +79,19 @@ const ADEGAN: { waktu: string; judul: string; isi: string; warna: string }[] = [
     waktu: '21.00',
     judul: 'Malam: tutup hari, celengin sisanya',
     isi: `Sisa ${formatRupiah(SISA_MALAM)} dicicil ke celengan jadi tabungan hasil hemat. Terkumpul terpisah, uang buat kamu sendiri.`,
-    warna: 'bg-lila',
+    warna: 'bg-sisih',
   },
   {
     waktu: 'Besok',
     judul: 'Jatah besok tetap',
     isi: `Pagi berikutnya jatahnya kembali ${formatRupiah(JATAH)}. Kalau kemarin kebablasan, jatah menyesuaikan sendiri, tanpa omelan.`,
-    warna: 'bg-mentega',
+    warna: 'bg-catatan',
   },
   {
     waktu: 'Hari ke-30',
     judul: 'Gajian lagi: lihat hasil hematmu',
     isi: `Contoh sebulan dengan belanja biasa: uang dapur ${UANG_DAPUR}, tabungan keluarga ${formatRupiah(TABUNGAN_KELUARGA)} aman, dan ${formatRupiah(SEBULAN.sisaDicelengin)} hasil hemat jadi milikmu.`,
-    warna: 'bg-mint',
+    warna: 'bg-sisih',
   },
 ];
 
@@ -161,7 +161,7 @@ function LayarHariIni({ layar }: { layar: Extract<Layar, { jenis: 'hari-ini' }> 
       <p className="text-sm font-bold">{layar.besok ? 29 : 30} hari lagi sampai gajian</p>
       <div className="mt-4 flex items-center justify-between gap-2">
         <p className="text-sm font-bold text-redup">Sisa jatah hari ini</p>
-        <p key={layar.hasilHemat} className="gerak-angka flex shrink-0 items-center gap-1 rounded-full bg-mint py-1 pr-2.5 pl-1.5 text-xs font-extrabold">
+        <p key={layar.hasilHemat} className="gerak-angka flex shrink-0 items-center gap-1 rounded-full bg-sisih py-1 pr-2.5 pl-1.5 text-xs font-extrabold">
           <MaskotCelengan className="w-6" koin={false} />
           <span className="angka">{formatRupiah(layar.hasilHemat)}</span>
         </p>
@@ -276,7 +276,7 @@ function LayarTutupHari({ tahap }: { tahap: 'tanya' | 'tekan' | 'selesai' }) {
           <dd className="angka">{formatRupiah(SISA_MALAM)}</dd>
         </div>
       </dl>
-      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-mint p-3">
+      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-sisih p-3">
         <MaskotCelengan sasaranKoin koin={false} className="w-16 shrink-0" />
         <p data-cerita-sorot="" className="text-sm leading-snug">
           {selesai ? (
@@ -502,7 +502,7 @@ export function CeritaSehari() {
                 onClick={() => lompat(i)}
                 aria-current={i === adegan ? 'step' : undefined}
                 className={`transisi-tekan relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold ${
-                  i === adegan ? 'bg-tinta text-latar' : i < adegan ? 'bg-mint hover:bg-garis' : 'bg-catatan hover:bg-garis'
+                  i === adegan ? 'bg-tinta text-latar' : i < adegan ? 'bg-garis hover:bg-sorot' : 'bg-catatan hover:bg-sorot'
                 }`}
               >
                 {a.waktu}

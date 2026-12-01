@@ -41,10 +41,10 @@ const TEKS_USULAN = [
 const TAUTAN_USULAN = `https://wa.me/?text=${encodeURIComponent(TEKS_USULAN)}`;
 
 const IDE_SISA: { judul: string; isi: string; warna: string }[] = [
-  { judul: 'Tabungan sendiri', isi: 'Pegangan kalau ada keperluan mendadak, tanpa harus minta lagi.', warna: 'bg-mint' },
-  { judul: 'Skincare', isi: 'Rawat diri dari hasil hemat sendiri, tanpa rasa bersalah.', warna: 'bg-catatan' },
-  { judul: 'Jajan kesukaan', isi: 'Boba, bakso, atau kopi sore. Tenang, memang dari sisa jatahmu.', warna: 'bg-mentega' },
-  { judul: 'Hadiah kecil', isi: 'Buat diri sendiri, anak, atau orang tua di akhir bulan.', warna: 'bg-lila' },
+  { judul: 'Tabungan sendiri', isi: 'Pegangan kalau ada keperluan mendadak, tanpa harus minta lagi.', warna: 'bg-permukaan' },
+  { judul: 'Skincare', isi: 'Rawat diri dari hasil hemat sendiri, tanpa rasa bersalah.', warna: 'bg-permukaan' },
+  { judul: 'Jajan kesukaan', isi: 'Boba, bakso, atau kopi sore. Tenang, memang dari sisa jatahmu.', warna: 'bg-permukaan' },
+  { judul: 'Hadiah kecil', isi: 'Buat diri sendiri, anak, atau orang tua di akhir bulan.', warna: 'bg-permukaan' },
 ];
 
 const COCOK = ['Ibu rumah tangga', 'Ibu bekerja', 'Pengantin baru', 'Anak kos', 'Yang pegang uang belanja keluarga'];
@@ -98,7 +98,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Tagihan, amplop, celengan, dan jatah hari ini masing-masing punya tempat sendiri.',
     sumber: 'Thaler (1999); Chrisandi, Halim & Yuwanto (2019)',
-    warna: 'bg-mint',
+    warna: 'bg-catatan',
   },
   {
     teori: 'Uang yang dipisah ke amplop lebih tahan godaan',
@@ -111,7 +111,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Uang per orang dikunci di amplop sendiri dan tidak ikut terpakai untuk belanja dapur.',
     sumber: 'Soman & Cheema (2011); Cheema & Soman (2008)',
-    warna: 'bg-lila',
+    warna: 'bg-catatan',
   },
   {
     teori: 'Nabung di depan, bukan menunggu sisa',
@@ -130,7 +130,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Tabungan keluarga (nabung di depan) langsung masuk celengan saat periode dibuat, sebelum jatah harian dihitung.',
     sumber: 'Ashraf, Karlan & Yin (2006); Ajija & Siddiqui (2021)',
-    warna: 'bg-mentega',
+    warna: 'bg-catatan',
   },
   {
     teori: 'Uang pas-pasan bikin pikiran penuh',
@@ -150,7 +150,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Yang perlu diingat hanya satu angka: sisa jatah hari ini. Rumusnya dikerjakan aplikasi.',
     sumber: 'Mullainathan & Shafir (2013); OJK, LPS & BPS (2026); Cole, Sampson & Zia (2011)',
-    warna: 'bg-persik',
+    warna: 'bg-catatan',
   },
   {
     teori: 'Belanja yang dicatat terasa lebih nyata',
@@ -168,8 +168,8 @@ const PENELITIAN: {
 ];
 
 const KELOMPOK_TANYA = [
-  { nama: 'Sehari-hari', warna: 'bg-mint' },
-  { nama: 'Catatan dan HP', warna: 'bg-lila' },
+  { nama: 'Sehari-hari', warna: 'bg-catatan' },
+  { nama: 'Catatan dan HP', warna: 'bg-catatan' },
 ] as const;
 
 const TANYA: { tanya: string; jawab: string; kelompok: (typeof KELOMPOK_TANYA)[number]['nama'] }[] = [
@@ -284,10 +284,10 @@ function ContohLayar() {
         </div>
       </div>
       {/* Label melayang di luar tepi layar contoh, supaya tidak menutupi isinya. */}
-      <div aria-hidden="true" data-koin-sorot="" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-mint px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" data-koin-sorot="" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-sisih px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
         +Rp 25.000 dicelengin
       </div>
-      <div aria-hidden="true" className="gerak-melayang-lambat absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-mentega px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" className="gerak-melayang-lambat absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-permukaan px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
         Terkirim ke WhatsApp
       </div>
       <MaskotCelengan koin={false} hidup sasaranKoin className="absolute -bottom-10 -left-10 z-10 w-28 sm:-left-16 sm:w-32" />
@@ -364,10 +364,10 @@ export default function HalamanUtama() {
         <section className={`${LEBAR} pb-16`} aria-label="Cocok untuk siapa">
           <p className="text-center font-bold text-redup">Cocok untuk</p>
           <ul className="mt-3 flex flex-wrap justify-center gap-2">
-            {COCOK.map((c, i) => (
+            {COCOK.map((c) => (
               <li
                 key={c}
-                className={`rounded-full px-4 py-2 font-bold ${['bg-catatan', 'bg-mint', 'bg-lila', 'bg-mentega', 'bg-persik'][i % 5]}`}
+                className="rounded-full bg-catatan px-4 py-2 font-bold"
               >
                 {c}
               </li>
@@ -399,7 +399,7 @@ export default function HalamanUtama() {
               dan jajan anak ikut ada di dalamnya. Angka tiga ratus ribu itu menipu, dan uang habis seminggu sebelum gajian.
             </p>
           </div>
-          <div className="self-end rounded-3xl bg-persik p-6">
+          <div className="self-end rounded-3xl bg-catatan p-6">
             <p className="leading-relaxed">
               Penelitian di Amerika Serikat menemukan pola yang sama: belanja melonjak setelah uang cair, lalu rumah tangga
               mengencangkan ikat pinggang di hari-hari terakhir. Satu penelitian mencatat asupan kalori keluarga penerima
@@ -463,7 +463,7 @@ export default function HalamanUtama() {
           </div>
         </section>
 
-        <section id="sebulan" className="scroll-mt-4 bg-lila/60 py-20" aria-labelledby="judul-sebulan">
+        <section id="sebulan" className="scroll-mt-4 bg-catatan py-20" aria-labelledby="judul-sebulan">
           <div className={LEBAR}>
             <h2 id="judul-sebulan" className={JUDUL_BAGIAN}>
               Sebulan sampai gajian, diputar dalam 20 detik
@@ -486,7 +486,7 @@ export default function HalamanUtama() {
           </div>
         </section>
 
-        <section className="bg-catatan/60 py-20" aria-labelledby="judul-sisa">
+        <section className="bg-sisih py-20" aria-labelledby="judul-sisa">
           <div className={LEBAR}>
             <div className="grid items-start gap-10 md:grid-cols-[1.1fr_1fr]">
               <div>
@@ -537,7 +537,7 @@ export default function HalamanUtama() {
           </div>
         </section>
 
-        <section className="bg-mint/70 py-20" aria-labelledby="judul-wa">
+        <section className="bg-permukaan py-20" aria-labelledby="judul-wa">
           <div className={`${LEBAR} grid items-center gap-12 md:grid-cols-2`}>
             <div>
               <h2 id="judul-wa" className={JUDUL_BAGIAN}>
@@ -596,7 +596,7 @@ export default function HalamanUtama() {
         </section>
 
         <section className={`${LEBAR} grid gap-10 pb-20 md:grid-cols-2`} aria-labelledby="judul-privasi">
-          <div className="rounded-3xl bg-lila p-8">
+          <div className="rounded-3xl bg-catatan p-8">
             <h2 id="judul-privasi" className={JUDUL_BAGIAN}>
               Catatan uangmu tetap di HP-mu
             </h2>
@@ -620,7 +620,7 @@ export default function HalamanUtama() {
           </ul>
         </section>
 
-        <section className="bg-persik/70 py-20" aria-labelledby="judul-pasang">
+        <section className="bg-catatan py-20" aria-labelledby="judul-pasang">
           <div className={LEBAR}>
             <h2 id="judul-pasang" className={JUDUL_BAGIAN}>
               Pasang di layar utama HP

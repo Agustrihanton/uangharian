@@ -12,9 +12,9 @@ function Centang() {
 function Bulatan({ nomor, keadaan }: { nomor: number; keadaan: 'selesai' | 'sekarang' | 'nanti' }) {
   const gaya =
     keadaan === 'selesai'
-      ? 'bg-aksen text-di-aksen'
+      ? 'bg-tinta text-permukaan'
       : keadaan === 'sekarang'
-        ? 'border-2 border-aksen bg-catatan text-tinta'
+        ? 'border-2 border-aksen bg-permukaan text-tinta'
         : 'border-2 border-garis-kuat bg-permukaan text-redup';
   return (
     <span aria-hidden="true" className={`angka inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${gaya}`}>
@@ -60,7 +60,7 @@ export function Stepper<T extends string>({
                     type="button"
                     onClick={() => onPilih(l)}
                     aria-label={labelTombol(l, i)}
-                    className="transisi-tekan inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-catatan"
+                    className="transisi-tekan inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-sorot"
                   >
                     <Bulatan nomor={i + 1} keadaan={keadaan} />
                   </button>
@@ -74,7 +74,7 @@ export function Stepper<T extends string>({
                   </span>
                 )}
                 {i < urutan.length - 1 ? (
-                  <span aria-hidden="true" className={`h-0.5 min-w-2 flex-1 rounded-full ${i < iAktif ? 'bg-aksen' : 'bg-garis'}`} />
+                  <span aria-hidden="true" className={`h-0.5 min-w-2 flex-1 rounded-full ${i < iAktif ? 'bg-tinta' : 'bg-garis'}`} />
                 ) : null}
               </li>
             );
@@ -108,7 +108,7 @@ export function Stepper<T extends string>({
                 type="button"
                 onClick={() => onPilih(l)}
                 aria-label={labelTombol(l, i)}
-                className="transisi-tekan flex min-h-11 w-full items-center gap-3 rounded-2xl px-2 text-left hover:bg-catatan"
+                className="transisi-tekan flex min-h-11 w-full items-center gap-3 rounded-2xl px-2 text-left hover:bg-sorot"
               >
                 {isi}
               </button>
