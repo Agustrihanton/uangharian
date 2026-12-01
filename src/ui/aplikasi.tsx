@@ -111,8 +111,11 @@ function Isi() {
     setLembar(null);
   }, [d.hariIni]);
 
+  // Pertanyaan otomatis mulai jam pengingat dari pengaturan (BRIEF P15).
   const perluTanya =
-    periode !== null && layar === 'hari-ini' && harusTanyaTutupHari(periode, d.data.transaksi, d.hariIni, d.jam);
+    periode !== null &&
+    layar === 'hari-ini' &&
+    harusTanyaTutupHari(periode, d.data.transaksi, d.hariIni, d.jam, d.pengaturan.jamPengingat);
 
   // Antrean otomatis saat aplikasi dibuka atau kembali terlihat: hari-hari yang belum ditutup, dari yang terlama.
   useEffect(() => {
@@ -149,7 +152,7 @@ function Isi() {
         isi = <LayarUbahPeriode periode={periode} />;
         break;
       default:
-        isi = <LayarBeranda periode={periode} onBuka={setLembar} />;
+        isi = <LayarBeranda periode={periode} onBuka={setLembar} onDibukaLagi={tunda} />;
     }
   }
 

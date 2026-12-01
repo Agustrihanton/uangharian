@@ -106,7 +106,7 @@ export function PenyediaData({
     void bukaPertama();
   }, [bukaPertama]);
 
-  // HP yang dibiarkan terbuka melewati tengah malam atau jam 19.00 tetap memakai tanggal yang benar.
+  // HP yang dibiarkan terbuka melewati tengah malam atau jam pengingat tetap memakai tanggal dan jam yang benar.
   useEffect(() => {
     const perbarui = () => {
       const w = sekarang();

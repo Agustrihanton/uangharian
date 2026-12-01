@@ -24,7 +24,8 @@ export const NAMA_HARI_PENDEK = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'
 export type GayaBelanja = 'hemat' | 'biasa' | 'kebablasan';
 
 /**
- * Pola belanja per hari dalam minggu (Senin sampai Minggu), sebagai kelipatan jatah hari itu.
+ * Pola belanja per hari dalam minggu (Senin sampai Minggu), sebagai kelipatan jatah biasa
+ * (uang harian / jumlah hari), supaya belanja tidak ikut menyusut saat jatah turun.
  * Sabtu pasar besar sehingga sering lebih dari jatah; Minggu masak sisa bahan.
  */
 export const GAYA_BELANJA: Record<GayaBelanja, { label: string; pola: readonly number[] }> = {
@@ -58,9 +59,9 @@ export interface HariSimulasi {
   belanja: number;
   /** `jatah - belanja`; minus berarti belanja lebih dari jatah. */
   sisaJatah: number;
-  /** Sisa jatah positif yang dicelengin saat tutup hari. */
+  /** Bagian sisa jatah yang dicelengin saat tutup hari; sisanya menutup belanja lebih sebelumnya. */
   dicelengin: number;
-  /** Saldo uang harian setelah tutup hari. */
+  /** Saldo uang harian setelah tutup hari; minus berarti uang dapur kurang. */
   saldoAkhir: number;
   /** Tabungan hasil hemat: jumlah sisa jatah yang sudah dicelengin sampai hari ini. */
   hasilHemat: number;
@@ -79,23 +80,34 @@ function bulatkan500(n: number): number {
   return Math.round(n / 500) * 500;
 }
 
+/** `ceil(a / b)` untuk bilangan bulat tanpa pembulatan float, sama dengan garis rencana aplikasi. */
+function bagiAtas(a: number, b: number): number {
+  const sisa = a % b;
+  return (a - sisa) / b + (sisa > 0 ? 1 : 0);
+}
+
 /**
  * Rumus yang sama dengan aplikasi: jatah = floor(saldo awal hari / sisa hari termasuk hari itu).
- * Belanja mengikuti pola gaya belanja dikali jatah hari itu, dibulatkan ke Rp 500.
- * Setiap malam sisa jatah positif dicelengin; kelebihan belanja otomatis dibagi ke hari berikutnya.
+ * Belanja mengikuti pola gaya belanja dikali jatah biasa, dibulatkan ke Rp 500. Setiap malam yang
+ * dicelengin hanya surplus nyata (BRIEF P12): min(sisa jatah, saldo akhir hari - garis rencana), dengan
+ * garis rencana = ceil(uang harian x hari sesudahnya / jumlah hari). Kelebihan belanja dibagi ke hari berikutnya.
  */
 export function simulasiBulan(gaya: GayaBelanja, opsi: OpsiSimulasi = CONTOH_BULAN): HariSimulasi[] {
   const pola = GAYA_BELANJA[gaya].pola;
+  const jatahBiasa = Math.floor(opsi.uangHarian / opsi.hari);
   const hasil: HariSimulasi[] = [];
   let saldo = opsi.uangHarian;
   let hasilHemat = 0;
   for (let i = 0; i < opsi.hari; i++) {
     const hariMinggu = (opsi.hariPertama + i) % 7;
-    const jatah = saldo <= 0 ? 0 : Math.floor(saldo / (opsi.hari - i));
-    const belanja = bulatkan500(jatah * pola[hariMinggu]!);
+    const sisaHari = opsi.hari - i;
+    const jatah = saldo <= 0 ? 0 : Math.floor(saldo / sisaHari);
+    const belanja = bulatkan500(jatahBiasa * pola[hariMinggu]!);
     const sisaJatah = jatah - belanja;
-    const dicelengin = Math.max(sisaJatah, 0);
-    saldo -= belanja + dicelengin;
+    saldo -= belanja;
+    const garis = bagiAtas(opsi.uangHarian * (sisaHari - 1), opsi.hari);
+    const dicelengin = Math.max(0, Math.min(sisaJatah, saldo - garis));
+    saldo -= dicelengin;
     hasilHemat += dicelengin;
     hasil.push({
       ke: i + 1,
@@ -146,18 +158,27 @@ export interface RingkasanSimulasi {
   sisaDicelengin: number;
   /** Isi celengan di akhir bulan: tabungan keluarga ditambah hasil hemat. */
   terkumpul: number;
+  totalBelanja: number;
   hariDicelengin: number;
   hariLebih: number;
   jatahTerkecil: number;
+  /** Kekurangan uang dapur di akhir bulan (saldo uang harian minus), 0 bila cukup. */
+  kurangAkhir: number;
+  /** Hari saat uang harian habis sebelum hari terakhir, atau `null` bila bertahan sampai hari terakhir. */
+  habisHariKe: number | null;
 }
 
 export function ringkasSimulasi(hari: readonly HariSimulasi[], opsi: OpsiSimulasi = CONTOH_BULAN): RingkasanSimulasi {
   const sisaDicelengin = hari.reduce((n, h) => n + h.dicelengin, 0);
+  const habis = hari.find((h) => h.ke < hari.length && h.saldoAkhir <= 0);
   return {
     sisaDicelengin,
     terkumpul: opsi.nabungDiDepan + sisaDicelengin,
+    totalBelanja: hari.reduce((n, h) => n + h.belanja, 0),
     hariDicelengin: hari.filter((h) => h.dicelengin > 0).length,
     hariLebih: hari.filter((h) => h.sisaJatah < 0).length,
     jatahTerkecil: Math.min(...hari.map((h) => h.jatah)),
+    kurangAkhir: Math.max(-(hari.at(-1)?.saldoAkhir ?? 0), 0),
+    habisHariKe: habis ? habis.ke : null,
   };
 }

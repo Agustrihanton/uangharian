@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import {
+  batalTutupHari,
   formatRupiah,
   perluPengingatBackup,
   perluPengingatTransfer,
   ringkasanPeriode,
   saldoCelengan,
   sisihanPeriode,
+  tambahHari,
   transaksiPeriode,
+  tutupHariTerakhir,
   type JatahHari,
   type Periode,
   type Transaksi,
@@ -19,7 +22,7 @@ import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
 import { IkonSisih, KotakStatus } from '../komponen/kotak-status';
 import { MeterSisa } from '../komponen/meter';
-import { KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
 import { jamDari, labelPos } from '../label';
 
@@ -57,14 +60,18 @@ function useTunda(kunci: string, hariIni: string): [boolean, () => void] {
  */
 function KeteranganJatah({ j }: { j: JatahHari }) {
   if (j.tutupHari) {
-    if (j.tutupHari.pilihan === 'celengin' && j.tutupHari.nominalDicelengin > 0) {
+    const dicelengin = j.tutupHari.nominalDicelengin;
+    // Sisa yang tidak dicelengin (P12) tetap di uang harian, bukan uang yang masih bisa dibelanjakan hari ini.
+    const tertahan = j.sisaJatah - dicelengin;
+    const sisaTetap = tertahan > 0 ? ` ${formatRupiah(tertahan)} tetap di uang harian untuk hari-hari berikutnya.` : '';
+    if (dicelengin > 0) {
       return (
         <KotakStatus jenis="sisih" className="mt-3">
-          Hari ini sudah ditutup. <strong className="angka">{formatRupiah(j.tutupHari.nominalDicelengin)}</strong> masuk celengan.
+          Hari ini sudah ditutup. <strong className="angka">{formatRupiah(dicelengin)}</strong> masuk celengan.{sisaTetap}
         </KotakStatus>
       );
     }
-    return <p className="mt-3 leading-snug">Hari ini sudah ditutup.</p>;
+    return <p className="mt-3 leading-snug">Hari ini sudah ditutup.{sisaTetap}</p>;
   }
   if (j.sisaJatah < 0) {
     return (
@@ -83,8 +90,20 @@ function KeteranganJatah({ j }: { j: JatahHari }) {
   return <p className="mt-3 leading-snug">{teks}</p>;
 }
 
-export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l: BukaLembar) => void }) {
+export function LayarBeranda({
+  periode,
+  onBuka,
+  onDibukaLagi,
+}: {
+  periode: Periode;
+  onBuka: (l: BukaLembar) => void;
+  /** Sesudah "Buka lagi": pertanyaan tutup hari otomatis tidak langsung muncul lagi. */
+  onDibukaLagi: () => void;
+}) {
   const d = useData();
+  const [tanyaBuka, setTanyaBuka] = useState(false);
+  const [membuka, setMembuka] = useState(false);
+  const [galatBuka, setGalatBuka] = useState<string | null>(null);
   const r = ringkasanPeriode(periode, d.data.transaksi, d.hariIni);
   const celengan = saldoCelengan(d.data.periode, d.data.transaksi);
   const sisihan = sisihanPeriode(periode, d.data.transaksi, d.hariIni);
@@ -98,8 +117,40 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
     .sort((a, b) => (a.dibuatPada < b.dibuatPada ? 1 : -1));
 
   const j = r.jatahHariIni;
-  // Sisa yang sudah dicelengin saat tutup hari tidak boleh tampil sebagai uang yang masih bisa dibelanjakan.
-  const sisaTampil = j ? Math.max(j.sisaJatah - (j.tutupHari?.nominalDicelengin ?? 0), 0) : 0;
+  // Sesudah hari ditutup tidak ada sisa jatah yang bisa dibelanjakan: yang tidak dicelengin sudah jadi
+  // bagian uang harian hari-hari berikutnya.
+  const sisaTampil = j && !j.tutupHari ? Math.max(j.sisaJatah, 0) : 0;
+
+  // "Buka lagi" hanya untuk tutup hari terakhir bila tanggalnya hari ini atau kemarin, dan mesin hitung
+  // mengizinkan (misalnya celengin hari itu belum ditransfer).
+  const terakhir = tutupHariTerakhir(periode, d.data.transaksi);
+  const bisaDibuka =
+    terakhir !== null &&
+    (terakhir.tanggal === d.hariIni || terakhir.tanggal === tambahHari(d.hariIni, -1)) &&
+    batalTutupHari(d.data, { periodeId: periode.id, tanggal: terakhir.tanggal }, d.hariIni, '').ok
+      ? terakhir
+      : null;
+  const bukaHariIni = bisaDibuka?.tanggal === d.hariIni;
+
+  async function bukaLagi() {
+    if (!bisaDibuka || membuka) return;
+    const hasil = batalTutupHari(d.data, { periodeId: periode.id, tanggal: bisaDibuka.tanggal }, d.hariIni, d.meta().waktu);
+    if (!hasil.ok) {
+      setGalatBuka(hasil.pesan);
+      return;
+    }
+    setMembuka(true);
+    setGalatBuka(null);
+    try {
+      await d.simpan({ transaksi: [hasil.nilai] });
+      setTanyaBuka(false);
+      onDibukaLagi();
+    } catch {
+      setGalatBuka('Belum tersimpan. Coba sekali lagi.');
+    } finally {
+      setMembuka(false);
+    }
+  }
 
   return (
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:pt-10 lg:pb-16`}>
@@ -200,7 +251,11 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
               <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'uang-masuk' })}>
                 Uang masuk lagi
               </button>
-              {j.tutupHari ? (
+              {j.tutupHari && bukaHariIni ? (
+                <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaBuka(true)} aria-expanded={tanyaBuka}>
+                  Buka lagi hari ini
+                </button>
+              ) : j.tutupHari ? (
                 <p className="flex min-h-12 items-center justify-center rounded-xl border border-dashed border-garis-kuat px-2 text-center text-sm text-redup">
                   Hari ini sudah ditutup
                 </p>
@@ -210,6 +265,37 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
                 </button>
               )}
             </div>
+            {bisaDibuka && !bukaHariIni && !tanyaBuka ? (
+              <button type="button" className={`${TOMBOL_TEKS} mt-2`} onClick={() => setTanyaBuka(true)}>
+                Buka lagi tutup hari kemarin
+              </button>
+            ) : null}
+            {bisaDibuka && tanyaBuka ? (
+              <div className="mt-3 rounded-xl border border-garis-kuat p-3">
+                <p className="font-semibold">{bukaHariIni ? 'Buka lagi hari ini?' : 'Buka lagi tutup hari kemarin?'}</p>
+                <p className={KETERANGAN}>
+                  {bisaDibuka.nominalDicelengin > 0
+                    ? `${formatRupiah(bisaDibuka.nominalDicelengin)} yang dicelengin kembali ke uang harian. `
+                    : ''}
+                  {bukaHariIni
+                    ? 'Catat belanja yang terlupa, lalu tutup hari lagi.'
+                    : 'Tekan Tutup hari untuk mencatat belanja kemarin yang terlupa dan menutupnya lagi.'}
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaBuka(false)}>
+                    Batal
+                  </button>
+                  <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={bukaLagi} disabled={membuka}>
+                    {membuka ? 'Membuka…' : 'Ya, buka lagi'}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {galatBuka ? (
+              <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
+                {galatBuka}
+              </p>
+            ) : null}
           </div>
 
           <div>
