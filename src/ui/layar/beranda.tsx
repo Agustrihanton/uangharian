@@ -7,6 +7,7 @@ import {
   perluPengingatTransfer,
   ringkasanPeriode,
   saldoCelengan,
+  sisihanPeriode,
   transaksiPeriode,
   type JatahHari,
   type Periode,
@@ -65,6 +66,7 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
   const d = useData();
   const r = ringkasanPeriode(periode, d.data.transaksi, d.hariIni);
   const celengan = saldoCelengan(d.data.periode, d.data.transaksi);
+  const sisihan = sisihanPeriode(periode, d.data.transaksi, d.hariIni);
   const [tundaTransfer, tundaTransferSekarang] = useTunda('jh-tunda-transfer', d.hariIni);
   const [tundaBackup, tundaBackupSekarang] = useTunda('jh-tunda-backup', d.hariIni);
   const ingatTransfer = !tundaTransfer && perluPengingatTransfer(celengan, d.hariIni);
@@ -258,6 +260,17 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
                   </dd>
                 </div>
               ) : null}
+              <div className="flex items-baseline justify-between gap-3 py-3">
+                <dt className="min-w-0">
+                  <span className="block">Disisihkan periode ini</span>
+                  <span className="block text-sm text-redup">
+                    {sisihan.perkiraanAkhir !== null && sisihan.perkiraanAkhir > sisihan.total
+                      ? `Perkiraan sampai gajian ${formatRupiah(sisihan.perkiraanAkhir)}`
+                      : 'Nabung di depan dan sisa yang dicelengin'}
+                  </span>
+                </dt>
+                <dd className="angka shrink-0 font-semibold">{formatRupiah(sisihan.total)}</dd>
+              </div>
               <div className="flex items-baseline justify-between gap-3 py-3">
                 <dt className="min-w-0">
                   <a href={hashUntuk('celengan')} className="-my-2.5 inline-block py-2.5 underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">

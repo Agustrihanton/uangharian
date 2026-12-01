@@ -224,6 +224,7 @@ Konstanta: `JAM_TANYA_TUTUP_HARI = '19:00'`, `BATAS_HARI_KE_BELAKANG = 7`.
 | Fungsi | Keterangan |
 |---|---|
 | `saldoCelengan(semuaPeriode, semuaTransaksi): SaldoCelengan` | `{ belumDitransfer, sudahDitransfer, total, transferTerakhir, setoranPertama }` |
+| `sisihanPeriode(periode, transaksi, hariIni): SisihanPeriode` | Total yang disisihkan dalam satu periode (nabung di depan, sisa harian yang dicelengin, uang masuk ke celengan, sisa saat tutup periode), rata-rata celengin per hari, dan perkiraan sampai gajian (`null` sebelum 3 hari) |
 | `kekuranganCelengan(semuaPeriode, semuaTransaksi): number` | Kekurangan terbesar celengan sepanjang linimasa (0 bila selalu cukup). Dipakai untuk menolak pengambilan bertanggal mundur, transfer, dan penurunan nabung di depan |
 | `tandaiTransfer(data, { nominal, catatan? }, hariIni, meta)` | "Sudah ditransfer ke bank Rp X". Ditolak bila melebihi saldo belum ditransfer |
 | `perluPengingatTransfer(saldo, hariIni): boolean` | Saldo belum ditransfer > 0 dan transfer terakhir > 7 hari lalu |

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatRupiah, saldoCelengan } from '@/lib/anggaran';
+import { formatRupiah, MIN_HARI_PERKIRAAN, saldoCelengan, sisihanPeriode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
@@ -15,6 +15,14 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
   const saldo = saldoCelengan(d.data.periode, d.data.transaksi);
   const riwayat = riwayatCelengan(d.data);
   const adaDiRumah = saldo.belumDitransfer > 0;
+  const sisihan = d.periode ? sisihanPeriode(d.periode, d.data.transaksi, d.hariIni) : null;
+  const rincian = sisihan
+    ? [
+        sisihan.nabungDiDepan > 0 ? `nabung di depan ${formatRupiah(sisihan.nabungDiDepan)}` : null,
+        sisihan.dariSisaHarian > 0 ? `sisa harian ${formatRupiah(sisihan.dariSisaHarian)}` : null,
+        sisihan.uangMasukCelengan > 0 ? `uang masuk ${formatRupiah(sisihan.uangMasukCelengan)}` : null,
+      ].filter((x): x is string => x !== null)
+    : [];
 
   return (
     <main className={`${KOLOM} pt-6 pb-32`}>
@@ -45,6 +53,30 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
           <dd className="angka shrink-0 font-semibold">{formatRupiah(saldo.sudahDitransfer)}</dd>
         </div>
       </dl>
+
+      {sisihan ? (
+        <section className="mt-6 rounded-2xl bg-catatan px-4 py-4" aria-labelledby="judul-sisihan">
+          <h2 id="judul-sisihan" className="font-semibold text-redup">
+            Disisihkan periode ini
+          </h2>
+          <p className="mt-1">
+            <AngkaRupiah nilai={sisihan.total} ukuran="keypad" />
+          </p>
+          {rincian.length > 0 ? <p className={`mt-2 ${KETERANGAN}`}>Dari {rincian.join(', ')}.</p> : null}
+          {sisihan.perkiraanAkhir !== null && sisihan.rataPerHari !== null && sisihan.rataPerHari > 0 ? (
+            <p className="mt-3 leading-snug">
+              Rata-rata {formatRupiah(sisihan.rataPerHari)} sisa harian dicelengin per hari. Kalau terus begini, sampai
+              gajian terkumpul sekitar <strong className="angka">{formatRupiah(sisihan.perkiraanAkhir)}</strong>.
+            </p>
+          ) : (
+            <p className={`mt-3 ${KETERANGAN}`}>
+              {sisihan.hariDihitung < MIN_HARI_PERKIRAAN
+                ? `Perkiraan sampai gajian muncul setelah ${MIN_HARI_PERKIRAAN} hari berjalan.`
+                : 'Celengin sisa jatah saat tutup hari supaya tabungan periode ini bertambah.'}
+            </p>
+          )}
+        </section>
+      ) : null}
 
       <div className="mt-6">
         <button type="button" className={TOMBOL_UTAMA} onClick={onTransfer} disabled={!adaDiRumah}>

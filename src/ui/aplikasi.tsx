@@ -75,7 +75,7 @@ function Isi() {
   const periode = d.periode;
 
   const hash = useHashLengkap();
-  const sudahTampil = useRef(false);
+  const hashSebelumnya = useRef<string | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -84,10 +84,9 @@ function Isi() {
 
   // Pembaca layar mengumumkan layar atau langkah baru: fokus pindah ke judulnya (bukan saat pertama dibuka).
   useEffect(() => {
-    if (!sudahTampil.current) {
-      sudahTampil.current = true;
-      return;
-    }
+    const sebelumnya = hashSebelumnya.current;
+    hashSebelumnya.current = hash;
+    if (sebelumnya === null || sebelumnya === hash) return;
     const judul = document.querySelector<HTMLElement>('main h1');
     if (!judul) return;
     judul.tabIndex = -1;

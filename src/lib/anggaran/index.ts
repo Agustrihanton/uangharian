@@ -38,6 +38,7 @@ export {
 } from './saldo';
 export { hitungJatahHari, type JatahHari } from './jatah';
 export { ringkasanPeriode, type RingkasanPeriode } from './ringkasan';
+export { MIN_HARI_PERKIRAAN, sisihanPeriode, type SisihanPeriode } from './sisihan';
 export {
   catatPengeluaran,
   catatUangMasuk,
