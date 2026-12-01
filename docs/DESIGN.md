@@ -100,11 +100,13 @@ Fokus keyboard memakai garis 2px warna `tinta` dengan jarak 2px dari elemen (14,
 
 - **Angka rupiah besar dengan "Rp" kecil** di layar utama, celengan, dan keypad.
 - **Garis putus-putus** seperti nota belanja di antara baris riwayat dan rincian alokasi. Alasan: mengingatkan pada buku catatan belanja, dan membedakan aplikasi ini dari tabel aplikasi keuangan.
+- **Batang sisa** tipis di bawah angka sisa jatah dan di tiap amplop: memendek saat uang terpakai, warna tinta di atas `garis`. Alasan: sisa terbaca sekilas tanpa membaca angka. Ini bukan grafik: satu batang, tanpa sumbu, angkanya tetap ditulis sebagai teks, dan saat lebih belanja batang kosong tanpa warna peringatan.
+- **Kartu "Sampai gajian"** di bawah catatan hari ini: uang harian, sisa amplop, dan celengan dalam satu nota kecil. Alasan: pengguna tidak perlu pindah layar untuk melihat gambaran periode, tetapi angkanya kecil supaya tidak bersaing dengan sisa jatah.
 - Tidak ada ikon dekoratif. Ikon hanya yang berfungsi (hapus angka di keypad, tutup lembar), digambar sebagai SVG inline, selalu dengan nama aksesibel.
 
 ## Gerak
 
-- Lembar bawah naik 180ms saat dibuka. Tombol berubah warna saat ditekan. Tidak ada animasi masuk lain.
+- Lembar bawah naik 180ms saat dibuka. Tombol berubah warna saat ditekan. Batang sisa memendek 240ms setelah belanja dicatat. Tidak ada animasi masuk lain.
 - Di `prefers-reduced-motion: reduce` semua transisi dimatikan.
 
 ## Teks UI

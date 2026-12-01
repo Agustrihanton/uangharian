@@ -131,6 +131,15 @@
     overscroll-behavior: contain;
   }
 
+  /* Baris chip yang digeser ke samping: tepi chip yang terpotong sudah menandakan bisa digeser. */
+  .tanpa-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .tanpa-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .lembar::backdrop {
     background: var(--tirai);
   }
@@ -146,6 +155,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .lembar[open] {
     animation: lembar-naik 180ms ease-out;
+  }
+
+  .meter-isi {
+    transition: width 240ms ease-out;
   }
 
   .transisi-tekan {

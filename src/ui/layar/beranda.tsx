@@ -16,6 +16,7 @@ import { useData } from '../data/penyedia-data';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
+import { MeterSisa } from '../komponen/meter';
 import { KETERANGAN, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { jamDari, labelPos } from '../label';
 
@@ -157,6 +158,9 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
                 <p className="mt-2">
                   <AngkaRupiah nilai={Math.max(j.sisaJatah, 0)} />
                 </p>
+                <div className="mt-4">
+                  <MeterSisa sisa={j.sisaJatah} dari={j.jatah} tebal />
+                </div>
                 <p className="mt-3 leading-snug">{keteranganJatah(j)}</p>
               </>
             )}
@@ -223,11 +227,48 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
             )}
           </section>
 
-          {r.saldoHarian > 0 ? (
-            <p className={`mt-10 ${KETERANGAN}`}>
-              Uang harian tersisa {formatRupiah(r.saldoHarian)} untuk {r.sisaHari} hari, termasuk hari ini.
-            </p>
-          ) : null}
+          <section className="mt-10" aria-labelledby="judul-sampai-gajian">
+            <h2 id="judul-sampai-gajian" className="text-[1.0625rem] font-bold">
+              Sampai gajian
+            </h2>
+            <dl className="garis-nota mt-2 rounded-2xl bg-permukaan px-4">
+              <div className="flex items-baseline justify-between gap-3 py-3">
+                <dt className="min-w-0">
+                  <span className="block">Uang harian</span>
+                  <span className="block text-sm text-redup">
+                    Untuk {r.sisaHari} hari, termasuk hari ini
+                  </span>
+                </dt>
+                <dd className="angka shrink-0 font-semibold">{formatRupiah(Math.max(r.saldoHarian, 0))}</dd>
+              </div>
+              {r.amplop.length > 0 ? (
+                <div className="flex items-baseline justify-between gap-3 py-3">
+                  <dt className="min-w-0">
+                    <a href={hashUntuk('amplop')} className="underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+                      Amplop
+                    </a>
+                    <span className="block text-sm text-redup">
+                      Sisa {r.amplop.length === 1 ? r.amplop[0].nama : `${r.amplop.length} amplop`}
+                    </span>
+                  </dt>
+                  <dd className="angka shrink-0 font-semibold">
+                    {formatRupiah(r.amplop.reduce((jumlah, a) => jumlah + Math.max(a.sisa, 0), 0))}
+                  </dd>
+                </div>
+              ) : null}
+              <div className="flex items-baseline justify-between gap-3 py-3">
+                <dt className="min-w-0">
+                  <a href={hashUntuk('celengan')} className="underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+                    Celengan
+                  </a>
+                  <span className="block text-sm text-redup">
+                    {celengan.belumDitransfer > 0 ? `${formatRupiah(celengan.belumDitransfer)} masih di rumah` : 'Semua sudah di bank'}
+                  </span>
+                </dt>
+                <dd className="angka shrink-0 font-semibold">{formatRupiah(celengan.total)}</dd>
+              </div>
+            </dl>
+          </section>
         </>
       ) : null}
     </main>

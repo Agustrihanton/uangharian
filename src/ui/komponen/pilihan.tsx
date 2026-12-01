@@ -46,7 +46,7 @@ export function PilihanChip<T extends string>({
   return (
     <fieldset className="min-w-0">
       <legend className={legendTersembunyi ? 'sr-only' : 'mb-2 font-semibold'}>{legend}</legend>
-      <div className={gulir ? '-mx-4 flex gap-2 overflow-x-auto px-4 py-1' : 'flex flex-wrap gap-2'}>
+      <div className={gulir ? 'tanpa-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1' : 'flex flex-wrap gap-2'}>
         {opsi.map((o) => {
           const aktif = o.nilai === dipilih;
           return (

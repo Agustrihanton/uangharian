@@ -6,6 +6,7 @@ import {
   hariBelumDitutup,
   hitungJatahHari,
   tutupHari,
+  type JatahHari,
   type PilihanTutupHari,
   type Periode,
 } from '@/lib/anggaran';
@@ -17,6 +18,21 @@ import { Lembar } from '../komponen/lembar';
 
 /** Jam yang dipakai tombol manual supaya hari ini ikut masuk antrean walau belum jam 19.00. */
 const JAM_MANUAL = '23:59';
+
+/**
+ * Akibat tiap pilihan pada jatah besok, memakai rumus yang sama dengan `hitungJatahHari`:
+ * floor(saldo awal besok / sisa hari besok). Hanya untuk hari ini, karena untuk hari yang
+ * terlewat jatah besoknya sudah dipengaruhi catatan yang ada.
+ */
+function teksAkibat(j: JatahHari, hariIni: boolean): string {
+  const umum = 'Celengin: uangnya disisihkan ke celengan. Tambahan: jatah hari-hari berikutnya ikut naik sedikit.';
+  if (!hariIni) return umum;
+  const sisaHariBesok = j.sisaHari - 1;
+  if (sisaHariBesok < 1) return 'Ini hari terakhir sebelum gajian. Sisa yang tidak dicelengin ditawarkan lagi saat tutup periode.';
+  const besokCelengin = Math.floor((j.saldoAkhirHari - j.sisaJatah) / sisaHariBesok);
+  const besokTambahan = Math.floor(j.saldoAkhirHari / sisaHariBesok);
+  return `Jatah besok kira-kira ${formatRupiah(besokCelengin)} kalau dicelengin, atau ${formatRupiah(besokTambahan)} kalau jadi tambahan.`;
+}
 
 /**
  * Tutup hari satu per satu dari tanggal terlama. Antrean dihitung ulang dari data setelah setiap
@@ -101,9 +117,7 @@ export function LembarTutupHari({
               Jadi tambahan besok
             </button>
           </div>
-          <p className={`mt-2 ${KETERANGAN}`}>
-            Celengin: uangnya disisihkan ke celengan. Tambahan: jatah hari-hari berikutnya ikut naik sedikit.
-          </p>
+          <p className={`mt-2 ${KETERANGAN}`}>{teksAkibat(jatah.nilai, hariIni)}</p>
         </div>
       ) : (
         <div>
