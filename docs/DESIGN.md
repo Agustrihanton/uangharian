@@ -11,13 +11,10 @@ Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik 
 - **ENERGY 2 (ceria tapi tidak ramai).** Warna pastel dan maskot membuat aplikasi terasa ramah. Angka utama tetap satu di setiap layar supaya pertanyaan "hari ini boleh belanja berapa" tidak tenggelam.
 - **RHYTHM 2.** Landing page memakai blok pastel yang bergantian. Layar aplikasi tetap memakai pola daftar yang sama supaya mudah dipelajari.
 - **MOTION 2.** Semua gerakan berhenti di `prefers-reduced-motion: reduce`, dan hanya memakai transform dan opacity supaya ringan.
-  - **Berulang, hanya di landing page dan maskot:**
-    - koin hati berulang kali masuk ke celah celengan;
-    - celengan naik-turun pelan dan kilau berkedip;
-    - label melayang di contoh layar bergerak pelan;
-    - tombol "Catat belanja" di contoh layar berdenyut lembut.
+  - **Koin terbang** (`src/ui/komponen/koin-terbang.tsx`). Koin emas bertuliskan "Rp" dilempar dari angka sisa jatah di contoh layar, melengkung sambil berputar pelan dengan jejak kilau, lalu masuk ke celah celengan. Saat koin masuk, celengan memantul kecil, percikan keluar dari celah, dan label "+Rp ... dicelengin" berdenyut. Di ajakan penutup dan layar pertama aplikasi, koin jatuh dari atas ke celengan. Celengannya sendiri diam. Animasi hanya berjalan saat terlihat di layar dan tab aktif, supaya hemat baterai.
+  - **Berulang lainnya:** kilau di sekitar maskot berkedip, label melayang di contoh layar bergerak pelan, dan tombol "Catat belanja" di contoh layar berdenyut lembut.
   - **Sekali:** stabilo judul tergambar dari kiri, lembar bawah naik, dan batang sisa memendek.
-  - **Layar "Hari ini" sengaja tanpa animasi berulang** supaya angka jatah mudah dibaca. Maskot hidup hanya muncul di layar pertama aplikasi dan di kartu "Disisihkan periode ini".
+  - **Layar "Hari ini" sengaja tanpa animasi berulang** supaya angka jatah mudah dibaca. Animasi koin hanya muncul di layar pertama aplikasi dan di kartu "Disisihkan periode ini".
 
 ## Pengguna dan apa yang terlihat pertama
 

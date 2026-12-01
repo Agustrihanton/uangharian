@@ -3,6 +3,7 @@
 // Layar keadaan aplikasi: memuat, galat penyimpanan, dan belum ada periode.
 import { useEffect, useState } from 'react';
 import { hashUntuk } from '../format';
+import { KoinTerbang } from '../komponen/koin-terbang';
 import { MaskotCelengan } from '../komponen/maskot';
 import { JUDUL_LAYAR, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 
@@ -59,7 +60,10 @@ export function LayarKosong() {
   const iphoneBelumDipasang = useIphoneBelumDipasang();
   return (
     <main className={`${KOLOM} flex min-h-dvh flex-col justify-center py-10`}>
-      <MaskotCelengan hidup className="gerak-ayun w-32" />
+      <div className="relative w-32">
+        <MaskotCelengan koin={false} hidup sasaranKoin className="w-32" />
+        <KoinTerbang tujuan="[data-koin-tujuan]" celengan="[data-koin-celengan]" tinggiHujan={90} jeda={1900} ukuran={28} />
+      </div>
       <p className="mt-4 font-bold text-redup">Uang Harian</p>
       <h1 className="mt-2 text-[1.75rem] leading-tight font-bold">Hari ini boleh belanja berapa?</h1>
       <p className="mt-4">

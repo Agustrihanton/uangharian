@@ -202,10 +202,6 @@
     animation: kilau 2.4s ease-in-out 1.2s infinite;
   }
 
-  .gerak-ayun {
-    animation: ayun 3.6s ease-in-out infinite;
-  }
-
   .gerak-melayang {
     animation: melayang 4.2s ease-in-out infinite;
   }
@@ -290,16 +286,6 @@
 }
 
 /* Memakai properti `translate`, jadi tidak bertabrakan dengan `rotate` dari Tailwind pada chip miring. */
-@keyframes ayun {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -8px;
-  }
-}
-
 @keyframes melayang {
   0%,
   100% {
