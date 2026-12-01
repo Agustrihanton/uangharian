@@ -74,7 +74,15 @@ const LANGKAH: { judul: string; isi: string; warna: string }[] = [
   },
 ];
 
-const PENELITIAN: { teori: string; temuan: ReactNode; diAplikasi: string; sumber: string; warna: string }[] = [
+/** `diIndonesia`: temuan penelitian di Indonesia yang menguatkan prinsip yang sama (sumbernya ikut ditulis di `sumber`). */
+const PENELITIAN: {
+  teori: string;
+  temuan: ReactNode;
+  diIndonesia?: ReactNode;
+  diAplikasi: string;
+  sumber: string;
+  warna: string;
+}[] = [
   {
     teori: 'Uang habis di awal bulan itu pola umum, bukan soal kurang disiplin',
     temuan: (
@@ -97,8 +105,14 @@ const PENELITIAN: { teori: string; temuan: ReactNode; diAplikasi: string; sumber
         <i>mental accounting</i>.
       </>
     ),
+    diIndonesia: (
+      <>
+        Survei terhadap 124 ibu rumah tangga di Surabaya menemukan: ibu yang lebih terbiasa memilah uang ke pos-pos
+        tertentu (<i>mental budgeting</i>) cenderung lebih baik mengelola keuangan rumah tangga.
+      </>
+    ),
     diAplikasi: 'Tagihan, amplop, celengan, dan jatah hari ini masing-masing punya tempat sendiri.',
-    sumber: 'Thaler (1999)',
+    sumber: 'Thaler (1999); Chrisandi, Halim & Yuwanto (2019)',
     warna: 'bg-mint',
   },
   {
@@ -122,8 +136,15 @@ const PENELITIAN: { teori: string; temuan: ReactNode; diAplikasi: string; sumber
         persen lebih banyak dibanding kelompok pembanding setelah 12 bulan.
       </>
     ),
+    diIndonesia: (
+      <>
+        Arisan bekerja dengan prinsip serupa. Data survei rumah tangga IFLS tahun 2000, 2007, dan 2014 menunjukkan ikut
+        arisan berdampak positif pada total aset rumah tangga, dan pesertanya sebagian besar perempuan. Menurut
+        penelitinya, setoran rutin itulah yang memaksa disiplin menabung.
+      </>
+    ),
     diAplikasi: 'Nabung di depan langsung masuk celengan saat periode dibuat, sebelum jatah harian dihitung.',
-    sumber: 'Ashraf, Karlan & Yin (2006)',
+    sumber: 'Ashraf, Karlan & Yin (2006); Ajija & Siddiqui (2021)',
     warna: 'bg-mentega',
   },
   {
@@ -134,8 +155,16 @@ const PENELITIAN: { teori: string; temuan: ReactNode; diAplikasi: string; sumber
         lebih sulit. Mullainathan dan Shafir menyebutnya beban <i>scarcity</i>.
       </>
     ),
+    diIndonesia: (
+      <>
+        Tahu saja belum cukup. Sebanyak 93,61 persen masyarakat sudah memakai layanan keuangan, tetapi baru 69,57 persen
+        yang melek keuangan. Dalam percobaan lapangan di Indonesia, pelatihan keuangan tidak membuat keluarga
+        membuka tabungan, kecuali yang tidak pernah sekolah. Dorongan kecil yang praktis justru berpengaruh: menaikkan
+        hadiah dari US$3 ke US$14 membuat yang membuka rekening naik dari 3,5 menjadi 12,7 persen.
+      </>
+    ),
     diAplikasi: 'Yang perlu diingat hanya satu angka: sisa jatah hari ini. Rumusnya dikerjakan aplikasi.',
-    sumber: 'Mullainathan & Shafir (2013)',
+    sumber: 'Mullainathan & Shafir (2013); OJK, LPS & BPS (2026); Cole, Sampson & Zia (2011)',
     warna: 'bg-persik',
   },
   {
@@ -153,48 +182,55 @@ const PENELITIAN: { teori: string; temuan: ReactNode; diAplikasi: string; sumber
   },
 ];
 
-const PUSTAKA = [
-  'Ashraf, N., Karlan, D., & Yin, W. (2006). Tying Odysseus to the mast: Evidence from a commitment savings product in the Philippines. Quarterly Journal of Economics, 121(2), 635–672.',
-  'Cheema, A., & Soman, D. (2008). The effect of partitions on controlling consumption. Journal of Marketing Research, 45(6), 665–675.',
-  'Mullainathan, S., & Shafir, E. (2013). Scarcity: Why having too little means so much. New York: Times Books.',
-  'Prelec, D., & Loewenstein, G. (1998). The red and the black: Mental accounting of savings and debt. Marketing Science, 17(1), 4–28.',
-  'Shapiro, J. M. (2005). Is there a daily discount rate? Evidence from the food stamp nutrition cycle. Journal of Public Economics, 89(2–3), 303–325.',
-  'Soman, D., & Cheema, A. (2011). Earmarking and partitioning: Increasing saving by low-income households. Journal of Marketing Research, 48(SPL), S14–S22.',
-  'Stephens, M. (2003). “3rd of tha month”: Do Social Security recipients smooth consumption between checks? American Economic Review, 93(1), 406–422.',
-  'Thaler, R. H. (1999). Mental accounting matters. Journal of Behavioral Decision Making, 12(3), 183–206.',
-];
+const KELOMPOK_TANYA = [
+  { nama: 'Sehari-hari', warna: 'bg-mint' },
+  { nama: 'Catatan dan HP', warna: 'bg-lila' },
+] as const;
 
-const TANYA: { tanya: string; jawab: string }[] = [
+const TANYA: { tanya: string; jawab: string; kelompok: (typeof KELOMPOK_TANYA)[number]['nama'] }[] = [
   {
+    kelompok: 'Sehari-hari',
     tanya: 'Kalau hari ini belanja lebih dari jatah?',
     jawab:
       'Sisa jatah hari ini jadi Rp 0 dan kelebihannya otomatis dibagi ke hari-hari berikutnya. Tidak ada angka merah atau teguran. Belanja lebih itu wajar; aplikasi cuma memberi tahu jatah besok yang baru.',
   },
   {
+    kelompok: 'Sehari-hari',
     tanya: 'Kalau ada sisa jatah di malam hari?',
     jawab:
       'Setiap malam aplikasi bertanya: sisanya dicelengin atau jadi tambahan jatah besok. Kalau dicelengin, jatah besok tidak turun, karena yang ditabung hanya sisa yang memang tidak terpakai.',
   },
   {
+    kelompok: 'Sehari-hari',
     tanya: 'Sisa jatah boleh dipakai untuk diri sendiri?',
     jawab:
       'Boleh, justru itu tujuannya. Tagihan dan kebutuhan rumah sudah dikunci di awal, jadi sisa jatah harian yang kamu celengin aman dipakai untuk tabungan, skincare, atau jajanmu sendiri. Supaya jelas, sepakati dulu dengan pasangan; ada pesan usulan siap kirim lewat WhatsApp di halaman ini.',
   },
   {
+    kelompok: 'Sehari-hari',
+    tanya: 'Bisa dicatat belanja apa dan pakai uang yang mana?',
+    jawab:
+      'Bisa. Saat mencatat, tulis belanja apa atau ketuk pilihan cepat seperti Sayur dan lauk, lalu pilih uangnya diambil dari uang harian, amplop, atau celengan. Belanja dari amplop atau celengan tidak mengurangi jatah harian.',
+  },
+  {
+    kelompok: 'Sehari-hari',
     tanya: 'Bisa kirim catatan belanja ke WhatsApp?',
     jawab:
       'Bisa. Di layar Hari ini ada tombol Kirim ke WhatsApp. Ringkasan belanja hari ini terbuka di WhatsApp dan kamu tinggal pilih mau dikirim ke siapa. Tidak ada yang terkirim tanpa kamu tekan kirim sendiri.',
   },
   {
+    kelompok: 'Sehari-hari',
     tanya: 'Salah isi uang masuk atau tagihan di awal?',
     jawab: 'Buka menu Atur, lalu Ubah periode ini. Catatan belanja tetap aman dan jatah dihitung ulang mulai hari ini.',
   },
   {
+    kelompok: 'Catatan dan HP',
     tanya: 'Data saya dikirim ke mana?',
     jawab:
       'Tidak ke mana-mana. Semua catatan tersimpan di HP kamu sendiri. Tidak ada akun, tidak ada server, tidak terhubung ke rekening bank. Supaya aman kalau HP rusak atau ganti HP, simpan file backup dari menu Atur.',
   },
   {
+    kelompok: 'Catatan dan HP',
     tanya: 'Bisa dipakai berdua di dua HP?',
     jawab:
       'Belum. Untuk sekarang satu HP dengan satu orang yang mencatat, biasanya yang memegang uang belanja. Yang lain bisa dikirimi ringkasan lewat WhatsApp.',
@@ -382,7 +418,8 @@ export default function HalamanUtama() {
             <p className="leading-relaxed">
               Penelitian di Amerika Serikat menemukan pola yang sama: belanja melonjak setelah uang cair, lalu rumah tangga
               mengencangkan ikat pinggang di hari-hari terakhir. Satu penelitian mencatat asupan kalori keluarga penerima
-              kupon makanan turun 10 sampai 15 persen selama sebulan setelah kupon diterima.
+              kupon makanan turun 10 sampai 15 persen selama sebulan setelah kupon diterima. Di sini polanya sudah punya
+              nama sendiri: tanggal tua.
             </p>
             <p className="mt-3 text-sm text-redup">Shapiro (2005); Stephens (2003).</p>
           </div>
@@ -502,19 +539,25 @@ export default function HalamanUtama() {
           </div>
         </section>
 
-        <section className={`${LEBAR} py-20`} aria-labelledby="judul-penelitian">
+        <section id="penelitian" className={`${LEBAR} scroll-mt-4 py-20`} aria-labelledby="judul-penelitian">
           <h2 id="judul-penelitian" className={JUDUL_BAGIAN}>
             Kenapa cara ini masuk akal
           </h2>
           <p className="mt-4 max-w-[44rem] text-lg leading-relaxed">
             Uang Harian tidak menemukan cara baru. Aplikasi ini menggabungkan beberapa temuan ekonomi perilaku yang sudah
-            lama diteliti, lalu membuatnya praktis untuk uang belanja rumah.
+            lama diteliti di banyak negara, termasuk Indonesia, lalu membuatnya praktis untuk uang belanja rumah.
           </p>
           <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {PENELITIAN.map((p) => (
               <li key={p.teori} className={`rounded-3xl p-6 ${p.warna}`}>
                 <h3 className="font-judul text-xl leading-snug font-semibold">{p.teori}</h3>
                 <p className="mt-3 leading-relaxed">{p.temuan}</p>
+                {p.diIndonesia ? (
+                  <p className="mt-3 border-l-4 border-garis-kuat pl-3 leading-relaxed">
+                    <span className="font-extrabold">Di Indonesia: </span>
+                    {p.diIndonesia}
+                  </p>
+                ) : null}
                 <p className="mt-3 rounded-2xl bg-permukaan/80 px-4 py-3 leading-relaxed">
                   <span className="font-extrabold">Di aplikasi: </span>
                   {p.diAplikasi}
@@ -524,8 +567,13 @@ export default function HalamanUtama() {
             ))}
           </ul>
           <p className="mt-8 max-w-[44rem] rounded-2xl bg-catatan px-5 py-4 text-sm leading-relaxed">
-            Penelitian di atas menguji prinsipnya, bukan aplikasi ini. Uang Harian sendiri masih dalam tahap uji coba di
-            rumah tangga. Hasil tiap keluarga bisa berbeda.
+            Penelitian di atas menguji prinsipnya, bukan aplikasi ini. Penelitian yang memakai data survei menunjukkan
+            hubungan, belum tentu sebab-akibat. Uang Harian sendiri masih dalam tahap uji coba di rumah tangga. Hasil tiap
+            keluarga bisa berbeda.{' '}
+            <a href="/sumber/" className="font-semibold underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+              Lihat daftar sumber lengkap
+            </a>
+            .
           </p>
         </section>
 
@@ -583,24 +631,47 @@ export default function HalamanUtama() {
           </div>
         </section>
 
-        <section className={`${LEBAR} py-20`} aria-labelledby="judul-tanya">
-          <h2 id="judul-tanya" className={JUDUL_BAGIAN}>
-            Yang sering ditanyakan
-          </h2>
-          <div className="mt-8 grid max-w-[48rem] gap-3">
-            {TANYA.map((t) => (
-              <details key={t.tanya} className="group rounded-2xl bg-permukaan px-5">
-                <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-3 text-lg font-extrabold [&::-webkit-details-marker]:hidden">
-                  {t.tanya}
-                  <span
-                    aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-catatan text-xl leading-none transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="pb-5 leading-relaxed">{t.jawab}</p>
-              </details>
+        <section
+          className={`${LEBAR} grid gap-10 py-20 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16`}
+          aria-labelledby="judul-tanya"
+        >
+          <div className="lg:sticky lg:top-8 lg:self-start">
+            <h2 id="judul-tanya" className={JUDUL_BAGIAN}>
+              Yang sering ditanyakan
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-redup">
+              Jawaban singkat soal pemakaian sehari-hari dan ke mana catatanmu disimpan.
+            </p>
+            <div className="mt-8 hidden items-end gap-3 lg:flex">
+              <MaskotCelengan className="w-24 shrink-0" />
+              <p className="rounded-3xl rounded-bl-md bg-catatan px-5 py-4 leading-snug">
+                Masih ragu? Coba saja langsung. Gratis, tanpa akun, dan catatannya bisa dihapus kapan saja.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-10">
+            {KELOMPOK_TANYA.map((k) => (
+              <div key={k.nama}>
+                <h3 className={`inline-flex rounded-full px-4 py-1.5 font-extrabold ${k.warna}`}>{k.nama}</h3>
+                <div className="garis-nota mt-4 rounded-3xl bg-permukaan px-5 sm:px-7">
+                  {TANYA.filter((t) => t.kelompok === k.nama).map((t) => (
+                    <details key={t.tanya} className="group">
+                      <summary className="flex min-h-16 list-none items-center justify-between gap-4 py-4 text-[1.0625rem] leading-snug font-bold sm:text-lg [&::-webkit-details-marker]:hidden">
+                        {t.tanya}
+                        <span
+                          aria-hidden="true"
+                          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-catatan text-tinta transition-transform group-open:rotate-180 group-open:bg-aksen group-open:text-di-aksen motion-reduce:transition-none"
+                        >
+                          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M6 9l6 6 6-6" />
+                          </svg>
+                        </span>
+                      </summary>
+                      <p className="max-w-[40rem] pr-2 pb-6 leading-relaxed sm:pr-12">{t.jawab}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </section>
@@ -623,18 +694,6 @@ export default function HalamanUtama() {
           </div>
         </section>
 
-        <section className={`${LEBAR} pt-12`} aria-labelledby="judul-pustaka">
-          <h2 id="judul-pustaka" className="font-judul text-lg font-semibold">
-            Daftar pustaka
-          </h2>
-          <ul className="mt-4 grid gap-2 text-sm leading-relaxed text-redup">
-            {PUSTAKA.map((p) => (
-              <li key={p} className="pl-6 -indent-6">
-                {p}
-              </li>
-            ))}
-          </ul>
-        </section>
       </main>
 
       <footer className={`${LEBAR} mt-12 border-t border-garis pt-6 text-sm text-redup`}>
@@ -642,6 +701,9 @@ export default function HalamanUtama() {
         <p className="mt-2 flex flex-wrap gap-x-5">
           <a href="/privasi/" className="inline-flex min-h-11 items-center underline decoration-garis-kuat underline-offset-4 hover:decoration-tinta">
             Kebijakan privasi
+          </a>
+          <a href="/sumber/" className="inline-flex min-h-11 items-center underline decoration-garis-kuat underline-offset-4 hover:decoration-tinta">
+            Sumber penelitian
           </a>
           <a href={APP} className="inline-flex min-h-11 items-center underline decoration-garis-kuat underline-offset-4 hover:decoration-tinta">
             Buka aplikasi
