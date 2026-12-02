@@ -9,7 +9,7 @@ import { MeterSisa } from '@/ui/komponen/meter';
 import { useBolehPutar } from './pemutar';
 import { CONTOH_BULAN, ringkasSimulasi, simulasiBulan } from './simulasi-bulan';
 
-/** Angka contoh yang sama dengan kartu "Contoh satu bulan" dan hari pertama simulasi sebulan gaya biasa. */
+/** Jatah hari pertama `CONTOH_BULAN` (uang harian 4.000.000 dibagi 30 hari). */
 const JATAH = 133_333;
 /** Nabung di depan, disebut tabungan keluarga; sisa jatah yang dicelengin disebut tabungan hasil hemat. */
 const TABUNGAN_KELUARGA = CONTOH_BULAN.nabungDiDepan;
@@ -372,7 +372,7 @@ function IkonPanah({ kiri = false }: { kiri?: boolean }) {
 }
 
 const TOMBOL_KONTROL =
-  'transisi-tekan inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-garis-kuat bg-permukaan px-4 font-extrabold hover:bg-catatan';
+  'transisi-tekan inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-catatan px-4 font-extrabold hover:bg-sorot active:scale-[0.97]';
 
 /**
  * Cerita satu hari memakai aplikasi, diputar seperti video pendek di contoh layar HP: gajian, catat belanja,
@@ -432,8 +432,8 @@ export function CeritaSehari() {
             {info.judul}
           </span>
         </p>
-        <div className="rounded-[2.5rem] border-[6px] border-tinta/90 bg-permukaan p-2 shadow-ponsel">
-          <div className="relative h-[31rem] overflow-hidden rounded-[1.9rem] bg-latar" aria-hidden="true">
+        <div className="rounded-[2.6rem] bg-tinta p-1.75 shadow-ponsel">
+          <div className="relative h-[31rem] overflow-hidden rounded-[2.15rem] bg-latar" aria-hidden="true">
             <div key={sekarang.layar.jenis === 'hari-ini' && sekarang.layar.besok ? 'besok' : sekarang.layar.jenis} className={`h-full ${sekarang.layar.jenis === 'catat' || sekarang.layar.jenis === 'tutup-hari' ? '' : 'gerak-layar'}`}>
               <IsiLayar layar={sekarang.layar} />
             </div>
@@ -455,7 +455,7 @@ export function CeritaSehari() {
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-garis" aria-hidden="true">
             <div
               key={`${frame}-${putaran}-${jalan}`}
-              className={`h-full origin-left rounded-full bg-tinta ${jalan ? 'gerak-progres' : ''}`}
+              className={`h-full origin-left rounded-full bg-redup ${jalan ? 'gerak-progres' : ''}`}
               style={
                 {
                   '--awal': posisiAwal,
@@ -502,7 +502,7 @@ export function CeritaSehari() {
                 onClick={() => lompat(i)}
                 aria-current={i === adegan ? 'step' : undefined}
                 className={`transisi-tekan relative inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold ${
-                  i === adegan ? 'bg-tinta text-latar' : i < adegan ? 'bg-garis hover:bg-sorot' : 'bg-catatan hover:bg-sorot'
+                  i === adegan ? 'bg-aksen text-di-aksen' : i < adegan ? 'bg-garis hover:bg-sorot' : 'bg-catatan hover:bg-sorot'
                 }`}
               >
                 {a.waktu}

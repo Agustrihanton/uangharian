@@ -15,7 +15,7 @@ export function Keypad({ onTekan }: { onTekan: (tombol: TombolKeypad) => void })
           type="button"
           onClick={() => onTekan(t)}
           aria-label={t === 'hapus' ? 'Hapus satu angka' : t === '000' ? 'Tiga nol' : undefined}
-          className="transisi-tekan angka flex min-h-14 items-center justify-center rounded-2xl bg-latar text-[1.5rem] font-bold text-tinta stiker hover:bg-sorot active:translate-y-[3px] active:bg-garis active:shadow-none"
+          className="transisi-tekan angka flex min-h-14 items-center justify-center rounded-2xl bg-catatan text-[1.5rem] font-bold text-tinta hover:bg-sorot active:scale-[0.96] active:bg-sorot"
         >
           {t === 'hapus' ? (
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">

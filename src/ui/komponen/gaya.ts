@@ -1,22 +1,23 @@
 // Kelas Tailwind bersama supaya semua tombol dan input punya ukuran dan state yang sama.
 
 /**
- * Aksi utama satu layar (rose). Tinggi 56px, lebar penuh. Bibir padat di bawah seperti stiker;
- * saat ditekan tombol turun dan bibirnya hilang.
+ * Aksi utama satu layar (rose). Tinggi 56px, lebar penuh. Bayangan lembut, tanpa bibir padat;
+ * saat ditekan tombol sedikit mengecil.
  */
 export const TOMBOL_UTAMA =
-  'transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-full bg-aksen px-5 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-tombol hover:bg-aksen-tekan active:translate-y-1 active:bg-aksen-tekan active:shadow-none disabled:translate-y-0 disabled:bg-garis disabled:text-redup disabled:shadow-none disabled:hover:bg-garis';
+  'transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-full bg-aksen px-5 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-tombol hover:bg-aksen-tekan active:scale-[0.98] active:bg-aksen-tekan disabled:scale-100 disabled:bg-garis disabled:text-redup disabled:shadow-none disabled:hover:bg-garis';
 
-/** Aksi kedua: garis tepi, latar permukaan, bibir tipis. Tinggi 48px. */
+/** Aksi kedua: pil krem tanpa tepi, dikenali lewat labelnya. Tinggi 48px. */
 export const TOMBOL_KEDUA =
-  'transisi-tekan inline-flex min-h-12 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-3 text-center font-bold text-tinta shadow-tombol-kedua hover:bg-sorot active:translate-y-[3px] active:bg-sorot active:shadow-none disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:hover:bg-permukaan';
+  'transisi-tekan inline-flex min-h-12 items-center justify-center rounded-full bg-catatan px-3 text-center font-bold text-tinta hover:bg-sorot active:scale-[0.98] active:bg-sorot disabled:scale-100 disabled:opacity-40 disabled:hover:bg-catatan';
 
 /** Aksi ringan berbentuk tautan bergaris bawah. Tinggi 44px. */
 export const TOMBOL_TEKS =
   'inline-flex min-h-11 items-center px-1 font-semibold text-tinta underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta';
 
+/** Tepi 1,5px `garis-kuat`: kolom isian tetap butuh batas yang terlihat (kontras minimal 3:1). */
 export const INPUT =
-  'block min-h-12 w-full rounded-2xl border-2 border-garis-kuat bg-permukaan px-3 text-base text-tinta placeholder:text-redup';
+  'block min-h-12 w-full rounded-2xl border-[1.5px] border-garis-kuat bg-permukaan px-3 text-base text-tinta placeholder:text-redup';
 
 export const LABEL = 'mb-1.5 block font-semibold';
 

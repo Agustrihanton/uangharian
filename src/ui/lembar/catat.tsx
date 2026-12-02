@@ -22,12 +22,13 @@ import { useSamar } from '../data/samar';
 import { AngkaRupiah } from '../komponen/angka';
 import { INPUT, KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
+import { Ilustrasi } from '../komponen/ilustrasi';
 import { IkonLebih } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
-import { kunciPos, posDariKunci, saranCatatan } from '../label';
+import { ilustrasiCatatan, kunciPos, posDariKunci, saranCatatan } from '../label';
 
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
@@ -249,16 +250,18 @@ export function LembarCatat({
           <div role="group" aria-label="Pilihan cepat belanja apa" className="tanpa-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
             {saran.map((teks) => {
               const aktif = catatan.trim().toLocaleLowerCase('id-ID') === teks.toLocaleLowerCase('id-ID');
+              const gambar = ilustrasiCatatan(teks);
               return (
                 <button
                   key={teks}
                   type="button"
                   aria-pressed={aktif}
                   onClick={() => setCatatan(aktif ? '' : teks)}
-                  className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${
-                    aktif ? 'border-aksen bg-aksen text-di-aksen' : 'border-garis-kuat bg-permukaan text-tinta hover:bg-sorot'
+                  className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full text-sm font-semibold ${gambar ? 'pr-4 pl-2' : 'px-4'} ${
+                    aktif ? 'bg-aksen text-di-aksen' : 'bg-catatan text-tinta hover:bg-sorot'
                   }`}
                 >
+                  {gambar ? <Ilustrasi nama={gambar} ukuran={24} /> : null}
                   {teks}
                 </button>
               );
