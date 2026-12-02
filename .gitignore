@@ -8,3 +8,6 @@ next-env.d.ts
 
 # screenshot dari Playwright MCP
 .playwright-mcp/
+
+# bahan promosi pribadi (carousel Threads, caption); jalankan: npm run carousel
+marketing/
