@@ -20,6 +20,7 @@ import {
   muatData,
   parseBackup,
   simpanData,
+  TEKS_MAKS_BACKUP,
   tutupDb,
   ubahPengaturan,
 } from '@/lib/db';
@@ -110,6 +111,14 @@ describe('parseBackup', () => {
 
   it('menolak periode yang alokasinya melebihi uang masuk', () => {
     expect(pesanGagal(backupDiubah((j) => (j.periode[0].uangMasuk = 1_000_000)))).toContain('alokasi melebihi');
+  });
+
+  it('menolak kolom teks yang lebih panjang dari batas', () => {
+    expect(parseBackup(backupDiubah((j) => (j.transaksi[0].catatan = 'a'.repeat(TEKS_MAKS_BACKUP)))).ok).toBe(true);
+    const pesan = pesanGagal(backupDiubah((j) => (j.transaksi[0].catatan = 'a'.repeat(TEKS_MAKS_BACKUP + 1))));
+    expect(pesan).toContain('Transaksi ke-1');
+    expect(pesan).toContain('terlalu panjang');
+    expect(pesanGagal(backupDiubah((j) => (j.periode[0].amplop[0].nama = 'x'.repeat(5_000))))).toContain('terlalu panjang');
   });
 
   it('memakai jam bawaan bila pengaturan di file tidak valid', () => {
@@ -228,6 +237,18 @@ describe('ekspor dan impor', () => {
     expect(hasil).toEqual({ ok: true, nilai: { jumlahPeriode: 1, jumlahTransaksi: 3 } });
     expect(await muatData()).toEqual(data);
     expect((await ambilPengaturan()).jamPengingat).toBe('20:00');
+  });
+
+  it('mode sembunyikan angka mati di awal, tersimpan, dan tidak ikut file backup', async () => {
+    expect((await ambilPengaturan()).sembunyikanNominal).toBe(false);
+    await ubahPengaturan({ sembunyikanNominal: true });
+    expect((await ambilPengaturan()).sembunyikanNominal).toBe(true);
+
+    await simpanData(dataContoh());
+    const { teks } = await eksporBackup('2026-12-02T10:00:00.000Z', '2026-12-02');
+    expect(teks).not.toContain('sembunyikanNominal');
+    await imporBackup(teks);
+    expect((await ambilPengaturan()).sembunyikanNominal).toBe(true);
   });
 
   it('ekspor lalu impor data tutup periode tanggung menghasilkan saldo yang sama', async () => {

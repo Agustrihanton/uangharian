@@ -159,8 +159,11 @@ interface Pengaturan {
   backupTerakhir: Tanggal | null;
   mulaiPakai: Tanggal | null;
   persistDiminta: boolean;
+  sembunyikanNominal: boolean;   // bawaan false; mode sembunyikan angka (BRIEF P20), tidak ikut file backup
 }
 ```
+
+UI membaca mode sembunyikan angka lewat `useSamar()` (`src/ui/data/samar.ts`). Formatnya ada di `src/ui/rupiah.ts` (`rupiahTampil`, `RUPIAH_SAMAR`); mesin hitung dan `formatRupiah` tidak tahu soal mode ini.
 
 Perubahan skema berikutnya: naikkan `VERSI_DB` di `db/koneksi.ts`, tambah langkah baru di `DB_UPGRADES` (jangan ubah langkah lama), naikkan `VERSI_SKEMA` di `db/backup.ts`, dan tambahkan migrasi backup versi lama ke baru sebelum validasi di `parseBackup`.
 
@@ -273,7 +276,7 @@ Semua fungsi async dan hanya berjalan di browser (client component).
 | `hapusSemuaData()` | Kosongkan periode, transaksi, dan pengaturan dalam satu transaksi DB. UI wajib konfirmasi dulu |
 | `tutupDb()` | Menutup koneksi (dipakai test) |
 
-Format file backup: `{ app: 'jatah-harian', versiSkema: 2, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`. `parseBackup` menerima skema 1 dan 2. File skema 1 dibaca apa adanya (tidak punya `bawaan-periode` maupun kolom `diambil`/`kurangDibawa`); `bawaan-periode` di file skema 1 ditolak. Hasil baca selalu berlabel skema 2. File skema 3 ke atas ditolak dengan pesan "perbarui aplikasi". Satu periode hanya boleh punya satu `bawaan-periode` aktif, dan `amplopId`-nya harus ada di periodenya.
+Format file backup: `{ app: 'jatah-harian', versiSkema: 2, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`. `parseBackup` menerima skema 1 dan 2. File skema 1 dibaca apa adanya (tidak punya `bawaan-periode` maupun kolom `diambil`/`kurangDibawa`); `bawaan-periode` di file skema 1 ditolak. Hasil baca selalu berlabel skema 2. File skema 3 ke atas ditolak dengan pesan "perbarui aplikasi". Satu periode hanya boleh punya satu `bawaan-periode` aktif, dan `amplopId`-nya harus ada di periodenya. Setiap kolom teks (id, nama, catatan, waktu) paling panjang `TEKS_MAKS_BACKUP` (200 karakter); isian aplikasi paling panjang 80.
 
 ### `@/lib/pengingat/ics`
 

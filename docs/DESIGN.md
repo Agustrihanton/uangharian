@@ -158,7 +158,8 @@ Ikonnya maskot celengan di atas latar pink `#FFE6EE`.
 ## Teks UI
 
 - Bahasa Indonesia sehari-hari, tanpa istilah akuntansi. Contoh: "uang harian", "Celengin", "Uang masuk lagi".
-- Rupiah selalu ditulis lewat `formatRupiah`, contoh `Rp 49.333`.
+- Rupiah selalu ditulis lewat `formatRupiah`, contoh `Rp 49.333`. Di layar dan lembar yang ikut mode sembunyikan angka (BRIEF P20), saldo dan jatah ditulis lewat `rp` dari `useSamar()` dan angka besar memakai `AngkaRupiah samar={samar}`, supaya menjadi `Rp •••`. Angka yang sedang diketik tetap memakai `formatRupiah`.
+- Tombol mata (`TombolSamar`) memakai ikon kolom password: mata dicoret untuk "Sembunyikan", mata terbuka untuk "Tampilkan". Di kepala layar ikonnya berlabel kata; di kepala lembar hanya ikon di kiri tombol Tutup, dengan `aria-label`.
 - Tombol menyebut aksinya, contoh: "Catat belanja", "Celengin Rp 12.000", "Kirim catatan hari ini ke WhatsApp".
 
 ## Hal yang dihindari

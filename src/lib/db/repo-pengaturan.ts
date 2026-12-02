@@ -9,6 +9,11 @@ export interface Pengaturan {
   mulaiPakai: Tanggal | null;
   /** `navigator.storage.persist()` sudah pernah diminta, supaya tidak meminta berulang. */
   persistDiminta: boolean;
+  /**
+   * Angka saldo dan jatah disamarkan di layar harian (BRIEF P20). Pilihan per HP, tidak ikut file backup,
+   * dan tetap berlaku saat aplikasi dibuka lagi.
+   */
+  sembunyikanNominal: boolean;
 }
 
 export const PENGATURAN_BAWAAN: Readonly<Pengaturan> = {
@@ -16,6 +21,7 @@ export const PENGATURAN_BAWAAN: Readonly<Pengaturan> = {
   backupTerakhir: null,
   mulaiPakai: null,
   persistDiminta: false,
+  sembunyikanNominal: false,
 };
 
 type KunciPengaturan = keyof Pengaturan;

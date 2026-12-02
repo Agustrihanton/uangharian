@@ -13,6 +13,7 @@ import {
 } from '@/lib/db';
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
 import { umumkanPerubahan, useData } from '../data/penyedia-data';
+import { useSamar } from '../data/samar';
 import { formatTanggal, hashUntuk } from '../format';
 import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, KOTAK_INFO, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { TautanKembali } from './keadaan';
@@ -74,7 +75,22 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
   const [jam, setJam] = useState(d.pengaturan.jamPengingat);
   const [tanyaHapus, setTanyaHapus] = useState(false);
   const [sibuk, setSibuk] = useState(false);
+  const { samar, ubahSamar } = useSamar();
+  const [sibukSamar, setSibukSamar] = useState(false);
+  const [pesanSamar, setPesanSamar] = useState<Pesan>(null);
   const adaData = d.data.periode.length > 0;
+
+  async function gantiSamar(nilai: boolean) {
+    setSibukSamar(true);
+    setPesanSamar(null);
+    try {
+      await ubahSamar(nilai);
+    } catch {
+      setPesanSamar({ jenis: 'galat', teks: 'Pilihan belum tersimpan. Coba sekali lagi.' });
+    } finally {
+      setSibukSamar(false);
+    }
+  }
 
   async function ekspor() {
     setSibuk(true);
@@ -226,7 +242,8 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               {d.pengaturan.backupTerakhir
                 ? `Backup terakhir ${formatTanggal(d.pengaturan.backupTerakhir, d.hariIni)}.`
                 : 'Belum pernah backup.'}{' '}
-              Catatan hanya ada di HP ini; file backup menyelamatkannya kalau HP rusak atau ganti HP.
+              Catatan hanya ada di HP ini; file backup menyelamatkannya kalau HP rusak atau ganti HP. Isinya semua catatan
+              uang dan tidak dikunci, jadi simpan di tempat pribadi, jangan di grup WhatsApp.
             </p>
             <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={ekspor} disabled={sibuk || !adaData}>
               Simpan file backup
@@ -280,7 +297,28 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
         </div>
 
         <div>
-          <section className="mt-10 lg:mt-8" aria-labelledby={`${id}-pengingat`}>
+          <section className="mt-10 lg:mt-8" aria-labelledby={`${id}-samar`}>
+            <h2 id={`${id}-samar`} className={JUDUL_BAGIAN}>
+              Sembunyikan angka
+            </h2>
+            <label className="mt-2 flex min-h-12 items-center gap-3">
+              <input
+                type="checkbox"
+                checked={samar}
+                disabled={sibukSamar}
+                onChange={(e) => void gantiSamar(e.target.checked)}
+                className="size-6 shrink-0 accent-[var(--aksen)]"
+              />
+              <span>Samarkan saldo dan jatah jadi Rp •••</span>
+            </label>
+            <p className={`mt-1 ${KETERANGAN}`}>
+              Untuk membuka aplikasi di depan orang lain. Berlaku di Hari ini, Amplop, Celengan, Tutup hari, dan saldo saat
+              mencatat belanja. Angka yang sedang diketik tetap terlihat. Bisa juga lewat tombol mata di atas layar.
+            </p>
+            <KotakPesan pesan={pesanSamar} />
+          </section>
+
+          <section className="mt-10" aria-labelledby={`${id}-pengingat`}>
             <h2 id={`${id}-pengingat`} className={JUDUL_BAGIAN}>
               Pengingat tutup hari
             </h2>

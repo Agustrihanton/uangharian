@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import {
   batalTutupHari,
-  formatRupiah,
   perluPengingatBackup,
   perluPengingatTransfer,
   ringkasanPeriode,
@@ -17,11 +16,13 @@ import {
   type Transaksi,
 } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
+import { useSamar } from '../data/samar';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
 import { IkonSisih, KotakStatus } from '../komponen/kotak-status';
 import { MeterSisa } from '../komponen/meter';
+import { TombolSamar } from '../komponen/tombol-samar';
 import { KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
 import { jamDari, labelPos } from '../label';
@@ -58,16 +59,16 @@ function useTunda(kunci: string, hariIni: string): [boolean, () => void] {
  * Kalimat di bawah angka sisa jatah. Dua keadaan yang angkanya sama-sama Rp 0 dibedakan dengan kotak:
  * hijau bila sisanya sudah masuk celengan, lila bila belanja melebihi jatah (DESIGN.md, Palet).
  */
-function KeteranganJatah({ j }: { j: JatahHari }) {
+function KeteranganJatah({ j, rp }: { j: JatahHari; rp: (nilai: number) => string }) {
   if (j.tutupHari) {
     const dicelengin = j.tutupHari.nominalDicelengin;
     // Sisa yang tidak dicelengin (P12) tetap di uang harian, bukan uang yang masih bisa dibelanjakan hari ini.
     const tertahan = j.sisaJatah - dicelengin;
-    const sisaTetap = tertahan > 0 ? ` ${formatRupiah(tertahan)} tetap di uang harian untuk hari-hari berikutnya.` : '';
+    const sisaTetap = tertahan > 0 ? ` ${rp(tertahan)} tetap di uang harian untuk hari-hari berikutnya.` : '';
     if (dicelengin > 0) {
       return (
         <KotakStatus jenis="sisih" className="mt-3">
-          Hari ini sudah ditutup. <strong className="angka">{formatRupiah(dicelengin)}</strong> masuk celengan.{sisaTetap}
+          Hari ini sudah ditutup. <strong className="angka">{rp(dicelengin)}</strong> masuk celengan.{sisaTetap}
         </KotakStatus>
       );
     }
@@ -76,17 +77,17 @@ function KeteranganJatah({ j }: { j: JatahHari }) {
   if (j.sisaJatah < 0) {
     return (
       <KotakStatus jenis="lebih" className="mt-3">
-        Lebih <strong className="angka">{formatRupiah(-j.sisaJatah)}</strong> dari jatah {formatRupiah(j.jatah)}. Jatah hari
+        Lebih <strong className="angka">{rp(-j.sisaJatah)}</strong> dari jatah {rp(j.jatah)}. Jatah hari
         berikutnya menyesuaikan sendiri.
       </KotakStatus>
     );
   }
   const teks =
     j.terpakai === 0
-      ? `Jatah hari ini ${formatRupiah(j.jatah)}, belum ada belanja.`
+      ? `Jatah hari ini ${rp(j.jatah)}, belum ada belanja.`
       : j.sisaJatah === 0
-        ? `Jatah ${formatRupiah(j.jatah)} pas terpakai semua.`
-        : `Terpakai ${formatRupiah(j.terpakai)} dari jatah ${formatRupiah(j.jatah)}.`;
+        ? `Jatah ${rp(j.jatah)} pas terpakai semua.`
+        : `Terpakai ${rp(j.terpakai)} dari jatah ${rp(j.jatah)}.`;
   return <p className="mt-3 leading-snug">{teks}</p>;
 }
 
@@ -100,6 +101,7 @@ export function LayarBeranda({
   /** Sesudah "Buka lagi": pertanyaan tutup hari otomatis tidak langsung muncul lagi. */
   onDibukaLagi: () => void;
 }) {
+  const { samar, rp } = useSamar();
   const d = useData();
   const [tanyaBuka, setTanyaBuka] = useState(false);
   const [membuka, setMembuka] = useState(false);
@@ -154,9 +156,12 @@ export function LayarBeranda({
 
   return (
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:pt-10 lg:pb-16`}>
-      <header>
-        <p className="text-redup">{formatTanggal(d.hariIni)}</p>
-        {r.status === 'berjalan' ? <p className="font-semibold">{teksSisaHari(r.sisaHari)}</p> : null}
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-redup">{formatTanggal(d.hariIni)}</p>
+          {r.status === 'berjalan' ? <p className="font-semibold">{teksSisaHari(r.sisaHari)}</p> : null}
+        </div>
+        <TombolSamar className="-mt-2 -mr-3" />
       </header>
 
       {ingatTransfer || ingatBackup ? (
@@ -174,7 +179,7 @@ export function LayarBeranda({
                 </>
               }
             >
-              Ada {formatRupiah(celengan.belumDitransfer)} di celengan yang belum ditransfer ke bank.
+              Ada {rp(celengan.belumDitransfer)} di celengan yang belum ditransfer ke bank.
             </Banner>
           ) : null}
           {ingatBackup ? (
@@ -235,12 +240,12 @@ export function LayarBeranda({
                     Sisa jatah hari ini
                   </h1>
                   <p className="mt-2">
-                    <AngkaRupiah nilai={sisaTampil} />
+                    <AngkaRupiah nilai={sisaTampil} samar={samar} />
                   </p>
                   <div className="mt-4">
                     <MeterSisa sisa={sisaTampil} dari={j.jatah} tebal />
                   </div>
-                  <KeteranganJatah j={j} />
+                  <KeteranganJatah j={j} rp={rp} />
                 </>
               )}
             </section>
@@ -276,7 +281,7 @@ export function LayarBeranda({
                 <p className="font-semibold">{bukaHariIni ? 'Buka lagi hari ini?' : 'Buka lagi tutup hari kemarin?'}</p>
                 <p className={KETERANGAN}>
                   {bisaDibuka.nominalDicelengin > 0
-                    ? `${formatRupiah(bisaDibuka.nominalDicelengin)} yang dicelengin kembali ke uang harian. `
+                    ? `${rp(bisaDibuka.nominalDicelengin)} yang dicelengin kembali ke uang harian. `
                     : ''}
                   {bukaHariIni
                     ? 'Catat belanja yang terlupa, lalu tutup hari lagi.'
@@ -315,7 +320,7 @@ export function LayarBeranda({
                           type="button"
                           onClick={() => onBuka({ jenis: 'catat', ubahId: t.id })}
                           className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-sorot"
-                          aria-label={`Ubah catatan ${t.catatan ?? labelPos(periode, t.pos)} ${formatRupiah(t.nominal)}`}
+                          aria-label={`Ubah catatan ${t.catatan ?? labelPos(periode, t.pos)} ${rp(t.nominal)}`}
                         >
                           <span className="min-w-0">
                             <span className="block break-words">{t.catatan ?? labelPos(periode, t.pos)}</span>
@@ -324,7 +329,7 @@ export function LayarBeranda({
                               {t.catatan ? `, ${labelPos(periode, t.pos)}` : ''}
                             </span>
                           </span>
-                          <span className="angka shrink-0 font-semibold">{formatRupiah(t.nominal)}</span>
+                          <span className="angka shrink-0 font-semibold">{rp(t.nominal)}</span>
                         </button>
                       </li>
                     ) : (
@@ -335,7 +340,7 @@ export function LayarBeranda({
                             {jamDari(t.dibuatPada)}, {t.tujuan === 'harian' ? 'ke uang harian' : 'ke celengan'}
                           </span>
                         </span>
-                        <span className="angka shrink-0 font-semibold">+{formatRupiah(t.nominal)}</span>
+                        <span className="angka shrink-0 font-semibold">+{rp(t.nominal)}</span>
                       </li>
                     ),
                   )}
@@ -369,7 +374,7 @@ export function LayarBeranda({
                       Untuk {r.sisaHari} hari, termasuk hari ini
                     </span>
                   </dt>
-                  <dd className="angka shrink-0 font-semibold">{formatRupiah(Math.max(r.saldoHarian, 0))}</dd>
+                  <dd className="angka shrink-0 font-semibold">{rp(Math.max(r.saldoHarian, 0))}</dd>
                 </div>
                 {r.amplop.length > 0 ? (
                   <div className="flex items-baseline justify-between gap-3 py-3">
@@ -382,7 +387,7 @@ export function LayarBeranda({
                       </span>
                     </dt>
                     <dd className="angka shrink-0 font-semibold">
-                      {formatRupiah(r.amplop.reduce((jumlah, a) => jumlah + Math.max(a.sisa, 0), 0))}
+                      {rp(r.amplop.reduce((jumlah, a) => jumlah + Math.max(a.sisa, 0), 0))}
                     </dd>
                   </div>
                 ) : null}
@@ -391,13 +396,13 @@ export function LayarBeranda({
                     <span className="block">Disisihkan periode ini</span>
                     <span className="block text-sm text-redup">
                       {sisihan.perkiraanAkhir !== null && sisihan.perkiraanAkhir > sisihan.total
-                        ? `Perkiraan sampai gajian ${formatRupiah(sisihan.perkiraanAkhir)}`
+                        ? `Perkiraan sampai gajian ${rp(sisihan.perkiraanAkhir)}`
                         : 'Nabung di depan dan sisa yang dicelengin'}
                     </span>
                   </dt>
                   <dd className="angka inline-flex shrink-0 items-center gap-1.5 font-semibold text-sisih-kuat">
                     <IkonSisih className="size-4" />
-                    {formatRupiah(sisihan.total)}
+                    {rp(sisihan.total)}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-3 py-3">
@@ -406,10 +411,10 @@ export function LayarBeranda({
                       Celengan
                     </a>
                     <span className="block text-sm text-redup">
-                      {celengan.belumDitransfer > 0 ? `${formatRupiah(celengan.belumDitransfer)} masih di rumah` : 'Semua sudah di bank'}
+                      {celengan.belumDitransfer > 0 ? `${rp(celengan.belumDitransfer)} masih di rumah` : 'Semua sudah di bank'}
                     </span>
                   </dt>
-                  <dd className="angka shrink-0 font-semibold">{formatRupiah(celengan.total)}</dd>
+                  <dd className="angka shrink-0 font-semibold">{rp(celengan.total)}</dd>
                 </div>
               </dl>
             </section>
