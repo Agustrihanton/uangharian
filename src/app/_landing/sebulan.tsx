@@ -37,12 +37,24 @@ function ceritaHari(h: HariSimulasi | undefined, besok: HariSimulasi | undefined
   const nama = BELANJA_HARIAN[h.hariMinggu];
   if (h.sisaJatah > 0) {
     const lanjut = besok ? ` Jatah besok ${besok.jatah >= h.jatah ? 'tetap' : formatRupiah(besok.jatah)}.` : '';
-    return `${nama} ${formatRupiah(h.belanja)}. Malamnya sisa ${formatRupiah(h.dicelengin)} dicelengin jadi hasil hemat.${lanjut}`;
+    const menutup = h.sisaJatah - h.dicelengin;
+    if (menutup === 0) {
+      return `${nama} ${formatRupiah(h.belanja)}. Malamnya sisa ${formatRupiah(h.dicelengin)} dicelengin jadi hasil hemat.${lanjut}`;
+    }
+    const celengin = h.dicelengin > 0 ? ` dan ${formatRupiah(h.dicelengin)} dicelengin` : '';
+    return `${nama} ${formatRupiah(h.belanja)}. Sisa ${formatRupiah(menutup)} dipakai menutup belanja lebih sebelumnya${celengin}.${lanjut}`;
   }
   if (h.sisaJatah === 0) return `${nama} pas ${formatRupiah(h.belanja)}, tidak ada sisa untuk dicelengin.`;
-  const lanjut = besok
-    ? `Tidak apa-apa, kelebihannya dibagi ke ${N - h.ke} hari sisanya: jatah besok ${formatRupiah(besok.jatah)}.`
-    : 'Tidak apa-apa, besok sudah gajian.';
+  if (h.jatah === 0) {
+    return `${nama} ${formatRupiah(h.belanja)}, padahal uang harian sudah habis. Uang dapur kurang ${formatRupiah(-h.saldoAkhir)}.`;
+  }
+  const lanjut = !besok
+    ? h.saldoAkhir < 0
+      ? `Uang dapur kurang ${formatRupiah(-h.saldoAkhir)} sampai gajian.`
+      : 'Tidak apa-apa, besok sudah gajian.'
+    : h.saldoAkhir <= 0
+      ? `Uang harian habis, ${N - h.ke} hari sisanya tanpa jatah.`
+      : `Tidak apa-apa, kelebihannya dibagi ke ${N - h.ke} hari sisanya: jatah besok ${formatRupiah(besok.jatah)}.`;
   return `${nama} ${formatRupiah(h.belanja)}, lebih ${formatRupiah(-h.sisaJatah)} dari jatah. ${lanjut}`;
 }
 
@@ -147,9 +159,24 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
   const sisaHarian = hariTampil > 0 ? hari[hariTampil - 1]!.saldoAkhir : CONTOH_BULAN.uangHarian;
   const sisaTanpa = hariTampil > 0 ? tanpa.saldoAkhir[hariTampil - 1]! : CONTOH_BULAN.uangHarian;
   const habisTerlihat = tanpa.habisHariKe !== null && hariTampil >= tanpa.habisHariKe;
+  const habisHarianTerlihat = ringkasan.habisHariKe !== null && hariTampil >= ringkasan.habisHariKe;
+  /** Uang dapur cukup sampai gajian; gaya yang belanjanya melebihi uang harian tidak. */
+  const cukup = ringkasan.kurangAkhir === 0;
+  // BRIEF P13: saat gajian, kekurangan uang dapur ditutup dari hasil hemat bulan itu, sisanya mengurangi uang harian bulan depan.
+  const diambilSaatGajian = Math.min(ringkasan.kurangAkhir, ringkasan.sisaDicelengin);
+  const kurangBulanDepan = ringkasan.kurangAkhir - diambilSaatGajian;
   const setahunHemat = ringkasan.sisaDicelengin * 12;
   const setahunKeluarga = CONTOH_BULAN.nabungDiDepan * 12;
   const label = selesai ? 'Putar lagi' : jalan ? 'Jeda' : 'Lanjut putar';
+  const statusHarian = habisHarianTerlihat
+    ? `Habis hari ke-${ringkasan.habisHariKe}`
+    : selesai
+      ? cukup
+        ? `Cukup ${N} dari ${N} hari`
+        : `Kurang ${formatRupiah(ringkasan.kurangAkhir)}`
+      : sisaHarian < 0
+        ? `Kurang ${formatRupiah(-sisaHarian)}`
+        : `Sisa ${formatRupiah(sisaHarian)}`;
 
   return (
     <div ref={wadah} className="grid gap-6">
@@ -221,7 +248,13 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
                   onClick={() => pilihHari(x.ke)}
                   aria-pressed={dipilih === x.ke}
                   aria-label={`${tgl} ${CONTOH_BULAN.bulan}: belanja ${formatRupiah(x.belanja)}, ${
-                    lebih ? `lebih ${formatRupiah(-x.sisaJatah)}` : x.dicelengin > 0 ? `${formatRupiah(x.dicelengin)} dicelengin` : 'pas jatah'
+                    lebih
+                      ? `lebih ${formatRupiah(-x.sisaJatah)}`
+                      : x.dicelengin > 0
+                        ? `${formatRupiah(x.dicelengin)} dicelengin`
+                        : x.sisaJatah > 0
+                          ? 'sisanya menutup belanja lebih'
+                          : 'pas jatah'
                   }`}
                   className={`gerak-muncul angka relative flex aspect-square flex-col items-start justify-between rounded-xl p-1 text-left text-xs font-bold sm:p-1.5 sm:text-sm ${
                     lebih ? 'bg-lebih' : x.dicelengin > 0 ? 'bg-sisih' : 'bg-catatan'
@@ -243,6 +276,9 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Keranjang className="size-4" /> Belanja lebih, jatah berikutnya menyesuaikan
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-4 rounded-[4px] bg-catatan" /> Tanpa koin: sisanya menutup belanja lebih
             </li>
           </ul>
         </div>
@@ -269,7 +305,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
               <div className="min-w-0">
                 <p className="text-sm font-bold text-redup">Tabungan hasil hemat</p>
                 <AngkaRupiah nilai={hasilHemat} ukuran="sedang" />
-                <p className="mt-1 text-sm">Dicicil dari sisa jatah tiap malam. Ini buat kamu.</p>
+                <p className="mt-1 text-sm">Dicicil dari sisa jatah yang benar-benar lebih. Ini buat kamu.</p>
               </div>
             </div>
             <p className="mt-4 flex items-baseline justify-between gap-3 border-t border-dashed border-garis-kuat pt-3 text-sm">
@@ -287,11 +323,16 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
               <div>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-extrabold">Pakai Uang Harian</span>
-                  <span className="text-redup">{selesai ? `Cukup ${N} dari ${N} hari` : `Sisa ${formatRupiah(sisaHarian)}`}</span>
+                  <span className="text-redup">{statusHarian}</span>
                 </div>
                 <div className="mt-1.5">
-                  <Jalur hariTampil={hariTampil} habisHariKe={null} />
+                  <Jalur hariTampil={hariTampil} habisHariKe={ringkasan.habisHariKe} />
                 </div>
+                {selesai && !cukup ? (
+                  <p className="gerak-muncul mt-1.5 text-sm">
+                    Belanja sebulan {formatRupiah(ringkasan.totalBelanja)}, lebih dari uang harian {formatRupiah(CONTOH_BULAN.uangHarian)}.
+                  </p>
+                ) : null}
               </div>
               <div>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -315,27 +356,52 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
       {/* Hanya ringkasan akhir yang dibacakan pembaca layar, bukan setiap hari yang lewat. */}
       <p aria-live="polite" className="sr-only">
         {selesai
-          ? `Simulasi selesai. Uang dapur cukup ${N} hari, tabungan keluarga ${formatRupiah(CONTOH_BULAN.nabungDiDepan)}, dan tabungan hasil hemat ${formatRupiah(ringkasan.sisaDicelengin)}.`
+          ? cukup
+            ? `Simulasi selesai. Uang dapur cukup ${N} hari, tabungan keluarga ${formatRupiah(CONTOH_BULAN.nabungDiDepan)}, dan tabungan hasil hemat ${formatRupiah(ringkasan.sisaDicelengin)}.`
+            : `Simulasi selesai. Uang dapur kurang ${formatRupiah(ringkasan.kurangAkhir)} sampai gajian, tabungan keluarga ${formatRupiah(CONTOH_BULAN.nabungDiDepan)}, dan tabungan hasil hemat ${formatRupiah(ringkasan.sisaDicelengin - diambilSaatGajian)} sesudah dipakai menutup kekurangan.`
           : ''}
       </p>
       <div id="ajakan-sebulan" className="rounded-3xl bg-catatan p-6 sm:p-8">
         {selesai ? (
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div>
-              <p className="font-judul text-2xl leading-snug font-semibold">
-                Gajian lagi! Uang dapur cukup {N} hari, dan {formatRupiah(ringkasan.sisaDicelengin)} hasil hemat jadi milikmu.
-              </p>
-              <p className="mt-2 leading-relaxed">
-                Tabungan keluarga {formatRupiah(CONTOH_BULAN.nabungDiDepan)} sudah aman sejak gajian. Gaya belanja{' '}
-                {GAYA_BELANJA[gaya].label.toLowerCase()}: {ringkasan.hariDicelengin} malam ada sisa yang dicicil ke celengan
-                {ringkasan.hariLebih > 0 ? `, ${ringkasan.hariLebih} hari belanja lebih dan jatahnya menyesuaikan sendiri` : ''}. Kalau
-                sama tiap bulan, setahun hasil hematmu <strong className="angka">{formatRupiah(setahunHemat)}</strong> dan tabungan
-                keluarga <strong className="angka">{formatRupiah(setahunKeluarga)}</strong>.
-                {tanpa.habisHariKe === null
-                  ? ` Tanpa patokan harian uangnya juga cukup, tapi sisa ${formatRupiah(tanpa.saldoAkhir.at(-1)!)} tercampur di dompet dan tidak terasa terkumpul.`
-                  : ''}
-              </p>
-            </div>
+            {cukup ? (
+              <div>
+                <p className="font-judul text-2xl leading-snug font-semibold">
+                  Gajian lagi! Uang dapur cukup {N} hari, dan {formatRupiah(ringkasan.sisaDicelengin)} hasil hemat jadi milikmu.
+                </p>
+                <p className="mt-2 leading-relaxed">
+                  Tabungan keluarga {formatRupiah(CONTOH_BULAN.nabungDiDepan)} sudah aman sejak gajian. Gaya belanja{' '}
+                  {GAYA_BELANJA[gaya].label.toLowerCase()}: {ringkasan.hariDicelengin} malam ada sisa yang dicicil ke celengan
+                  {ringkasan.hariLebih > 0
+                    ? `, ${ringkasan.hariLebih} hari belanja lebih yang ditutup dari sisa jatah hari sesudahnya`
+                    : ''}
+                  . Kalau sama tiap bulan, setahun hasil hematmu <strong className="angka">{formatRupiah(setahunHemat)}</strong> dan
+                  tabungan keluarga <strong className="angka">{formatRupiah(setahunKeluarga)}</strong>.
+                  {tanpa.habisHariKe === null
+                    ? ` Tanpa patokan harian uangnya juga cukup, tapi sisa ${formatRupiah(tanpa.saldoAkhir.at(-1)!)} tercampur di dompet dan tidak terasa terkumpul.`
+                    : ''}
+                </p>
+              </div>
+            ) : (
+              // Belanja gaya ini melebihi uang harian: tidak ada klaim hasil hemat setahun.
+              <div>
+                <p className="font-judul text-2xl leading-snug font-semibold">
+                  Gajian lagi, tapi uang dapur kurang {formatRupiah(ringkasan.kurangAkhir)}.
+                </p>
+                <p className="mt-2 leading-relaxed">
+                  Gaya belanja {GAYA_BELANJA[gaya].label.toLowerCase()} menghabiskan {formatRupiah(ringkasan.totalBelanja)} sebulan,
+                  lebih dari uang harian {formatRupiah(CONTOH_BULAN.uangHarian)}.{' '}
+                  {diambilSaatGajian > 0
+                    ? `Hasil hemat ${formatRupiah(diambilSaatGajian)} dipakai menutup kekurangan itu saat gajian.`
+                    : 'Tidak ada hasil hemat, karena sisa jatah di hari lain dipakai dulu menutup belanja lebih.'}{' '}
+                  {kurangBulanDepan > 0
+                    ? `Sisanya ${formatRupiah(kurangBulanDepan)} mengurangi uang harian bulan depan.`
+                    : ''}{' '}
+                  Jatah yang mengecil sesudah hari kebablasan jadi tanda untuk mengerem lebih awal. Tabungan keluarga{' '}
+                  {formatRupiah(CONTOH_BULAN.nabungDiDepan)} tetap aman sejak gajian.
+                </p>
+              </div>
+            )}
             <a
               href={hrefAplikasi}
               className="transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full bg-aksen px-7 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-[0_10px_24px_-12px_var(--aksen)] hover:bg-aksen-tekan"

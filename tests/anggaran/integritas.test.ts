@@ -83,7 +83,7 @@ describe('urutan tutup hari', () => {
       simpan(s.data, tutupHari(s.data, { periodeId: s.periode.id, tanggal, pilihan: 'celengin' }, '2026-12-08', s.meta));
     }
     ganti(s, pastikan(ubahPeriode(s.data, s.periode.id, inputSama(s.periode, { mulai: '2026-12-02' }), s.meta)).periode);
-    expect(hariBelumDitutup(s.periode, s.data.transaksi, '2026-12-08', '10:00')).toEqual([]);
+    expect(hariBelumDitutup(s.periode, s.data.transaksi, '2026-12-08', '10:00', PENGATURAN_BAWAAN.jamPengingat)).toEqual([]);
     const lama = tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-02', pilihan: 'tambahan' }, '2026-12-08', s.meta);
     expect(lama.ok ? null : lama.kode).toBe('HARI_SUDAH_DITUTUP');
   });

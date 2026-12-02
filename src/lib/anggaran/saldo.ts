@@ -1,4 +1,5 @@
-import { alokasiPeriode } from './periode';
+import { akhirPeriode, alokasiPeriode } from './periode';
+import { selisihHari } from './tanggal';
 import type { Periode, Tanggal, Transaksi } from './tipe';
 
 // Saldo tidak pernah disimpan. Semua angka di file ini dihitung ulang dari alokasi periode + daftar transaksi.
@@ -48,6 +49,32 @@ export function saldoHarianSebelum(periode: Periode, transaksi: readonly Transak
   return transaksiPeriode(transaksi, periode.id)
     .filter((t) => t.tanggal < tanggal)
     .reduce((saldo, t) => saldo + efekPosHarian(t), posHarianAwal(periode, transaksi));
+}
+
+/** `ceil(pembilang / penyebut)` yang eksak untuk bilangan bulat; sisa bagi menghindari pembulatan float. */
+function bagiAtas(pembilang: number, penyebut: number): number {
+  const sisa = pembilang % penyebut;
+  return (pembilang - sisa) / penyebut + (sisa > 0 ? 1 : 0);
+}
+
+/**
+ * Garis rencana sesudah `tanggal` (BRIEF P12): uang harian yang seharusnya masih ada bila belanja tepat
+ * rencana. Pos harian awal x s / N, ditambah tiap uang masuk pos harian bertanggal k <= `tanggal`
+ * x s / (hari dari k sampai akhir), dengan s = hari sesudah `tanggal` dan N = jumlah hari periode.
+ * Tiap komponen dibulatkan ke atas supaya celengin tidak mengambil uang yang masih direncanakan.
+ * Hasil kali paling besar 1 triliun x 366, masih di bawah 2^53.
+ */
+export function garisRencana(periode: Periode, transaksi: readonly Transaksi[], tanggal: Tanggal): number {
+  const akhir = akhirPeriode(periode);
+  const sesudah = selisihHari(tanggal, akhir);
+  // Pos harian awal sudah dikurangi kekurangan periode lalu (BRIEF P13), supaya garis dan saldo memakai dasar yang sama.
+  let garis = bagiAtas(posHarianAwal(periode, transaksi) * sesudah, selisihHari(periode.mulai, akhir) + 1);
+  for (const t of transaksiPeriode(transaksi, periode.id)) {
+    if (t.jenis === 'uang-masuk' && t.tujuan === 'harian' && t.tanggal <= tanggal) {
+      garis += bagiAtas(t.nominal * sesudah, selisihHari(t.tanggal, akhir) + 1);
+    }
+  }
+  return garis;
 }
 
 /** Saldo pos harian setelah semua transaksi periode, termasuk hari ini. */

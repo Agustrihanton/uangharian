@@ -29,6 +29,7 @@ export {
 } from './periode';
 export {
   efekPosHarian,
+  garisRencana,
   posHarianAwal,
   saldoAmplop,
   saldoHarian,
@@ -51,11 +52,14 @@ export {
 } from './transaksi';
 export {
   BATAS_HARI_KE_BELAKANG,
-  JAM_TANYA_TUTUP_HARI,
+  batalTutupHari,
   hariBelumDitutup,
   harusTanyaTutupHari,
   idTutupHari,
+  sesuaikanTutupHari,
   tutupHari,
+  tutupHariTerakhir,
+  type InputBatalTutupHari,
   type InputTutupHari,
 } from './tutup-hari';
 export {

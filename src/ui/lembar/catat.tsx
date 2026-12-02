@@ -8,7 +8,10 @@ import {
   hapusPengeluaran,
   saldoAmplop,
   saldoCelengan,
+  sesuaikanTutupHari,
   ubahPengeluaran,
+  type Hasil,
+  type Meta,
   type Periode,
   type Tanggal,
   type TransaksiPengeluaran,
@@ -61,9 +64,42 @@ export function LembarCatat({
   const tanggalCatat = lama?.tanggal ?? tanggal ?? d.hariIni;
   const hariLain = tanggalCatat !== d.hariIni;
   const jatahHari = useMemo(() => hitungJatahHari(periode, d.data.transaksi, tanggalCatat), [periode, d.data.transaksi, tanggalCatat]);
-  const ditutup = jatahHari.ok && jatahHari.nilai.tutupHari !== null;
-  const sudahDitutup = !lama && ditutup;
+  const tutupHariItu = jatahHari.ok ? jatahHari.nilai.tutupHari : null;
+  const ditutup = tutupHariItu !== null;
   const [tanyaLebih, setTanyaLebih] = useState(false);
+
+  /** Hasil mesin hitung untuk isian sekarang; dipakai saat simpan dan untuk pratinjau peringatan. */
+  const buatHasil = (meta: Meta): Hasil<TransaksiPengeluaran> => {
+    const isi = { nominal, pos: posDariKunci(pos), catatan };
+    return lama
+      ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
+      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
+  };
+
+  /**
+   * Hari yang sudah ditutup: belanja uang harian baru atau yang dinaikkan lebih dulu mengurangi celengin
+   * hari itu (BRIEF P15), dihitung dengan `sesuaikanTutupHari` yang sama dengan saat simpan.
+   */
+  const peringatanDitutup = ((): string | null => {
+    if (!tutupHariItu || pos !== 'harian') return null;
+    const lamaHarian = lama?.pos.jenis === 'harian' ? lama.nominal : 0;
+    if (lama && nominal <= lamaHarian) return null;
+    const awal = `${hariLain ? 'Hari itu' : 'Hari ini'} sudah ditutup.`;
+    const dicelengin = tutupHariItu.nominalDicelengin;
+    const sebar = 'Belanja dari uang harian ini mengurangi jatah hari-hari berikutnya.';
+    if (nominal <= 0) {
+      return dicelengin > 0
+        ? `${awal} Belanja dari uang harian lebih dulu mengurangi ${formatRupiah(dicelengin)} yang sudah dicelengin.`
+        : `${awal} ${sebar}`;
+    }
+    const calon = buatHasil({ buatId: () => 'pratinjau', waktu: '' });
+    const baru = calon.ok ? sesuaikanTutupHari(d.data, calon.nilai, '') : null;
+    if (!baru) return `${awal} ${sebar}`;
+    const lebih = nominal - lamaHarian - (dicelengin - baru.nominalDicelengin);
+    return `${awal} Belanja ini lebih dulu mengurangi yang sudah dicelengin, ${formatRupiah(dicelengin)} jadi ${formatRupiah(
+      baru.nominalDicelengin,
+    )}.${lebih > 0 ? ` Sisanya ${formatRupiah(lebih)} mengurangi jatah hari-hari berikutnya.` : ''}`;
+  })();
 
   /**
    * Akibat nominal yang sedang diketik pada sisa jatah hari itu, hanya untuk uang harian di hari yang
@@ -126,17 +162,16 @@ export function LembarCatat({
       return;
     }
     const meta = d.meta();
-    const isi = { nominal, pos: posDariKunci(pos), catatan };
-    const hasil = lama
-      ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
-      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
+    const hasil = buatHasil(meta);
     if (!hasil.ok) {
       setGalat(hasil.pesan);
       return;
     }
+    // Belanja untuk tutup hari terakhir mengurangi celengin hari itu; keduanya disimpan atomik.
+    const tutupBaru = sesuaikanTutupHari(d.data, hasil.nilai, meta.waktu);
     setMenyimpan(true);
     try {
-      await d.simpan({ transaksi: [hasil.nilai] });
+      await d.simpan({ transaksi: tutupBaru ? [hasil.nilai, tutupBaru] : [hasil.nilai] });
       onTutup();
     } catch {
       setGalat(GAGAL_SIMPAN);
@@ -169,10 +204,8 @@ export function LembarCatat({
       onKeyDown={(e) => tanganiKeyboard(e, tekan)}
     >
       <div>
-        {sudahDitutup && pos === 'harian' ? (
-          <p className={`mb-2 text-sm leading-snug ${KOTAK_INFO}`}>
-            {hariLain ? 'Hari itu' : 'Hari ini'} sudah ditutup. Belanja dari uang harian ini mengurangi jatah hari-hari berikutnya.
-          </p>
+        {peringatanDitutup ? (
+          <p className={`mb-2 text-sm leading-snug ${KOTAK_INFO}`}>{peringatanDitutup}</p>
         ) : null}
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />

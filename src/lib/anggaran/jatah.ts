@@ -1,6 +1,6 @@
 import { berhasil, gagal, type Hasil } from './hasil';
 import { akhirPeriode } from './periode';
-import { saldoHarianSebelum, transaksiPeriode } from './saldo';
+import { garisRencana, saldoHarianSebelum, transaksiPeriode } from './saldo';
 import { apakahTanggal, selisihHari } from './tanggal';
 import type { Periode, Tanggal, Transaksi, TransaksiTutupHari } from './tipe';
 
@@ -19,6 +19,11 @@ export interface JatahHari {
   sisaJatah: number;
   /** Saldo pos harian setelah pengeluaran hari ini, sebelum sisa jatahnya dicelengin. */
   saldoAkhirHari: number;
+  /**
+   * Yang boleh dicelengin saat hari ini ditutup (BRIEF P12): `max(0, min(sisaJatah, saldoAkhirHari -
+   * garisRencana))`. Lebih kecil dari `sisaJatah` bila sebagian sisa dipakai menutup belanja lebih sebelumnya.
+   */
+  bisaDicelengin: number;
   /** Saldo pos harian habis atau minus, jatah dipaksa 0. */
   saldoHabis: boolean;
   /** Record tutup hari untuk tanggal ini, atau `null` bila belum ditutup. */
@@ -51,6 +56,8 @@ export function hitungJatahHari(periode: Periode, transaksi: readonly Transaksi[
   const dasar = saldoAwalHari + uangMasukHariIni;
   const saldoHabis = dasar <= 0;
   const jatah = saldoHabis ? 0 : Math.floor(dasar / sisaHari);
+  const sisaJatah = jatah - terpakai;
+  const saldoAkhirHari = dasar - terpakai;
   return berhasil({
     tanggal,
     sisaHari,
@@ -58,8 +65,9 @@ export function hitungJatahHari(periode: Periode, transaksi: readonly Transaksi[
     uangMasukHariIni,
     jatah,
     terpakai,
-    sisaJatah: jatah - terpakai,
-    saldoAkhirHari: dasar - terpakai,
+    sisaJatah,
+    saldoAkhirHari,
+    bisaDicelengin: Math.max(0, Math.min(sisaJatah, saldoAkhirHari - garisRencana(periode, transaksi, tanggal))),
     saldoHabis,
     tutupHari,
   });

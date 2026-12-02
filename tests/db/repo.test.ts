@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catatPengeluaran, type Transaksi } from '@/lib/anggaran';
+import { batalTutupHari, catatPengeluaran, tutupHari, type Transaksi } from '@/lib/anggaran';
 import {
   PENGATURAN_BAWAAN,
   ambilPengaturan,
@@ -83,6 +83,27 @@ describe('repository periode dan transaksi', () => {
 
     expect(await muatData()).toEqual({ periode: [], transaksi: [] });
     expect(await ambilPengaturan()).toEqual(PENGATURAN_BAWAAN);
+  });
+
+  it('tutup hari yang dibuka lagi lalu ditutup ulang tersimpan sebagai satu record aktif', async () => {
+    const { periode, meta } = skenarioContoh();
+    await simpanPeriode(periode);
+    const input = { periodeId: periode.id, tanggal: '2026-12-01', pilihan: 'celengin' } as const;
+    const awal = pastikan(tutupHari({ periode: [periode], transaksi: [] }, input, '2026-12-01', meta));
+    await simpanTransaksi(awal);
+
+    const batal = pastikan(batalTutupHari(await muatData(), { periodeId: periode.id, tanggal: '2026-12-01' }, '2026-12-01', 'w-batal'));
+    await simpanTransaksi(batal);
+    const sesudahBatal = await muatData();
+    expect(sesudahBatal.transaksi).toEqual([{ ...awal, dihapusPada: 'w-batal' }]);
+
+    const ulang = pastikan(tutupHari(sesudahBatal, input, '2026-12-01', meta));
+    expect(ulang.id).toBe(awal.id);
+    await simpanTransaksi(ulang);
+    const akhir = await muatData();
+    expect(akhir.transaksi).toHaveLength(1);
+    expect(akhir.transaksi[0]).toEqual(ulang);
+    expect('dihapusPada' in akhir.transaksi[0]!).toBe(false);
   });
 
   it('simpan ulang dengan id sama menimpa record', async () => {

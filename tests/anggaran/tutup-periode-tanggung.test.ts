@@ -215,6 +215,24 @@ describe('kekurangan ditanggung hasil hemat (P13)', () => {
   });
 });
 
+describe('garis rencana periode baru memakai pos harian awal yang sudah dikurangi (P12 + P13)', () => {
+  it('hemat 10.000 di hari pertama periode yang membawa kekurangan tetap bisa dicelengin', () => {
+    const s = skenarioContoh();
+    belanja(s, '2026-12-01', 1_700_000);
+    const hasil = tutup(s);
+    expect(bawaan(hasil.transaksi)).toMatchObject({ kurangHarian: 220_000 });
+
+    // Pos harian awal 1.680.000 - 220.000 = 1.460.000 untuk 31 hari: jatah 47.096, garis sesudah hari pertama 1.412.904.
+    const baru: Skenario = { data: hasil.data, periode: hasil.periodeBaru, meta: s.meta };
+    belanja(baru, GAJIAN, 37_096);
+    expect(pastikan(hitungJatahHari(baru.periode, baru.data.transaksi, GAJIAN))).toMatchObject({
+      jatah: 47_096,
+      sisaJatah: 10_000,
+      bisaDicelengin: 10_000,
+    });
+  });
+});
+
 describe('sisa amplop pindah ke amplop yang sama (P14)', () => {
   it('sisa amplop yang tidak dicelengin menambah amplop bernama sama, beda huruf besar kecil dan spasi diabaikan', () => {
     const s = skenarioContoh();
@@ -252,8 +270,11 @@ describe('sisa amplop pindah ke amplop yang sama (P14)', () => {
 
     expect(sisaDibawa(hasil.transaksi)).toMatchObject({ periodeId: hasil.periodeBaru.id, tanggal: GAJIAN, nominal: 30_000 });
     expect(bawaan(hasil.transaksi)).toMatchObject({ kurangHarian: 0, amplop: [] });
-    // 3.000.000 - 800.000 tagihan - 220.000 jajan anak = 1.980.000, ditambah 30.000.
-    expect(pastikan(hitungJatahHari(hasil.periodeBaru, hasil.data.transaksi, GAJIAN)).saldoAwalHari).toBe(2_010_000);
+    // 3.000.000 - 800.000 tagihan - 220.000 jajan anak = 1.980.000; sisa 30.000 masuk sebagai uang masuk hari pertama.
+    expect(pastikan(hitungJatahHari(hasil.periodeBaru, hasil.data.transaksi, GAJIAN))).toMatchObject({
+      saldoAwalHari: 1_980_000,
+      uangMasukHariIni: 30_000,
+    });
   });
 });
 

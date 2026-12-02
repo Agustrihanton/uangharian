@@ -285,7 +285,8 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               Pengingat tutup hari
             </h2>
             <p className={`mt-1 ${KETERANGAN}`}>
-              Aplikasi ini tidak bisa mengirim notifikasi. Sebagai gantinya, pasang acara harian di kalender HP.
+              Aplikasi ini tidak bisa mengirim notifikasi. Sebagai gantinya, pasang acara harian di kalender HP. Mulai jam ini
+              juga, aplikasi menanyakan tutup hari saat dibuka.
             </p>
             <div className="mt-3 max-w-[12rem]">
               <label htmlFor={`${id}-jam`} className={LABEL}>
