@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /** Tanggal berlaku kebijakan; ubah setiap kali isinya berubah. */
-const BERLAKU = '1 Desember 2026';
+const BERLAKU = '2 Desember 2026';
 
 function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
@@ -65,6 +65,17 @@ export default function HalamanPrivasi() {
           Tombol &ldquo;Kirim catatan hari ini ke WhatsApp&rdquo; membuka WhatsApp dengan ringkasan belanja hari itu yang
           sudah terisi. Tidak ada yang terkirim sampai Anda sendiri memilih kontak dan menekan kirim. Pesan yang dikirim
           mengikuti kebijakan privasi WhatsApp, dan kami tidak menerima salinannya.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Tautan Trakteer">
+        <p>
+          Tautan &ldquo;Traktir cendol&rdquo; membuka halaman Trakteer pembuat aplikasi di tab baru. Tidak ada catatan Anda
+          yang ikut terkirim. Traktiran bersifat sukarela, dan pembayaran di sana mengikuti kebijakan privasi Trakteer.
+        </p>
+        <p>
+          Setelah hari ketiga ditutup, aplikasi menampilkan pesan terima kasih dengan tautan itu satu kali. Hitungannya
+          dilakukan di HP Anda dan tidak dikirim ke mana pun.
         </p>
       </Bagian>
 

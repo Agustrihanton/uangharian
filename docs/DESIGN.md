@@ -42,7 +42,9 @@ Tujuh seksi, masing-masing satu pesan. Alasan: menurut Nielsen Norman Group (201
 6. **Tanya jawab:** enam pertanyaan dalam satu daftar, termasuk cara pasang di layar utama.
 7. **Ajakan penutup:** blok malam.
 
-**Footer** memuat satu kalimat kredit ("Cara kerjanya disusun dari penelitian ekonomi perilaku") dan tautan ke halaman **Daftar pustaka** (`/sumber`), kebijakan privasi, aplikasi, dan lisensi ilustrasi. Halaman Daftar pustaka berisi daftar gaya APA (data di `src/app/sumber/pustaka.ts`), lalu ringkasan temuan di bawahnya.
+Tautan **Traktir cendol** (hati `aksen`, P23) ada di header mulai layar `sm`. Di HP header tidak muat tiga isi, jadi tautan itu pindah ke bawah tombol hero.
+
+**Footer** memuat satu kalimat kredit ("Cara kerjanya disusun dari penelitian ekonomi perilaku") dan tautan ke halaman **Daftar pustaka** (`/sumber`), kebijakan privasi, aplikasi, Trakteer, dan lisensi ilustrasi. Halaman Daftar pustaka berisi daftar gaya APA (data di `src/app/sumber/pustaka.ts`), lalu ringkasan temuan di bawahnya.
 
 ## Nada: manis dan tidak menghakimi
 
