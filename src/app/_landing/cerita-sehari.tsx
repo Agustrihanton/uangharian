@@ -204,7 +204,7 @@ function Lembar({ latar, children }: { latar: ReactNode; children: ReactNode }) 
     <>
       {latar}
       <div className="gerak-tirai absolute inset-0 bg-[var(--tirai)]" />
-      <div className="gerak-lembar absolute inset-x-0 bottom-0 rounded-t-3xl bg-permukaan px-4 pt-4 pb-4 shadow-[0_-8px_24px_rgb(0_0_0/0.15)]">
+      <div className="gerak-lembar absolute inset-x-0 bottom-0 rounded-t-3xl bg-permukaan px-4 pt-4 pb-4 shadow-lembar">
         {children}
       </div>
     </>
@@ -432,7 +432,7 @@ export function CeritaSehari() {
             {info.judul}
           </span>
         </p>
-        <div className="rounded-[2.5rem] border-[6px] border-tinta/90 bg-permukaan p-2 shadow-[0_30px_60px_-30px_rgb(61_35_66/0.55)]">
+        <div className="rounded-[2.5rem] border-[6px] border-tinta/90 bg-permukaan p-2 shadow-ponsel">
           <div className="relative h-[31rem] overflow-hidden rounded-[1.9rem] bg-latar" aria-hidden="true">
             <div key={sekarang.layar.jenis === 'hari-ini' && sekarang.layar.besok ? 'besok' : sekarang.layar.jenis} className={`h-full ${sekarang.layar.jenis === 'catat' || sekarang.layar.jenis === 'tutup-hari' ? '' : 'gerak-layar'}`}>
               <IsiLayar layar={sekarang.layar} />

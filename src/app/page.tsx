@@ -275,7 +275,7 @@ function ContohLayar() {
       {/* Bulatan krem dan lingkar putus-putus ala nota di belakang HP: memberi kedalaman tanpa gradien. */}
       <div aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-84 -translate-1/2 rounded-full bg-catatan sm:size-108" />
       <div aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-96 -translate-1/2 rounded-full border-2 border-dashed border-garis-kuat/30 sm:size-124" />
-      <div className="rounded-[2.5rem] border-[6px] border-tinta/90 bg-permukaan p-2 shadow-[0_30px_60px_-30px_rgb(61_35_66/0.55)]">
+      <div className="rounded-[2.5rem] border-[6px] border-tinta/90 bg-permukaan p-2 shadow-ponsel">
         <div className="rounded-[1.9rem] bg-latar px-5 pt-6 pb-5" aria-hidden="true">
           <p className="text-sm text-redup">Selasa, 1 Desember</p>
           <p className="text-sm font-bold">30 hari lagi sampai gajian</p>
@@ -318,9 +318,9 @@ function ContohLayar() {
 
 function ContohWhatsApp() {
   return (
-    <div className="mx-auto w-full max-w-[22rem] rounded-[2rem] bg-[#e9f7ef] p-4 dark:bg-[#1f2c27]" aria-hidden="true">
+    <div className="mx-auto w-full max-w-[22rem] rounded-[2rem] bg-catatan p-4" aria-hidden="true">
       <p className="text-center text-xs font-bold text-redup">WhatsApp</p>
-      <div className="gerak-melayang-lambat mt-3 ml-auto max-w-[17rem] rounded-2xl rounded-tr-md bg-[#d9fdd3] px-4 py-3 text-sm leading-relaxed text-[#1f2a24] shadow-sm dark:bg-[#1d4a3a] dark:text-[#e9f7ef]">
+      <div className="kartu gerak-melayang-lambat mt-3 ml-auto max-w-[17rem] rounded-2xl rounded-tr-md px-4 py-3 text-sm leading-relaxed">
         <p className="font-bold">Belanja Selasa, 1 Desember</p>
         <p className="mt-2">• Sayur dan tempe: Rp 55.000</p>
         <p>• Jajan anak: Rp 25.000</p>
@@ -328,7 +328,7 @@ function ContohWhatsApp() {
         <p className="mt-2">Jatah hari ini: Rp 133.333</p>
         <p>Sisa jatah: Rp 78.333</p>
         <p>Uang harian tersisa Rp 3.945.000 untuk 30 hari sampai gajian</p>
-        <p className="mt-2 text-xs opacity-75">Dicatat dengan Uang Harian</p>
+        <p className="mt-2 text-xs text-redup">Dicatat dengan Uang Harian</p>
       </div>
     </div>
   );
@@ -541,7 +541,7 @@ export default function HalamanUtama() {
                   Ajak suami atau keluarga sepakat: tagihan, kebutuhan rumah, dan tabungan keluarga tetap aman, sisa jatah
                   harian jadi hak kamu. Kamu jadi semangat hemat, uang rumah tidak takut kurang sampai gajian.
                 </p>
-                <div className="mt-5 rounded-2xl rounded-tr-md bg-[#d9fdd3] px-4 py-3 text-sm leading-relaxed text-[#1f2a24] dark:bg-[#1d4a3a] dark:text-[#e9f7ef]">
+                <div className="mt-5 rounded-2xl rounded-tr-md bg-catatan px-4 py-3 text-sm leading-relaxed">
                   <p>Hai, aku mau coba atur uang belanja pakai Uang Harian. &hellip;</p>
                   <p className="mt-2">
                     Usulanku: kalau tiap malam ada sisa jatah, sisanya boleh jadi tabunganku atau buat keperluanku sendiri

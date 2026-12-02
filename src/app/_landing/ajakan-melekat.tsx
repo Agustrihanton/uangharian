@@ -31,7 +31,7 @@ export function AjakanMelekat({ href, atas, sembunyiDi }: { href: string; atas: 
   return (
     <div
       inert={!tampil}
-      className={`transisi-geser fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(61_35_66/0.35)] md:hidden ${
+      className={`transisi-geser fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lembar md:hidden ${
         tampil ? 'translate-y-0' : 'translate-y-[calc(100%+1rem)]'
       }`}
     >

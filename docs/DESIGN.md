@@ -55,7 +55,8 @@ Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik 
 | `di-aksen` | `#FFFFFF` | `#1E1A1E` | Teks di atas tombol utama | Lulus AA di kedua tema |
 | `catatan` | `#FFEADB` | `#3B2C2E` | Pengingat, info, blok seksi landing, ubin ikon stiker | Krem persik (chroma 0,030): cukup berwarna supaya tidak terbaca abu kusam, tidak pink supaya pengingat tidak mirip aksi atau hadiah |
 | `sorot` | `#FCE8EE` | `#3A2E37` | Hover dan tekan, menu aktif di komputer | Keadaan interaksi dipisah dari arti |
-| `tepi` / `bayang` | `rgb(140 70 40 / .14)` / `rgb(140 70 40 / .18)` | `rgb(255 240 246 / .09)` / `rgb(0 0 0 / .5)` | Tepi 1px dan bibir 3px kartu stiker (`kartu`, `stiker`) | Tembus pandang supaya warnanya ikut latar di bawahnya (krem, hijau, lila); hiasan, tidak membawa arti |
+| `tepi` / `bayang` | `rgb(140 70 40 / .14)` / `rgb(140 70 40 / .18)` | `rgb(255 240 246 / .09)` / `rgb(0 0 0 / .5)` | Tepi 1px dan bibir 3px kartu stiker (`kartu`, `stiker`); `bayang` juga warna bayangan lembut `shadow-ponsel` dan `shadow-lembar` | Tembus pandang supaya warnanya ikut latar di bawahnya (krem, hijau, lila); hiasan, tidak membawa arti |
+| `tirai` | `rgb(50 38 46 / .45)` | `rgb(0 0 0 / .6)` | Tirai gelap di belakang lembar bawah, juga di contoh layar landing | Meredupkan halaman supaya perhatian pindah ke lembar; keadaan, tidak membawa arti |
 | `malam` / `di-malam` / `malam-redup` | `#3A2236` / `#FFF4EE` / `#DCC6D4` | `#140E15` / `#F8F0F4` / `#CCBEC8` | Blok ajakan penutup landing dan teksnya | Suasana tutup hari saat sisa jatah dicelengin; plum, bukan keluarga lila `lebih` |
 | `sisih` / `sisih-kuat` | `#DCF2E6` / `#2E7555` | `#1C3A2D` / `#7DD2A8` | Uang tersisih: nabung di depan, sisa yang dicelengin, kartu "Disisihkan periode ini" | Di bursa Indonesia hijau berarti naik; satu warna untuk ketiganya karena aplikasi menjumlahkannya jadi satu angka |
 | `lebih` / `lebih-kuat` | `#ECE8F7` / `#665A9B` | `#2D2844` / `#B4A8E8` | Belanja melebihi jatah atau isi amplop | Keluarga biru-ungu lembut; bukan merah dan bukan kuning peringatan |
@@ -107,7 +108,7 @@ Fokus keyboard memakai garis 2px warna `tinta` dengan jarak 2px.
 - **Target sentuh** minimal 44px, tombol utama 56px, dan tombol keypad 56px.
 - **Kartu stiker.** Kartu putih memakai utilitas `kartu`: latar `permukaan`, tepi 1px `tepi`, dan bibir padat 3px `bayang` di bawah, tanpa blur. Kartu berwarna (`sisih`, `lebih`) memakai `stiker` (tepi dan bibir saja). Alasan: latar, kartu, dan blok yang warnanya berdekatan membuat kartu datar tidak terlihat terpisah; bibir padat terasa seperti stiker atau celengan mainan, bukan bayangan kabur ala aplikasi bank.
 - **Tombol berbibir.** Tombol utama punya bibir 4px `aksen-bibir`, tombol kedua bibir 3px `garis-kuat`, dan tombol keypad bibir `stiker`. Saat ditekan, tombol turun sejauh bibirnya dan bibirnya hilang. Tombol nonaktif tanpa bibir.
-- **Bayangan lembut** hanya pada contoh layar HP dan lembar bawah.
+- **Bayangan lembut** hanya pada contoh layar HP (`shadow-ponsel`) dan lembar bawah (`shadow-lembar`, juga dipakai ajakan melekat di landing). Warnanya token `bayang`, bukan warna tulis tangan.
 
 ## Layout
 
@@ -139,6 +140,7 @@ Atur uang sampai gajian, ubah periode, dan tutup periode diisi per langkah: Uang
 - **Blok malam** untuk ajakan penutup: latar `malam` dengan bintang kecil yang berkedip (`LangitMalam`), maskot, dan koin jatuh. Alasan: ajakan terakhir memakai suasana tutup hari, saat sisa jatah dicelengin, dan blok gelap memecah ritme halaman yang panjang.
 - **Bulatan krem dan lingkar putus-putus** di belakang contoh layar HP di hero, sebagai kedalaman tanpa gradien.
 - **Chip netral** (`catatan`) untuk "Cocok untuk". Label melayang di contoh layar memakai warna artinya: hijau untuk "+Rp ... dicelengin", putih untuk "Terkirim ke WhatsApp".
+- **Contoh pesan WhatsApp** memakai gelembung putih `kartu` di latar `catatan`, dan contoh usulan ke pasangan memakai gelembung `catatan`. Alasan: hijau WhatsApp akan bentrok dengan arti `sisih` (uang tersisih).
 - **Garis putus-putus** seperti nota di antara baris rincian.
 - **Batang sisa** di bawah angka sisa jatah dan di setiap amplop. Batang ini memendek saat uang terpakai, dan saat lebih belanja menjadi kosong tanpa warna peringatan.
 
