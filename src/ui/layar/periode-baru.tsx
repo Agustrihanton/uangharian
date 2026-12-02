@@ -68,6 +68,7 @@ export function LayarPeriodeBaru() {
         alokasi={pratinjau.alokasi}
         jatahAwal={pratinjau.jatahAwal}
         sisaDibawa={0}
+        kurangDibawa={0}
         galat={galat}
         menyimpan={menyimpan}
         labelSimpan="Simpan dan mulai"

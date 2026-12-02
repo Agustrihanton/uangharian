@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { buatPeriode, catatPengeluaran, hitungJatahHari, saldoCelengan, tambahHari, tutupHari } from '@/lib/anggaran';
+import {
+  buatPeriode,
+  catatPengeluaran,
+  hitungJatahHari,
+  saldoCelengan,
+  salinSusunan,
+  tambahHari,
+  tutupHari,
+  tutupPeriode,
+} from '@/lib/anggaran';
 import {
   CONTOH_BULAN,
   ringkasSimulasi,
@@ -59,6 +68,22 @@ describe('simulasiBulan di landing page', () => {
     expect(hari.at(-1)?.celengan).toBe(ringkasan.terkumpul);
     expect(hari.at(-1)?.hasilHemat).toBe(ringkasan.sisaDicelengin);
     expect(ringkasan.terkumpul - ringkasan.sisaDicelengin).toBe(CONTOH_BULAN.nabungDiDepan);
+
+    // BRIEF P13: uang harian simulasi tidak pernah minus, jadi tutup periode tidak mengambil apa pun dari
+    // hasil hemat dan angka yang tampil di landing sudah angka bersih.
+    const tutup = pastikan(
+      tutupPeriode(
+        s.data,
+        s.periode.id,
+        { harianDicelengin: 0, amplopDicelengin: {} },
+        { ...salinSusunan(s.periode), mulai: '2026-12-31', gajianBerikutnya: '2027-01-31', uangMasuk: 10_000_000, nabungDiDepan: 0 },
+        '2026-12-31',
+        s.meta,
+      ),
+    );
+    const transaksi = [...s.data.transaksi, ...tutup.transaksi];
+    expect(tutup.transaksi[0]).toMatchObject({ diambil: 0, kurangDibawa: 0 });
+    expect(saldoCelengan([tutup.periodeLama, tutup.periodeBaru], transaksi).total).toBe(ringkasan.terkumpul);
   });
 
   it('hari pertama gaya biasa sama dengan contoh di landing: belanja Rp 80.000, sisa Rp 53.333', () => {

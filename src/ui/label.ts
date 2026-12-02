@@ -83,6 +83,10 @@ export function riwayatCelengan(data: DataAnggaran): BarisCelengan[] {
       const amplop = t.amplop.map((a) => a.dicelengin);
       const nominal = [t.harianDicelengin, ...amplop].reduce((a, b) => a + b, 0);
       if (nominal > 0) baris.push({ ...dasar, label: 'Sisa akhir periode', nominal, transfer: false });
+      const diambil = t.diambil ?? 0;
+      if (diambil > 0) {
+        baris.push({ ...dasar, id: `${t.id}:diambil`, label: 'Menutup belanja lebih akhir periode', nominal: -diambil, transfer: false });
+      }
     } else if (t.jenis === 'transfer-bank') {
       baris.push({ ...dasar, label: 'Ditransfer ke bank', nominal: t.nominal, transfer: true });
     } else if (t.jenis === 'pengeluaran' && t.pos.jenis === 'celengan') {

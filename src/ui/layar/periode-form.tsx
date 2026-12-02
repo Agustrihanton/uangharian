@@ -361,6 +361,7 @@ function RincianSementara({ isi, langkah, pratinjau }: { isi: IsiForm; langkah: 
   const alokasi: Alokasi | null = pratinjau.alokasi ?? alokasiSampai(isi, langkah)?.alokasi ?? null;
   if (!alokasi || isi.uangMasuk === null) return null;
   const sisaDibawa = pratinjau.ok ? pratinjau.sisaDibawa : 0;
+  const kurangDibawa = pratinjau.ok ? pratinjau.kurangDibawa : 0;
   return (
     <section aria-label="Ringkasan sementara">
       <p className="text-sm font-semibold text-redup">Ringkasan sementara</p>
@@ -370,10 +371,11 @@ function RincianSementara({ isi, langkah, pratinjau }: { isi: IsiForm; langkah: 
         {alokasi.totalAmplop > 0 ? <BarisNota label="Amplop" nilai={formatRupiah(-alokasi.totalAmplop)} rapat /> : null}
         {alokasi.nabungDiDepan > 0 ? <BarisNota label="Nabung" nilai={formatRupiah(-alokasi.nabungDiDepan)} rapat /> : null}
         {sisaDibawa > 0 ? <BarisNota label="Sisa periode lalu" nilai={`+${formatRupiah(sisaDibawa)}`} rapat /> : null}
+        {kurangDibawa > 0 ? <BarisNota label="Belanja lebih periode lalu" nilai={formatRupiah(-kurangDibawa)} rapat /> : null}
         <BarisNota
           label="Uang harian"
           keterangan={`Untuk ${alokasi.jumlahHari} hari`}
-          nilai={formatRupiah(alokasi.posHarian + sisaDibawa)}
+          nilai={formatRupiah(alokasi.posHarian + sisaDibawa - kurangDibawa)}
           tebal
           rapat
         />
@@ -393,6 +395,7 @@ export function RingkasanAlokasi<T extends string>({
   alokasi,
   jatahAwal,
   sisaDibawa,
+  kurangDibawa,
   galat,
   menyimpan,
   labelSimpan,
@@ -402,6 +405,7 @@ export function RingkasanAlokasi<T extends string>({
   labelJatah,
   keteranganJatah,
   pengantar,
+  tambahan,
 }: {
   alur: string;
   urutan: readonly T[];
@@ -412,6 +416,8 @@ export function RingkasanAlokasi<T extends string>({
   alokasi: Alokasi;
   jatahAwal: number;
   sisaDibawa: number;
+  /** Kekurangan periode lalu yang mengurangi uang harian (BRIEF P13). */
+  kurangDibawa: number;
   galat: string | null;
   menyimpan: boolean;
   labelSimpan: string;
@@ -422,6 +428,8 @@ export function RingkasanAlokasi<T extends string>({
   labelJatah?: string;
   keteranganJatah?: string;
   pengantar?: string;
+  /** Bagian tambahan di antara jatah dan rincian, misalnya rincian tutup periode. */
+  tambahan?: ReactNode;
 }) {
   return (
     <KerangkaWizard
@@ -462,9 +470,11 @@ export function RingkasanAlokasi<T extends string>({
         </p>
         <p className={`mt-3 ${KETERANGAN}`}>
           {keteranganJatah ??
-            `Uang harian ${formatRupiah(alokasi.posHarian + sisaDibawa)} dibagi ${alokasi.jumlahHari} hari sampai ${formatTanggal(alokasi.akhir, input.mulai)}.`}
+            `Uang harian ${formatRupiah(alokasi.posHarian + sisaDibawa - kurangDibawa)} dibagi ${alokasi.jumlahHari} hari sampai ${formatTanggal(alokasi.akhir, input.mulai)}.`}
         </p>
       </section>
+
+      {tambahan}
 
       <section className="mt-8 rounded-2xl bg-permukaan px-4 py-2" aria-label="Rincian">
         <dl className="garis-nota">
@@ -490,6 +500,9 @@ export function RingkasanAlokasi<T extends string>({
           ) : null}
           <BarisNota label="Uang harian" nilai={formatRupiah(alokasi.posHarian)} tebal />
           {sisaDibawa > 0 ? <BarisNota label="Ditambah sisa periode lalu" nilai={`+${formatRupiah(sisaDibawa)}`} /> : null}
+          {kurangDibawa > 0 ? (
+            <BarisNota label="Dikurangi belanja lebih periode lalu" nilai={formatRupiah(-kurangDibawa)} />
+          ) : null}
         </dl>
       </section>
     </KerangkaWizard>
