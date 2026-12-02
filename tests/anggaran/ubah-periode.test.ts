@@ -131,8 +131,9 @@ describe('ubahPeriode', () => {
     const baru = tutup.periodeBaru;
 
     const hasil = pastikan(ubahPeriode(data, baru.id, inputSama(baru, { mulai: '2027-01-02' }), s.meta));
-    expect(hasil.transaksi).toHaveLength(1);
+    expect(hasil.transaksi).toHaveLength(2);
     expect(hasil.transaksi[0]).toMatchObject({ catatan: CATATAN_SISA_PERIODE, tanggal: '2027-01-02' });
+    expect(hasil.transaksi[1]).toMatchObject({ jenis: 'bawaan-periode', tanggal: '2027-01-02' });
 
     const tumpuk = ubahPeriode(data, baru.id, inputSama(baru, { mulai: '2026-12-30' }), s.meta);
     expect(tumpuk.ok ? null : tumpuk.kode).toBe('PERIODE_BERTUMPUK');

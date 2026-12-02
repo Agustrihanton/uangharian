@@ -5,7 +5,7 @@ import { akhirPeriode, hitungAlokasi, salinAturan, type Alokasi, type InputAmplo
 import { transaksiPeriode } from './saldo';
 import { selisihHari, tambahHari } from './tanggal';
 import { CATATAN_SISA_PERIODE } from './tutup-periode';
-import type { Amplop, DataAnggaran, Meta, Periode, Tagihan, Transaksi, TransaksiUangMasuk } from './tipe';
+import type { Amplop, DataAnggaran, Meta, Periode, Tagihan, Transaksi, TransaksiBawaanPeriode, TransaksiUangMasuk } from './tipe';
 
 /** Baris lama membawa `id` supaya pengeluaran amplop dan tanda "sudah dibayar" tetap tersambung. */
 export interface InputUbahTagihan extends InputTagihan {
@@ -24,12 +24,16 @@ export interface InputUbahPeriode extends Omit<InputPeriode, 'tagihan' | 'amplop
 export interface HasilUbahPeriode {
   periode: Periode;
   alokasi: Alokasi;
-  /** Record yang ikut berubah, saat ini hanya uang masuk "Sisa periode lalu" yang pindah ke tanggal mulai baru. */
+  /**
+   * Record yang ikut berubah: uang masuk "Sisa periode lalu" dan record `bawaan-periode`, yang pindah ke
+   * tanggal mulai baru.
+   */
   transaksi: Transaksi[];
 }
 
-/** Sisa periode lalu yang dibawa `tutupPeriode` selalu bertanggal mulai periode. */
-function apakahSisaDibawa(t: Transaksi, periode: Periode): t is TransaksiUangMasuk {
+/** Bawaan periode lalu yang ditulis `tutupPeriode` selalu bertanggal mulai periode. */
+function apakahSisaDibawa(t: Transaksi, periode: Periode): t is TransaksiUangMasuk | TransaksiBawaanPeriode {
+  if (t.jenis === 'bawaan-periode') return true;
   return t.jenis === 'uang-masuk' && t.catatan === CATATAN_SISA_PERIODE && t.tanggal === periode.mulai;
 }
 
@@ -96,9 +100,16 @@ export function ubahPeriode(
 
   const milik = transaksiPeriode(data.transaksi, lama.id);
   const dipakai = new Set(milik.flatMap((t) => (t.jenis === 'pengeluaran' && t.pos.jenis === 'amplop' ? [t.pos.amplopId] : [])));
+  const berisiSisaLalu = new Set(
+    milik.flatMap((t) => (t.jenis === 'bawaan-periode' ? t.amplop.filter((a) => a.nominal > 0).map((a) => a.amplopId) : [])),
+  );
   for (const a of lama.amplop) {
-    if (dipakai.has(a.id) && !input.amplop.some((x) => x.id === a.id)) {
+    if (input.amplop.some((x) => x.id === a.id)) continue;
+    if (dipakai.has(a.id)) {
       return gagal('AMPLOP_SUDAH_DIPAKAI', `Amplop "${a.nama}" sudah dipakai belanja, jadi tidak bisa dihapus. Ubah nominalnya saja.`);
+    }
+    if (berisiSisaLalu.has(a.id)) {
+      return gagal('AMPLOP_SUDAH_DIPAKAI', `Amplop "${a.nama}" berisi sisa periode lalu, jadi tidak bisa dihapus. Ubah nominalnya saja.`);
     }
   }
 

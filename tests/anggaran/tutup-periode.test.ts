@@ -41,14 +41,15 @@ function inputBaru(s: Skenario, ubah: Partial<InputPeriode> = {}): InputPeriode 
 describe('tutupPeriode', () => {
   it('ringkasan menampilkan sisa pos harian dan sisa tiap amplop', () => {
     const s = skenarioAkhirBulan();
-    const ringkasan = ringkasanTutupPeriode(s.periode, s.data.transaksi, '2026-12-31');
+    const ringkasan = ringkasanTutupPeriode(s.data, s.periode, '2026-12-31');
     expect(ringkasan.bisaDitutup).toBe(true);
     expect(ringkasan.sisaHarian).toBe(480_000);
     expect(ringkasan.amplop.map((a) => a.sisa)).toEqual([220_000, 200_000]);
+    expect(ringkasan).toMatchObject({ kekurangan: 0, hasilHemat: 0, diambil: 0, kurangDibawa: 0 });
     expect(perluTutupPeriode(s.periode, '2026-12-30')).toBe(false);
   });
 
-  it('celengin sebagian, sisanya dibawa ke pos harian periode baru', () => {
+  it('celengin sebagian: sisa uang harian ke uang harian baru, sisa amplop ke amplop yang sama', () => {
     const s = skenarioAkhirBulan();
     const [jajanAnak, jajanIbu] = s.periode.amplop;
     const hasil = pastikan(
@@ -69,7 +70,7 @@ describe('tutupPeriode', () => {
     expect(hasil.alokasiBaru.rincianAmplop[0]!.jumlahHari).toBe(22);
     expect(hasil.alokasiBaru.posHarian).toBe(1_480_000);
 
-    const [catatTutup, sisaDibawa] = hasil.transaksi;
+    const [catatTutup, sisaDibawa, bawaan] = hasil.transaksi;
     expect(catatTutup).toMatchObject({
       jenis: 'tutup-periode',
       periodeId: s.periode.id,
@@ -80,24 +81,34 @@ describe('tutupPeriode', () => {
         { amplopId: jajanAnak!.id, dicelengin: 0, dibawa: 220_000 },
         { amplopId: jajanIbu!.id, dicelengin: 200_000, dibawa: 0 },
       ],
+      diambil: 0,
+      kurangDibawa: 0,
     });
     expect(sisaDibawa).toMatchObject({
       jenis: 'uang-masuk',
       periodeId: hasil.periodeBaru.id,
       tanggal: '2026-12-31',
-      nominal: 500_000,
+      nominal: 280_000,
       tujuan: 'harian',
       catatan: CATATAN_SISA_PERIODE,
+    });
+    expect(bawaan).toMatchObject({
+      jenis: 'bawaan-periode',
+      periodeId: hasil.periodeBaru.id,
+      tanggal: '2026-12-31',
+      kurangHarian: 0,
+      amplop: [{ amplopId: hasil.periodeBaru.amplop[0]!.id, nominal: 220_000 }],
     });
 
     const periode = [hasil.periodeLama, hasil.periodeBaru];
     const transaksi = [...s.data.transaksi, ...hasil.transaksi];
     expect(saldoHarian(hasil.periodeLama, transaksi)).toBe(0);
     expect(saldoAmplop(hasil.periodeLama, transaksi).map((a) => a.sisa)).toEqual([0, 0]);
+    expect(saldoAmplop(hasil.periodeBaru, transaksi).map((a) => a.sisa)).toEqual([440_000, 300_000]);
     // 200.000 nabung lama + 200.000 harian + 200.000 amplop + 200.000 nabung periode baru.
     expect(saldoCelengan(periode, transaksi).belumDitransfer).toBe(800_000);
-    // (1.480.000 + 500.000) / 31 hari.
-    expect(pastikan(hitungJatahHari(hasil.periodeBaru, transaksi, '2026-12-31')).jatah).toBe(63_870);
+    // (1.480.000 + 280.000) / 31 hari.
+    expect(pastikan(hitungJatahHari(hasil.periodeBaru, transaksi, '2026-12-31')).jatah).toBe(56_774);
   });
 
   it('tanpa sisa tidak membuat uang masuk di periode baru', () => {
@@ -113,7 +124,8 @@ describe('tutupPeriode', () => {
         s.meta,
       ),
     );
-    expect(hasil.transaksi).toHaveLength(1);
+    expect(hasil.transaksi.map((t) => t.jenis)).toEqual(['tutup-periode', 'bawaan-periode']);
+    expect(hasil.transaksi[1]).toMatchObject({ kurangHarian: 0, amplop: [] });
   });
 
   it('menolak sebelum tanggal gajian, celengin melebihi sisa, dan periode baru yang bertumpuk', () => {
@@ -144,7 +156,7 @@ describe('tutupPeriode', () => {
     if (!alokasiLebih.ok) expect(alokasiLebih.kode).toBe('ALOKASI_MELEBIHI');
   });
 
-  it('sisa pos harian minus tidak dibawa dan tidak bisa dicelengin', () => {
+  it('sisa pos harian minus tidak bisa dicelengin dan dibawa sebagai pengurang uang harian baru', () => {
     const s = skenarioContoh();
     simpan(
       s.data,
@@ -158,8 +170,18 @@ describe('tutupPeriode', () => {
     const hasil = pastikan(
       tutupPeriode(s.data, s.periode.id, { harianDicelengin: 0, amplopDicelengin: {} }, inputBaru(s), '2026-12-31', s.meta),
     );
-    expect(hasil.transaksi[0]).toMatchObject({ harianDicelengin: 0, harianDibawa: 0 });
-    // Hanya amplop yang utuh (220.000 + 300.000) yang dibawa.
-    expect(hasil.transaksi[1]).toMatchObject({ nominal: 520_000 });
+    // Belum ada hasil hemat, jadi kekurangan 120.000 dibawa utuh. Amplop yang utuh pindah ke amplopnya.
+    expect(hasil.transaksi.map((t) => t.jenis)).toEqual(['tutup-periode', 'bawaan-periode']);
+    expect(hasil.transaksi[0]).toMatchObject({ harianDicelengin: 0, harianDibawa: 0, diambil: 0, kurangDibawa: 120_000 });
+    expect(hasil.transaksi[1]).toMatchObject({ kurangHarian: 120_000 });
+    const melebihi = tutupPeriode(
+      s.data,
+      s.periode.id,
+      { harianDicelengin: 1, amplopDicelengin: {} },
+      inputBaru(s),
+      '2026-12-31',
+      s.meta,
+    );
+    expect(melebihi.ok ? null : melebihi.kode).toBe('NOMINAL_TIDAK_VALID');
   });
 });

@@ -20,7 +20,11 @@ import { muatData } from './repo-anggaran';
 import { PENGATURAN_BAWAAN, ambilPengaturan, ubahPengaturan, type Pengaturan } from './repo-pengaturan';
 
 export const APP_BACKUP = 'jatah-harian';
-export const VERSI_SKEMA = 1;
+/**
+ * 2: record `bawaan-periode` dan kolom `diambil`/`kurangDibawa` di `tutup-periode` (BRIEF P13, P14).
+ * File skema 1 dibaca apa adanya karena kolom baru opsional dan dibaca sebagai 0.
+ */
+export const VERSI_SKEMA = 2;
 
 export type PengaturanBackup = Pick<Pengaturan, 'jamPengingat' | 'mulaiPakai'>;
 
@@ -96,6 +100,12 @@ function nominalTurunan(o: Objek, kunci: string, konteks: string): number {
   return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
     ? v
     : tolak(`${konteks}: kolom "${kunci}" harus bilangan bulat rupiah.`);
+}
+
+/** Nominal turunan opsional: `{}` bila tidak ada (record skema lama), `{ [kunci]: nilai }` bila ada dan valid. */
+function nominalTurunanOpsional<K extends string>(o: Objek, kunci: K, konteks: string): Partial<Record<K, number>> {
+  if (o[kunci] === undefined) return {};
+  return { [kunci]: nominalTurunan(o, kunci, konteks) } as Record<K, number>;
 }
 
 function daftar(o: Objek, kunci: string, konteks: string): unknown[] {
@@ -176,7 +186,7 @@ function bacaPos(nilai: unknown, periode: Periode, konteks: string, dihapus: boo
   return tolak(`${konteks}: pos tidak dikenal.`);
 }
 
-function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<string, Periode>): Transaksi {
+function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<string, Periode>, versi: number): Transaksi {
   const konteks = `Transaksi ke-${i + 1}`;
   const o = objek(nilai, konteks);
   const periodeId = teks(o, 'periodeId', konteks);
@@ -239,7 +249,20 @@ function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<strin
         harianDicelengin: nominalTurunan(o, 'harianDicelengin', konteks),
         harianDibawa: nominalTurunan(o, 'harianDibawa', konteks),
         amplop,
+        ...nominalTurunanOpsional(o, 'diambil', konteks),
+        ...nominalTurunanOpsional(o, 'kurangDibawa', konteks),
       };
+    }
+    case 'bawaan-periode': {
+      if (versi < 2) return tolak(`${konteks}: jenis transaksi tidak dikenal.`);
+      const amplop = daftar(o, 'amplop', konteks).map((a, j) => {
+        const k = `${konteks}, amplop ke-${j + 1}`;
+        const oa = objek(a, k);
+        const amplopId = teks(oa, 'amplopId', k);
+        if (!dihapus && !periode.amplop.some((x) => x.id === amplopId)) tolak(`${k}: amplop "${amplopId}" tidak ada di periodenya.`);
+        return { amplopId, nominal: nominalTurunan(oa, 'nominal', k) };
+      });
+      return { ...dasar, jenis: 'bawaan-periode', kurangHarian: nominalTurunan(o, 'kurangHarian', konteks), amplop };
     }
     default:
       return tolak(`${konteks}: jenis transaksi tidak dikenal.`);
@@ -300,10 +323,11 @@ export function parseBackup(teksFile: string): Hasil<FileBackup> {
     }
 
     const periodeById = new Map(periode.map((p) => [p.id, p]));
-    const transaksi = daftar(mentah, 'transaksi', 'File backup').map((t, i) => bacaTransaksi(t, i, periodeById));
+    const transaksi = daftar(mentah, 'transaksi', 'File backup').map((t, i) => bacaTransaksi(t, i, periodeById, versi));
     pastikanUnik(transaksi.map((t) => t.id), 'Transaksi');
     pastikanSatuPerKunci(transaksi, 'tutup-hari', (t) => `${t.periodeId}|${t.tanggal}`, 'Ada hari yang ditutup dua kali.');
     pastikanSatuPerKunci(transaksi, 'tutup-periode', (t) => t.periodeId, 'Ada periode yang ditutup dua kali.');
+    pastikanSatuPerKunci(transaksi, 'bawaan-periode', (t) => t.periodeId, 'Ada periode yang sisanya dibawa dua kali.');
 
     return berhasil({
       app: APP_BACKUP,

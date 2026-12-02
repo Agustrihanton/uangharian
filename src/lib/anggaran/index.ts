@@ -29,6 +29,7 @@ export {
 } from './periode';
 export {
   efekPosHarian,
+  posHarianAwal,
   saldoAmplop,
   saldoHarian,
   saldoHarianSebelum,
@@ -68,6 +69,7 @@ export {
 } from './celengan';
 export {
   CATATAN_SISA_PERIODE,
+  cocokkanAmplop,
   perluTutupPeriode,
   ringkasanTutupPeriode,
   tutupPeriode,
