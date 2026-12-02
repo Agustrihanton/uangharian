@@ -6,6 +6,7 @@ import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { hashUntuk, teksHariBerlaku } from '../format';
 import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOTAK_GALAT, KOLOM_LEBAR, TOMBOL_KEDUA } from '../komponen/gaya';
+import { Ilustrasi } from '../komponen/ilustrasi';
 import { IkonLebih } from '../komponen/kotak-status';
 import { MeterSisa } from '../komponen/meter';
 import { TombolSamar } from '../komponen/tombol-samar';
@@ -43,19 +44,18 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
       </div>
 
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
-        <section className="mt-8" aria-labelledby="judul-tagihan">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="judul-tagihan" className={JUDUL_BAGIAN}>
-              Tagihan tetap
-            </h2>
-            {periode.tagihan.length > 0 ? (
-              <p className={`${KETERANGAN} text-right`}>
-                {r.tagihanBelumDibayar > 0 ? `Belum dibayar ${rp(r.tagihanBelumDibayar)}` : 'Semua sudah dibayar'}
-              </p>
-            ) : null}
-          </div>
+        <section className="kartu mt-6 rounded-3xl px-4 pt-4 pb-2 min-[400px]:px-5 lg:mt-8" aria-labelledby="judul-tagihan">
+          <h2 id="judul-tagihan" className={`${JUDUL_BAGIAN} flex items-center gap-2`}>
+            <Ilustrasi nama="nota" ukuran={32} />
+            Tagihan tetap
+          </h2>
+          {periode.tagihan.length > 0 ? (
+            <p className={`mt-1 ${KETERANGAN}`}>
+              {r.tagihanBelumDibayar > 0 ? `Belum dibayar ${rp(r.tagihanBelumDibayar)}` : 'Semua sudah dibayar'}
+            </p>
+          ) : null}
           {periode.tagihan.length === 0 ? (
-            <p className={`mt-2 ${KETERANGAN}`}>Periode ini tidak punya tagihan tetap.</p>
+            <p className={`mt-2 mb-3 ${KETERANGAN}`}>Periode ini tidak punya tagihan tetap.</p>
           ) : (
             <ul className="garis-nota mt-2">
               {periode.tagihan.map((t) => (
@@ -80,19 +80,20 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
             </ul>
           )}
           {galat ? (
-            <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
+            <p role="alert" className={`mt-3 mb-2 ${KOTAK_GALAT}`}>
               {galat}
             </p>
           ) : null}
         </section>
 
-        <section className="mt-10 lg:mt-8" aria-labelledby="judul-amplop">
-          <h2 id="judul-amplop" className={JUDUL_BAGIAN}>
+        <section className="kartu mt-4 rounded-3xl px-4 pt-4 pb-2 min-[400px]:px-5 lg:mt-8" aria-labelledby="judul-amplop">
+          <h2 id="judul-amplop" className={`${JUDUL_BAGIAN} flex items-center gap-2`}>
+            <Ilustrasi nama="surat" ukuran={32} />
             Amplop
           </h2>
           <p className={`mt-1 ${KETERANGAN}`}>Belanja dari amplop dicatat lewat Catat belanja, lalu pilih nama amplopnya.</p>
           {r.amplop.length === 0 ? (
-            <p className={`mt-2 ${KETERANGAN}`}>Periode ini tidak punya amplop.</p>
+            <p className={`mt-2 mb-3 ${KETERANGAN}`}>Periode ini tidak punya amplop.</p>
           ) : (
             <ul className="garis-nota mt-2">
               {r.amplop.map((a) => {
@@ -132,7 +133,7 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
         </section>
       </div>
 
-      <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-10 w-full lg:w-auto lg:px-6`}>
+      <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-6 w-full lg:w-auto lg:px-6`}>
         Ubah tagihan, amplop, atau uang masuk
       </a>
     </main>

@@ -20,7 +20,9 @@ import { useSamar } from '../data/samar';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
+import { Ilustrasi } from '../komponen/ilustrasi';
 import { IkonSisih, KotakStatus } from '../komponen/kotak-status';
+import { MaskotCelengan } from '../komponen/maskot';
 import { MeterSisa } from '../komponen/meter';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
@@ -157,9 +159,13 @@ export function LayarBeranda({
   return (
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:pt-10 lg:pb-16`}>
       <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-redup">{formatTanggal(d.hariIni)}</p>
-          {r.status === 'berjalan' ? <p className="font-semibold">{teksSisaHari(r.sisaHari)}</p> : null}
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Di komputer maskot sudah ada di kolom menu. Diam, karena layar Hari ini tanpa animasi berulang. */}
+          <MaskotCelengan className="w-12 shrink-0 lg:hidden" />
+          <div className="min-w-0">
+            <p className="text-redup">{formatTanggal(d.hariIni)}</p>
+            {r.status === 'berjalan' ? <p className="font-semibold">{teksSisaHari(r.sisaHari)}</p> : null}
+          </div>
         </div>
         <TombolSamar className="-mt-2 -mr-3" />
       </header>
@@ -222,8 +228,8 @@ export function LayarBeranda({
       ) : j ? (
         // Di komputer: jatah dan tombol di kartu kiri, catatan dan ringkasan di kanan.
         <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-          {/* Di HP kartu sedikit melebar ke tepi supaya dua tombol kedua tetap muat satu baris di layar 360px. */}
-          <div className="kartu -mx-2 mt-6 rounded-3xl px-3 pt-5 pb-5 min-[400px]:px-4 lg:sticky lg:top-10 lg:mx-0 lg:mt-0 lg:p-8">
+          {/* Kartu sejajar dengan isi lain. Di layar 360px padding 12px dan label tombol kedua 15px supaya keduanya tetap satu baris. */}
+          <div className="kartu mt-6 rounded-3xl px-3 pt-5 pb-5 min-[400px]:px-5 lg:sticky lg:top-10 lg:mt-0 lg:p-8">
             <section aria-labelledby="judul-jatah">
               {j.saldoHabis ? (
                 <>
@@ -254,19 +260,19 @@ export function LayarBeranda({
               Catat belanja
             </button>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'uang-masuk' })}>
+              <button type="button" className={`${TOMBOL_KEDUA} text-[0.9375rem]`} onClick={() => onBuka({ jenis: 'uang-masuk' })}>
                 Uang masuk lagi
               </button>
               {j.tutupHari && bukaHariIni ? (
-                <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaBuka(true)} aria-expanded={tanyaBuka}>
+                <button type="button" className={`${TOMBOL_KEDUA} text-[0.9375rem]`} onClick={() => setTanyaBuka(true)} aria-expanded={tanyaBuka}>
                   Buka lagi hari ini
                 </button>
               ) : j.tutupHari ? (
-                <p className="flex min-h-12 items-center justify-center rounded-xl border border-dashed border-garis-kuat px-2 text-center text-sm text-redup">
+                <p className="flex min-h-12 items-center justify-center rounded-full border border-dashed border-garis-kuat px-2 text-center text-sm text-redup">
                   Hari ini sudah ditutup
                 </p>
               ) : (
-                <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'tutup-hari', manual: true })}>
+                <button type="button" className={`${TOMBOL_KEDUA} text-[0.9375rem]`} onClick={() => onBuka({ jenis: 'tutup-hari', manual: true })}>
                   Tutup hari
                 </button>
               )}
@@ -291,7 +297,7 @@ export function LayarBeranda({
                   <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaBuka(false)}>
                     Batal
                   </button>
-                  <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={bukaLagi} disabled={membuka}>
+                  <button type="button" className={`${TOMBOL_KEDUA} border-2 border-tinta`} onClick={bukaLagi} disabled={membuka}>
                     {membuka ? 'Membuka…' : 'Ya, buka lagi'}
                   </button>
                 </div>
@@ -310,7 +316,10 @@ export function LayarBeranda({
                 Catatan hari ini
               </h2>
               {riwayat.length === 0 ? (
-                <p className={`mt-2 ${KETERANGAN}`}>Belum ada catatan hari ini.</p>
+                <div className="mt-3 flex items-center gap-3 rounded-2xl bg-catatan px-4 py-3">
+                  <Ilustrasi nama="keranjang" ukuran={40} />
+                  <p className="text-redup">Belum ada catatan hari ini.</p>
+                </div>
               ) : (
                 <ul className="garis-nota mt-2">
                   {riwayat.map((t) =>

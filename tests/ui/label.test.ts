@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Transaksi } from '@/lib/anggaran';
-import { CATATAN_BAWAAN, saranCatatan } from '@/ui/label';
+import { CATATAN_BAWAAN, ilustrasiCatatan, saranCatatan } from '@/ui/label';
 
 let n = 0;
 function belanja(catatan: string | undefined, dibuatPada: string, ubah: Partial<Transaksi> = {}): Transaksi {
@@ -42,5 +42,16 @@ describe('saran catatan belanja', () => {
   it('mengabaikan catatan yang sudah dihapus', () => {
     const saran = saranCatatan([belanja('Martabak', '2026-12-01T08:00:00.000Z', { dihapusPada: '2026-12-01T09:00:00.000Z' })]);
     expect(saran).not.toContain('Martabak');
+  });
+});
+
+describe('ilustrasiCatatan', () => {
+  it('memberi ilustrasi untuk setiap pilihan cepat bawaan, tanpa peduli huruf besar dan spasi', () => {
+    for (const teks of CATATAN_BAWAAN) expect(ilustrasiCatatan(teks)).not.toBeNull();
+    expect(ilustrasiCatatan('  sayur DAN lauk ')).toBe('sayur');
+  });
+
+  it('tidak memberi ilustrasi untuk catatan buatan pengguna', () => {
+    expect(ilustrasiCatatan('Martabak')).toBeNull();
   });
 });

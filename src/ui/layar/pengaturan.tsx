@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent, type ReactNode } from 'react';
 import { akhirPeriode, apakahJam } from '@/lib/anggaran';
 import {
   eksporBackup,
@@ -16,6 +16,7 @@ import { umumkanPerubahan, useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { formatTanggal, hashUntuk } from '../format';
 import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, KOTAK_INFO, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { Ilustrasi, type NamaIlustrasi } from '../komponen/ilustrasi';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -62,6 +63,19 @@ function KotakPesan({ pesan }: { pesan: Pesan }) {
     <p role={pesan.jenis === 'galat' ? 'alert' : 'status'} className={`mt-3 ${pesan.jenis === 'galat' ? KOTAK_GALAT : KOTAK_INFO}`}>
       {pesan.teks}
     </p>
+  );
+}
+
+/** Satu topik di layar Atur: kartu dengan ilustrasi kecil di samping judul. */
+function Bagian({ id, judul, ilustrasi, children }: { id: string; judul: string; ilustrasi: NamaIlustrasi; children: ReactNode }) {
+  return (
+    <section className="kartu mt-4 rounded-3xl p-4 first:mt-0 min-[400px]:p-5" aria-labelledby={id}>
+      <h2 id={id} className={`${JUDUL_BAGIAN} flex items-center gap-2`}>
+        <Ilustrasi nama={ilustrasi} ukuran={32} />
+        {judul}
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -217,47 +231,38 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
       <h1 className={`${JUDUL_LAYAR} ${adaPeriode ? '' : 'mt-2'}`}>Atur</h1>
 
       {/* Di komputer: data dan backup di kiri, pengingat dan hapus di kanan. */}
-      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
+      <div className="mt-6 lg:mt-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div>
           {d.periode ? (
-            <section className="mt-8" aria-labelledby={`${id}-periode`}>
-              <h2 id={`${id}-periode`} className={JUDUL_BAGIAN}>
-                Periode ini
-              </h2>
-              <p className={`mt-1 ${KETERANGAN}`}>
-                {formatTanggal(d.periode.mulai, d.hariIni)} sampai {formatTanggal(akhirPeriode(d.periode), d.hariIni)}. Salah isi uang masuk,
-                tanggal, tagihan, atau amplop? Ubah di sini tanpa menghapus catatan belanja.
+            <Bagian id={`${id}-periode`} judul="Periode ini" ilustrasi="kalender">
+              <p className={`mt-2 ${KETERANGAN}`}>
+                {formatTanggal(d.periode.mulai, d.hariIni)} sampai {formatTanggal(akhirPeriode(d.periode), d.hariIni)}. Salah isi
+                uang masuk, tanggal, tagihan, atau amplop? Ubah tanpa menghapus catatan belanja.
               </p>
               <a href={hashUntuk('ubah-periode')} className={`${TOMBOL_KEDUA} mt-3 w-full`}>
                 Ubah periode ini
               </a>
-            </section>
+            </Bagian>
           ) : null}
 
-          <section className="mt-8" aria-labelledby={`${id}-backup`}>
-            <h2 id={`${id}-backup`} className={JUDUL_BAGIAN}>
-              Backup catatan
-            </h2>
-            <p className={`mt-1 ${KETERANGAN}`}>
+          <Bagian id={`${id}-backup`} judul="Backup catatan" ilustrasi="map">
+            <p className={`mt-2 ${KETERANGAN}`}>
               {d.pengaturan.backupTerakhir
                 ? `Backup terakhir ${formatTanggal(d.pengaturan.backupTerakhir, d.hariIni)}.`
                 : 'Belum pernah backup.'}{' '}
-              Catatan hanya ada di HP ini; file backup menyelamatkannya kalau HP rusak atau ganti HP. Isinya semua catatan
-              uang dan tidak dikunci, jadi simpan di tempat pribadi, jangan di grup WhatsApp.
+              Catatan hanya ada di HP ini. Isi file backup tidak dikunci, jadi simpan di tempat pribadi, jangan di grup WhatsApp.
+              {d.persisten ? null : ' Browser belum menjamin catatan tidak terhapus saat memori HP penuh, jadi backup rutin.'}
             </p>
             <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={ekspor} disabled={sibuk || !adaData}>
               Simpan file backup
             </button>
             {!adaData ? <p className={`mt-1 ${KETERANGAN}`}>Belum ada catatan untuk di-backup.</p> : null}
             <KotakPesan pesan={pesanBackup} />
-          </section>
+          </Bagian>
 
-          <section className="mt-10" aria-labelledby={`${id}-pulihkan`}>
-            <h2 id={`${id}-pulihkan`} className={JUDUL_BAGIAN}>
-              Pulihkan dari file backup
-            </h2>
-            <p className={`mt-1 ${KETERANGAN}`}>
-              Pilih file yang namanya diawali uang-harian-backup (atau jatah-harian-backup untuk file lama). Isinya dicek dulu sebelum apa pun diganti.
+          <Bagian id={`${id}-pulihkan`} judul="Pulihkan dari file backup" ilustrasi="map-terbuka">
+            <p className={`mt-2 ${KETERANGAN}`}>
+              Pilih file uang-harian-backup (atau jatah-harian-backup untuk file lama). Isinya dicek dulu sebelum apa pun diganti.
             </p>
             <input
               id={`${id}-file`}
@@ -292,15 +297,11 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               </div>
             ) : null}
             <KotakPesan pesan={pesanImpor} />
-          </section>
-
+          </Bagian>
         </div>
 
-        <div>
-          <section className="mt-10 lg:mt-8" aria-labelledby={`${id}-samar`}>
-            <h2 id={`${id}-samar`} className={JUDUL_BAGIAN}>
-              Sembunyikan angka
-            </h2>
+        <div className="mt-4 lg:mt-0">
+          <Bagian id={`${id}-samar`} judul="Sembunyikan angka" ilustrasi="monyet">
             <label className="mt-2 flex min-h-12 items-center gap-3">
               <input
                 type="checkbox"
@@ -316,15 +317,12 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               mencatat belanja. Angka yang sedang diketik tetap terlihat. Bisa juga lewat tombol mata di atas layar.
             </p>
             <KotakPesan pesan={pesanSamar} />
-          </section>
+          </Bagian>
 
-          <section className="mt-10" aria-labelledby={`${id}-pengingat`}>
-            <h2 id={`${id}-pengingat`} className={JUDUL_BAGIAN}>
-              Pengingat tutup hari
-            </h2>
-            <p className={`mt-1 ${KETERANGAN}`}>
-              Aplikasi ini tidak bisa mengirim notifikasi. Sebagai gantinya, pasang acara harian di kalender HP. Mulai jam ini
-              juga, aplikasi menanyakan tutup hari saat dibuka.
+          <Bagian id={`${id}-pengingat`} judul="Pengingat tutup hari" ilustrasi="weker">
+            <p className={`mt-2 ${KETERANGAN}`}>
+              Aplikasi ini tidak bisa mengirim notifikasi, jadi pasang acara harian di kalender HP. Mulai jam ini juga,
+              aplikasi menanyakan tutup hari saat dibuka.
             </p>
             <div className="mt-3 max-w-[12rem]">
               <label htmlFor={`${id}-jam`} className={LABEL}>
@@ -336,34 +334,25 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               Unduh file pengingat kalender
             </button>
             <KotakPesan pesan={pesanJam} />
-            <div className="kartu mt-4 rounded-2xl px-4 py-3">
-              <p className="font-semibold">Cara memasang</p>
-              <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <details className="group mt-3 rounded-2xl bg-catatan px-4">
+              <summary className="flex min-h-12 list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+                Cara memasang
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              <ol className="list-decimal space-y-1 pb-3 pl-5">
                 <li>Unduh filenya, lalu buka dari notifikasi unduhan atau aplikasi File.</li>
                 <li>Pilih aplikasi kalender (Google Kalender, Samsung Kalender, atau Kalender di iPhone), lalu simpan.</li>
                 <li>Bila HP tidak menawarkan kalender, buka calendar.google.com di komputer: Setelan, Impor, lalu pilih file ini.</li>
               </ol>
-              <p className={`mt-2 ${KETERANGAN}`}>
+              <p className={`pb-3 ${KETERANGAN}`}>
                 Ganti jam lalu unduh dan buka lagi untuk memperbarui acara yang sama. Langkahnya bisa sedikit berbeda di tiap HP.
               </p>
-            </div>
-          </section>
+            </details>
+          </Bagian>
 
-          <section className="mt-10" aria-labelledby={`${id}-simpan`}>
-            <h2 id={`${id}-simpan`} className={JUDUL_BAGIAN}>
-              Penyimpanan
-            </h2>
-            <p className={`mt-1 ${KETERANGAN}`}>
-              {d.persisten
-                ? 'Browser sudah menjaga catatan ini supaya tidak terhapus otomatis.'
-                : 'Browser belum menjamin catatan tidak terhapus saat memori HP penuh. Backup rutin supaya aman.'}
-            </p>
-          </section>
-
-          <section className="mt-10" aria-labelledby={`${id}-hapus`}>
-            <h2 id={`${id}-hapus`} className={JUDUL_BAGIAN}>
-              Hapus semua data
-            </h2>
+          <Bagian id={`${id}-hapus`} judul="Hapus semua data" ilustrasi="tempat-sampah">
             {tanyaHapus ? (
               <div className="mt-3 rounded-2xl border-2 border-tinta p-4">
                 <p className="font-semibold">Hapus semua periode, catatan, dan celengan di HP ini?</p>
@@ -385,9 +374,9 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
                 </button>
               </>
             )}
-          </section>
+          </Bagian>
 
-          <nav aria-label="Tentang aplikasi" className="mt-10 flex flex-wrap gap-x-6">
+          <nav aria-label="Tentang aplikasi" className="mt-8 flex flex-wrap gap-x-6">
             <a href="/" className={TOMBOL_TEKS}>
               Tentang Uang Harian
             </a>

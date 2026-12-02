@@ -15,7 +15,7 @@ function Bulatan({ nomor, keadaan }: { nomor: number; keadaan: 'selesai' | 'seka
       ? 'bg-tinta text-permukaan'
       : keadaan === 'sekarang'
         ? 'border-2 border-aksen bg-permukaan text-tinta'
-        : 'border-2 border-garis-kuat bg-permukaan text-redup';
+        : 'border-[1.5px] border-garis-kuat bg-permukaan text-redup';
   return (
     <span aria-hidden="true" className={`angka inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${gaya}`}>
       {keadaan === 'selesai' ? <Centang /> : nomor}

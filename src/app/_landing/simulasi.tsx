@@ -42,28 +42,28 @@ export function Simulasi() {
         <InputRupiah
           id={`${id}-masuk`}
           label="Gaji masuk atau uang yang dipegang"
-          keterangan="Total sebulan, sebelum dipotong tagihan dan tabungan."
+          keterangan="Total sebulan, sebelum dipotong."
           nilai={uangMasuk}
           onUbah={setUangMasuk}
         />
         <InputRupiah
           id={`${id}-tetap`}
           label="Tagihan tetap dan uang jajan"
-          keterangan="Listrik, SPP, cicilan, pulsa, jajan anak. Total sebulan."
+          keterangan="Listrik, SPP, cicilan, jajan anak."
           nilai={tetap}
           onUbah={setTetap}
         />
         <InputRupiah
           id={`${id}-nabung`}
           label="Nabung di depan"
-          keterangan="Tabungan keluarga, disisihkan langsung saat gajian."
+          keterangan="Tabungan keluarga, disisihkan saat gajian."
           nilai={nabung}
           onUbah={setNabung}
         />
         <InputRupiah
           id={`${id}-celengin`}
           label="Sisa jatah yang dicelengin per hari"
-          keterangan="Kira-kira berapa yang tidak terpakai setiap malam. Ini jadi tabungan hasil hematmu."
+          keterangan="Kira-kira yang tersisa tiap malam."
           nilai={celengin}
           onUbah={setCelengin}
         />
@@ -117,8 +117,8 @@ export function Simulasi() {
           </>
         )}
         <p className="px-1 text-sm leading-relaxed text-redup">
-          Ini hitungan dari angka yang kamu isi, bukan janji hasil. Di aplikasi, jatah dihitung ulang setiap hari dari
-          belanja yang benar-benar dicatat.
+          Hitungan dari angka yang kamu isi, bukan janji hasil. Di aplikasi, jatah dihitung ulang tiap hari dari belanja
+          yang dicatat.
         </p>
       </div>
     </div>

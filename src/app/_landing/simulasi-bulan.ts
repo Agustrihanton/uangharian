@@ -1,10 +1,12 @@
-// Simulasi sebulan untuk landing page. Murni tanpa DOM supaya bisa diuji terhadap mesin hitung asli
-// (`tests/ui/simulasi-bulan.test.ts` memutar ulang belanja yang sama lewat `@/lib/anggaran`).
+// Contoh sebulan untuk landing page, dipakai cerita sehari (`cerita-sehari.tsx`). Murni tanpa DOM supaya
+// bisa diuji terhadap mesin hitung asli (`tests/ui/simulasi-bulan.test.ts` memutar ulang belanja yang
+// sama lewat `@/lib/anggaran`). Kalender simulasi 30 hari dihapus dari landing pada P21 (BRIEF.md);
+// fungsi jalur tanpa patokan tetap diuji supaya angka contohnya tidak bergeser bila dipakai lagi.
 // Di landing, nabung di depan disebut tabungan keluarga, dan sisa jatah yang dicicil ke celengan tiap
 // malam disebut tabungan hasil hemat (milik pemegang uang belanja, BRIEF.md P9).
 
 /**
- * Contoh landing, sama dengan kartu "Contoh satu bulan": 1 Desember (Selasa) sampai 30 Desember.
+ * Contoh landing: 1 Desember (Selasa) sampai 30 Desember.
  * Uang masuk 10.000.000, tagihan 3.700.000, jajan anak 25.000 x 22 hari, uang pribadi 750.000,
  * nabung di depan 1.000.000, uang harian 4.000.000. Test mesin hitung tetap memakai contoh BRIEF.md.
  */

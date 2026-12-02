@@ -1,7 +1,38 @@
+import type { ReactNode } from 'react';
 import { hashUntuk, type Layar } from '../format';
 import { MaskotCelengan } from './maskot';
 
-const TUJUAN: { layar: Layar; label: string }[] = [
+/** Ikon garis sederhana 24x24 untuk menu. Ilustrasi berwarna sengaja tidak dipakai di sini supaya menu tetap rapi. */
+const IKON: Record<'hari-ini' | 'amplop' | 'celengan' | 'atur', ReactNode> = {
+  'hari-ini': (
+    <>
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4" />
+    </>
+  ),
+  amplop: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="3" />
+      <path d="M4.2 7.6l7.8 5.4 7.8-5.4" />
+    </>
+  ),
+  celengan: (
+    <>
+      <path d="M4.5 12.5c0-3.6 3.4-6.2 7.6-6.2 2.9 0 5.3 1.1 6.5 2.9h1.4v4.1h-1.5a6.2 6.2 0 0 1-2.4 2.7V19h-2.6v-1.6H10V19H7.4v-2.6a5.4 5.4 0 0 1-2.9-3.9z" />
+      <path d="M10 6.5l.4-2.5 2.3 2" />
+      <circle cx="15.6" cy="10.6" r="0.6" fill="currentColor" />
+    </>
+  ),
+  atur: (
+    <>
+      <path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11.5 16.5H20" />
+      <circle cx="15.2" cy="7.5" r="2.2" />
+      <circle cx="9.2" cy="16.5" r="2.2" />
+    </>
+  ),
+};
+
+const TUJUAN: { layar: keyof typeof IKON; label: string }[] = [
   { layar: 'hari-ini', label: 'Hari ini' },
   { layar: 'amplop', label: 'Amplop' },
   { layar: 'celengan', label: 'Celengan' },
@@ -9,8 +40,9 @@ const TUJUAN: { layar: Layar; label: string }[] = [
 ];
 
 /**
- * Empat tujuan nyata, label teks tanpa ikon. Di HP menempel di bawah (jangkauan jempol); di layar
- * komputer (lg) menjadi kolom kiri dengan nama aplikasi, dan isi layar bergeser `lg:pl-64`.
+ * Empat tujuan nyata, ikon dengan label teks. Yang aktif diberi pil `sorot` dan ikon `aksen`. Di HP
+ * menempel di bawah (jangkauan jempol); di layar komputer (lg) menjadi kolom kiri dengan nama aplikasi,
+ * dan isi layar bergeser `lg:pl-64`.
  */
 export function NavUtama({ aktif }: { aktif: Layar }) {
   return (
@@ -30,15 +62,21 @@ export function NavUtama({ aktif }: { aktif: Layar }) {
               <a
                 href={hashUntuk(t.layar)}
                 aria-current={sekarang ? 'page' : undefined}
-                className={`transisi-tekan flex min-h-14 flex-col items-center justify-center px-1 text-center text-[0.9375rem] leading-tight lg:min-h-12 lg:flex-row lg:justify-start lg:rounded-full lg:px-4 lg:text-left lg:text-base ${
-                  sekarang ? 'font-bold text-tinta lg:bg-sorot' : 'font-medium text-redup hover:text-tinta lg:hover:bg-sorot'
+                className={`group transisi-tekan flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 pb-1 text-center text-[0.8125rem] leading-tight lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-3 lg:py-0 lg:text-left lg:text-base ${
+                  sekarang ? 'font-bold text-tinta lg:bg-sorot' : 'font-semibold text-redup hover:text-tinta lg:hover:bg-sorot'
                 }`}
               >
-                {t.label}
                 <span
                   aria-hidden="true"
-                  className={`mt-1 h-[3px] w-6 rounded-full lg:order-first lg:mt-0 lg:mr-3 lg:size-2 ${sekarang ? 'bg-aksen' : 'bg-transparent'}`}
-                />
+                  className={`flex h-8 w-14 items-center justify-center rounded-full lg:h-8 lg:w-8 ${
+                    sekarang ? 'bg-sorot text-aksen' : 'group-hover:bg-sorot'
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {IKON[t.layar]}
+                  </svg>
+                </span>
+                {t.label}
               </a>
             </li>
           );

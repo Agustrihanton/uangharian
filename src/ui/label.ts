@@ -1,5 +1,6 @@
 // Teks tampilan untuk record mesin hitung. Hanya memberi nama; tidak menghitung saldo.
 import { jamLokal, transaksiAktif, type DataAnggaran, type Periode, type Pos, type Tanggal, type Transaksi } from '@/lib/anggaran';
+import type { NamaIlustrasi } from './komponen/ilustrasi';
 
 export function labelPos(periode: Periode, pos: Pos): string {
   if (pos.jenis === 'harian') return 'Uang harian';
@@ -20,6 +21,20 @@ export function posDariKunci(kunci: string): Pos {
 
 /** Pilihan cepat "Belanja apa?" untuk catatan yang belum pernah diisi. */
 export const CATATAN_BAWAAN = ['Sayur dan lauk', 'Beras dan sembako', 'Jajan', 'Bensin dan ongkos', 'Gas dan galon', 'Pulsa dan data'] as const;
+
+const ILUSTRASI_CATATAN: Record<string, NamaIlustrasi> = {
+  'sayur dan lauk': 'sayur',
+  'beras dan sembako': 'nasi',
+  jajan: 'boba',
+  'bensin dan ongkos': 'bensin',
+  'gas dan galon': 'tetes',
+  'pulsa dan data': 'hp',
+};
+
+/** Ilustrasi kecil untuk pilihan cepat bawaan; catatan buatan pengguna tidak punya ilustrasi. */
+export function ilustrasiCatatan(teks: string): NamaIlustrasi | null {
+  return ILUSTRASI_CATATAN[teks.trim().toLocaleLowerCase('id-ID')] ?? null;
+}
 
 /**
  * Pilihan cepat "Belanja apa?": catatan belanja yang terakhir dipakai lebih dulu (paling banyak 3),
