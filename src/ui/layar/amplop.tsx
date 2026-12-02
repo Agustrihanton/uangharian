@@ -91,6 +91,8 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
             <ul className="garis-nota mt-2">
               {r.amplop.map((a) => {
                 const aturan = periode.amplop.find((x) => x.id === a.amplopId)?.aturan;
+                const isi = a.nominal + a.sisaPeriodeLalu;
+                const dariLalu = a.sisaPeriodeLalu > 0 ? ` Termasuk sisa periode lalu ${formatRupiah(a.sisaPeriodeLalu)}.` : '';
                 return (
                   <li key={a.amplopId} className="py-3">
                     <div className="flex items-baseline justify-between gap-3">
@@ -98,22 +100,22 @@ export function LayarAmplop({ periode }: { periode: Periode }) {
                       <span className="angka shrink-0 font-semibold">{formatRupiah(Math.max(a.sisa, 0))}</span>
                     </div>
                     <div className="mt-2">
-                      <MeterSisa sisa={a.sisa} dari={a.nominal} />
+                      <MeterSisa sisa={a.sisa} dari={isi} />
                     </div>
                     <p className={`mt-2 ${a.sisa < 0 ? 'flex items-start gap-1.5 text-sm font-semibold text-lebih-kuat' : KETERANGAN}`}>
                       {a.sisa < 0 ? (
                         <>
                           <IkonLebih className="mt-0.5 size-4 shrink-0" />
                           <span>
-                            Terpakai {formatRupiah(a.terpakai)}, lebih {formatRupiah(-a.sisa)} dari isi amplop {formatRupiah(a.nominal)}.
+                            Terpakai {formatRupiah(a.terpakai)}, lebih {formatRupiah(-a.sisa)} dari isi amplop {formatRupiah(isi)}.{dariLalu}
                           </span>
                         </>
                       ) : (
-                        `Sisa dari ${formatRupiah(a.nominal)}${
+                        `Sisa dari ${formatRupiah(isi)}${
                             aturan?.jenis === 'per-hari'
                               ? ` (${formatRupiah(aturan.nominalPerHari)} per hari, ${teksHariBerlaku(aturan.hariBerlaku)})`
                               : ''
-                          }. Terpakai ${formatRupiah(a.terpakai)}.`
+                          }. Terpakai ${formatRupiah(a.terpakai)}.${dariLalu}`
                       )}
                     </p>
                   </li>

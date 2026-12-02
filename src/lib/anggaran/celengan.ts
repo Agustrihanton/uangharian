@@ -39,6 +39,9 @@ function daftarMutasi(periode: readonly Periode[], transaksi: readonly Transaksi
     } else if (t.jenis === 'tutup-hari' && t.nominalDicelengin > 0) {
       mutasi.push({ ...dasar, jenis: 'setor', nominal: t.nominalDicelengin });
     } else if (t.jenis === 'tutup-periode') {
+      // Pengambilan untuk menutup kekurangan dicatat sebelum setoran sisa dari record yang sama, jadi
+      // besarnya tidak bergantung pada berapa sisa yang dicelengin saat periode ditutup.
+      if ((t.diambil ?? 0) > 0) mutasi.push({ ...dasar, jenis: 'ambil', nominal: t.diambil ?? 0 });
       const nominal = t.harianDicelengin + t.amplop.reduce((jumlah, a) => jumlah + a.dicelengin, 0);
       if (nominal > 0) mutasi.push({ ...dasar, jenis: 'setor', nominal });
     } else if (t.jenis === 'transfer-bank') {

@@ -69,6 +69,7 @@ export function LayarUbahPeriode({ periode }: { periode: Periode }) {
         alokasi={pratinjau.alokasi}
         jatahAwal={pratinjau.jatahAwal}
         sisaDibawa={pratinjau.sisaDibawa}
+        kurangDibawa={pratinjau.kurangDibawa}
         galat={galat}
         menyimpan={menyimpan}
         labelSimpan="Simpan perubahan"

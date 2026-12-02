@@ -7,7 +7,7 @@ export interface Waktu {
 
 /**
  * Tanggal dan jam lokal HP. Hanya di mode pengembangan, `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL
- * menggantikan jam HP supaya alur hari kedua, jam 19.00, dan hari gajian bisa dicoba tanpa menunggu.
+ * menggantikan jam HP supaya alur hari kedua, jam pengingat tutup hari, dan hari gajian bisa dicoba tanpa menunggu.
  */
 export function sekarang(): Waktu {
   const kini = new Date();

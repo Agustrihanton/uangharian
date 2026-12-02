@@ -1,5 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { catatPengeluaran, tutupHari, type DataAnggaran } from '@/lib/anggaran';
+import {
+  catatPengeluaran,
+  hitungJatahHari,
+  saldoAmplop,
+  saldoCelengan,
+  saldoHarian,
+  salinSusunan,
+  tutupHari,
+  tutupPeriode,
+  type DataAnggaran,
+  type Pos,
+} from '@/lib/anggaran';
 import {
   ambilPengaturan,
   buatTeksBackup,
@@ -61,7 +72,7 @@ describe('parseBackup', () => {
     const hasil = parseBackup(buatTeksBackup(data, PENGATURAN, '2026-12-01T10:00:00.000Z'));
     expect(hasil.ok).toBe(true);
     if (!hasil.ok) return;
-    expect(hasil.nilai.versiSkema).toBe(1);
+    expect(hasil.nilai.versiSkema).toBe(2);
     expect(hasil.nilai.periode).toEqual(data.periode);
     expect(hasil.nilai.transaksi).toEqual(data.transaksi);
     expect(hasil.nilai.pengaturan).toEqual(PENGATURAN);
@@ -75,7 +86,7 @@ describe('parseBackup', () => {
   });
 
   it('menolak versi skema yang lebih baru', () => {
-    expect(pesanGagal(backupDiubah((j) => (j.versiSkema = 2)))).toContain('versi aplikasi yang lebih baru');
+    expect(pesanGagal(backupDiubah((j) => (j.versiSkema = 3)))).toContain('versi aplikasi yang lebih baru');
   });
 
   it('menolak nominal pecahan', () => {
@@ -107,6 +118,90 @@ describe('parseBackup', () => {
   });
 });
 
+/**
+ * Dua periode: periode lama ditutup dengan belanja lebih 140.000 yang tidak tertutup hasil hemat,
+ * dan sisa jajan ibu 30.000 yang pindah ke amplop yang sama di periode baru.
+ */
+function dataTutupTanggung(): DataAnggaran {
+  const s = skenarioContoh();
+  const [anak, ibu] = s.periode.amplop;
+  const catat = (tanggal: string, nominal: number, pos: Pos) =>
+    simpan(s.data, catatPengeluaran(s.data, { periodeId: s.periode.id, tanggal, nominal, pos }, tanggal, s.meta));
+  catat('2026-12-01', 20_000, { jenis: 'harian' });
+  simpan(s.data, tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-01', pilihan: 'celengin' }, '2026-12-01', s.meta));
+  catat('2026-12-02', 1_600_000, { jenis: 'harian' });
+  catat('2026-12-03', 270_000, { jenis: 'amplop', amplopId: ibu!.id });
+  const hasil = tutupPeriode(
+    s.data,
+    s.periode.id,
+    { harianDicelengin: 0, amplopDicelengin: { [anak!.id]: 220_000 } },
+    { ...salinSusunan(s.periode), mulai: '2026-12-31', gajianBerikutnya: '2027-01-31', uangMasuk: 3_000_000 },
+    '2026-12-31',
+    s.meta,
+  );
+  if (!hasil.ok) throw new Error(hasil.pesan);
+  return {
+    periode: [hasil.nilai.periodeLama, hasil.nilai.periodeBaru],
+    transaksi: [...s.data.transaksi, ...hasil.nilai.transaksi],
+  };
+}
+
+/** Semua angka yang dihitung dari data, untuk membandingkan sebelum dan sesudah backup. */
+function saldoSemua(data: DataAnggaran) {
+  const baru = data.periode.find((p) => p.status === 'aktif')!;
+  return {
+    harian: data.periode.map((p) => saldoHarian(p, data.transaksi)),
+    amplop: data.periode.map((p) => saldoAmplop(p, data.transaksi)),
+    celengan: saldoCelengan(data.periode, data.transaksi),
+    jatah: hitungJatahHari(baru, data.transaksi, baru.mulai),
+  };
+}
+
+describe('backup sesudah tutup periode tanggung (skema 2)', () => {
+  it('ekspor lalu baca ulang menghasilkan record dan saldo yang sama', () => {
+    const data = dataTutupTanggung();
+    expect(data.transaksi.some((t) => t.jenis === 'bawaan-periode')).toBe(true);
+    const hasil = parseBackup(buatTeksBackup(data, PENGATURAN, '2026-12-31T10:00:00.000Z'));
+    if (!hasil.ok) throw new Error(hasil.pesan);
+    expect(hasil.nilai.periode).toEqual(data.periode);
+    expect(hasil.nilai.transaksi).toEqual(data.transaksi);
+    expect(saldoSemua(hasil.nilai)).toEqual(saldoSemua(data));
+    expect(saldoSemua(data).jatah).toMatchObject({ ok: true, nilai: { saldoAwalHari: 1_340_000 } });
+  });
+
+  it('file versi 1 berisi tutup periode lama tetap bisa dibaca tanpa perubahan', () => {
+    const json = JSON.parse(buatTeksBackup(dataTutupTanggung(), PENGATURAN, '2026-12-31T10:00:00.000Z'));
+    json.versiSkema = 1;
+    json.transaksi = json.transaksi.filter((t: { jenis: string }) => t.jenis !== 'bawaan-periode');
+    for (const t of json.transaksi) {
+      if (t.jenis !== 'tutup-periode') continue;
+      delete t.diambil;
+      delete t.kurangDibawa;
+    }
+    const hasil = parseBackup(JSON.stringify(json));
+    if (!hasil.ok) throw new Error(hasil.pesan);
+    expect(hasil.nilai.versiSkema).toBe(2);
+    expect(hasil.nilai.transaksi).toEqual(json.transaksi);
+    const tutup = hasil.nilai.transaksi.find((t) => t.jenis === 'tutup-periode');
+    expect(tutup && 'diambil' in tutup).toBe(false);
+  });
+
+  it('menolak record bawaan di file versi 1, amplop tujuan yang tidak ada, dan bawaan ganda', () => {
+    const teks = buatTeksBackup(dataTutupTanggung(), PENGATURAN, '2026-12-31T10:00:00.000Z');
+    const ubah = (fungsi: (json: Record<string, any>) => void): string => {
+      const json = JSON.parse(teks);
+      fungsi(json);
+      return JSON.stringify(json);
+    };
+    const indeks = (json: Record<string, any>) => json.transaksi.findIndex((t: { jenis: string }) => t.jenis === 'bawaan-periode');
+    expect(pesanGagal(ubah((j) => (j.versiSkema = 1)))).toContain('jenis transaksi tidak dikenal');
+    expect(pesanGagal(ubah((j) => (j.transaksi[indeks(j)].amplop[0].amplopId = 'hilang')))).toContain('amplop "hilang"');
+    expect(pesanGagal(ubah((j) => j.transaksi.push({ ...j.transaksi[indeks(j)], id: 'bawaan-ganda' })))).toContain(
+      'dibawa dua kali',
+    );
+  });
+});
+
 describe('ekspor dan impor', () => {
   beforeEach(async () => {
     await tutupDb();
@@ -133,6 +228,17 @@ describe('ekspor dan impor', () => {
     expect(hasil).toEqual({ ok: true, nilai: { jumlahPeriode: 1, jumlahTransaksi: 3 } });
     expect(await muatData()).toEqual(data);
     expect((await ambilPengaturan()).jamPengingat).toBe('20:00');
+  });
+
+  it('ekspor lalu impor data tutup periode tanggung menghasilkan saldo yang sama', async () => {
+    const data = dataTutupTanggung();
+    await simpanData(data);
+    const { teks } = await eksporBackup('2026-12-31T10:00:00.000Z', '2026-12-31');
+    await simpanData({ transaksi: data.transaksi.map((t) => ({ ...t, dihapusPada: '2026-12-31T11:00:00.000Z' })) });
+    const hasil = await imporBackup(teks);
+    expect(hasil.ok).toBe(true);
+    const dimuat = await muatData();
+    expect(saldoSemua(dimuat)).toEqual(saldoSemua(data));
   });
 
   it('impor yang gagal tidak menyentuh data lama', async () => {

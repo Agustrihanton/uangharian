@@ -17,6 +17,9 @@ const BELANJA_PAGI = { nama: 'Sayur dan lauk', nominal: 55_000 };
 const BELANJA_SORE = { nama: 'Gas dan galon', nominal: 25_000 };
 const SISA_MALAM = JATAH - BELANJA_PAGI.nominal - BELANJA_SORE.nominal;
 const SEBULAN = ringkasSimulasi(simulasiBulan('biasa'));
+/** Keadaan uang dapur di akhir contoh sebulan, langsung dari simulasi. */
+const DAPUR_CUKUP = SEBULAN.kurangAkhir === 0;
+const UANG_DAPUR = DAPUR_CUKUP ? `cukup ${CONTOH_BULAN.hari} hari` : `kurang ${formatRupiah(SEBULAN.kurangAkhir)}`;
 
 const PILIHAN_CEPAT = ['Sayur dan lauk', 'Jajan', 'Gas dan galon', 'Beras dan sembako'];
 const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'hapus'];
@@ -73,7 +76,7 @@ const ADEGAN: { waktu: string; judul: string; isi: string; warna: string }[] = [
     warna: 'bg-catatan',
   },
   {
-    waktu: '19.00',
+    waktu: '21.00',
     judul: 'Malam: tutup hari, celengin sisanya',
     isi: `Sisa ${formatRupiah(SISA_MALAM)} dicicil ke celengan jadi tabungan hasil hemat. Terkumpul terpisah, uang buat kamu sendiri.`,
     warna: 'bg-sisih',
@@ -87,7 +90,7 @@ const ADEGAN: { waktu: string; judul: string; isi: string; warna: string }[] = [
   {
     waktu: 'Hari ke-30',
     judul: 'Gajian lagi: lihat hasil hematmu',
-    isi: `Contoh sebulan dengan belanja biasa: uang dapur cukup 30 hari, tabungan keluarga ${formatRupiah(TABUNGAN_KELUARGA)} aman, dan ${formatRupiah(SEBULAN.sisaDicelengin)} hasil hemat jadi milikmu.`,
+    isi: `Contoh sebulan dengan belanja biasa: uang dapur ${UANG_DAPUR}, tabungan keluarga ${formatRupiah(TABUNGAN_KELUARGA)} aman, dan ${formatRupiah(SEBULAN.sisaDicelengin)} hasil hemat jadi milikmu.`,
     warna: 'bg-sisih',
   },
 ];
@@ -337,7 +340,7 @@ function LayarTutupPeriode() {
         </div>
         <div className="flex justify-between gap-2 py-1.5 font-bold">
           <dt>Uang dapur</dt>
-          <dd>Cukup 30 hari</dd>
+          <dd>{DAPUR_CUKUP ? `Cukup ${CONTOH_BULAN.hari} hari` : `Kurang ${formatRupiah(SEBULAN.kurangAkhir)}`}</dd>
         </div>
       </dl>
       <Tombol className="mt-auto w-full">Mulai bulan baru</Tombol>

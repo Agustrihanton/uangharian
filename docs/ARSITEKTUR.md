@@ -70,7 +70,7 @@ ui   ->  lib/pengingat  ->  lib/anggaran
 
 Landing page publik ada di `/` (`src/app/page.tsx`, statis; komponen kliennya di `src/app/_landing/`). Hitungan simulasi sebulan di landing (`src/app/_landing/simulasi-bulan.ts`) murni tanpa DOM dan diuji terhadap mesin hitung asli di `tests/ui/simulasi-bulan.test.ts`, supaya angkanya tidak menyimpang dari aplikasi. Aplikasinya satu route `/app/` (satu `app/index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Tombol kembali Android berpindah antar hash. Langkah wizard (periode baru, ubah periode, tutup periode) ikut tercatat sebagai `#layar/langkah` lewat `src/ui/navigasi.ts` (`uang`, `tagihan`, `amplop`, `nabung`, `cek`, dan `sisa` di depan untuk tutup periode), jadi tombol kembali mundur satu langkah tanpa membuang isian. Setiap entri riwayat menyimpan langkah-langkah di belakangnya, supaya stepper bisa melompat mundur lewat riwayat. Langkah di hash yang isian sebelumnya belum lengkap (misalnya setelah halaman dimuat ulang) dikembalikan ke langkah pertama yang belum lengkap; setelah disimpan, hash diganti (bukan ditambah) ke `#hari-ini`. Tab atau jendela lain yang terbuka dimuat ulang lewat `BroadcastChannel` setiap kali data disimpan, dipulihkan, atau dihapus. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
 
-Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam HP (lihat `src/ui/data/waktu.ts`) untuk mencoba hari kedua, jam 19.00, atau hari gajian.
+Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam HP (lihat `src/ui/data/waktu.ts`) untuk mencoba hari kedua, jam pengingat tutup hari (bawaan 21.00), atau hari gajian.
 
 - `lib/anggaran` tidak mengimpor apa pun dari `lib/db`, `lib/pengingat`, React, atau API browser. Semua fungsinya deterministik.
 - Fungsi mesin hitung tidak memanggil `Date.now()`, `new Date()`, atau `crypto`. UI memberikan `hariIni`, `jam`, dan `Meta` (sumber id + waktu).
@@ -78,7 +78,7 @@ Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam 
 
 ## Konvensi
 
-- **Nominal**: bilangan bulat rupiah (`number`, `Number.isSafeInteger`), maksimal Rp1 triliun per nominal. Tidak ada float. Pembagian memakai `Math.floor`.
+- **Nominal**: bilangan bulat rupiah (`number`, `Number.isSafeInteger`), maksimal Rp1 triliun per nominal. Tidak ada float. Pembagian memakai `Math.floor`, kecuali garis rencana yang dibulatkan ke atas (lihat Rumus saldo).
 - **Tanggal**: string `YYYY-MM-DD` (tipe `Tanggal`) dalam tanggal lokal HP. Ambil dengan `tanggalLokal(new Date())`, jangan `toISOString()` karena itu tanggal UTC (di WIB, pukul 00.00 sampai 06.59 akan tercatat sebagai kemarin).
 - **Jam**: string `HH:MM`, ambil dengan `jamLokal(new Date())`.
 - **Waktu record** (`dibuatPada`, `diubahPada`, `dihapusPada`, `ditutupPada`): ISO 8601 dari `new Date().toISOString()`.
@@ -127,19 +127,23 @@ Union berdiskriminasi `jenis`. Semua punya `id`, `periodeId`, `tanggal`, `dibuat
 |---|---|---|
 | `pengeluaran` | `nominal`, `pos` (`{jenis:'harian'}`, `{jenis:'amplop', amplopId}`, `{jenis:'celengan'}`) | Mengurangi pos terkait |
 | `uang-masuk` | `nominal`, `tujuan: 'harian' \| 'celengan'` | Menambah pos harian atau celengan |
-| `tutup-hari` | `pilihan: 'celengin' \| 'tambahan' \| 'konfirmasi'`, `nominalDicelengin` | Memindah sisa jatah ke celengan bila `celengin` |
+| `tutup-hari` | `pilihan: 'celengin' \| 'tambahan' \| 'konfirmasi'`, `nominalDicelengin` | Memindah `bisaDicelengin` (bagian sisa jatah di atas garis rencana) ke celengan bila `celengin` |
 | `transfer-bank` | `nominal` | Celengan: belum ditransfer ke sudah ditransfer |
-| `tutup-periode` | `harianDicelengin`, `harianDibawa`, `amplop: {amplopId, dicelengin, dibawa}[]` | Mengosongkan sisa pos harian/amplop ke celengan atau ke periode baru |
+| `tutup-periode` | `harianDicelengin`, `harianDibawa`, `amplop: {amplopId, dicelengin, dibawa}[]`, opsional `diambil`, `kurangDibawa` | Mengosongkan sisa positif pos harian/amplop ke celengan atau ke periode baru. `diambil` = kekurangan yang ditutup dari celengan, `kurangDibawa` = sisa kekurangan untuk periode baru (BRIEF P13). Record sebelum skema backup 2 tidak punya dua kolom ini, dibaca sebagai 0 |
+| `bawaan-periode` | `kurangHarian`, `amplop: {amplopId, nominal}[]` | Ditulis `tutupPeriode` di periode baru, bertanggal mulai periode, satu per periode. `kurangHarian` mengurangi pos harian awal; `amplop` menambah isi amplop periode ini (BRIEF P14) |
 
 **Ubah** menimpa record dengan id yang sama dan mengisi `diubahPada`. **Hapus** adalah soft delete: record tetap disimpan dengan `dihapusPada`, mesin hitung mengabaikannya. UI riwayat sebaiknya menyaring `dihapusPada`.
 
 ### Rumus saldo
 
-- Pos harian awal = `uangMasuk - totalTagihan - totalAmplop - nabungDiDepan`.
-- Saldo pos harian di awal tanggal D = pos harian awal + jumlah efek semua transaksi aktif periode itu dengan `tanggal < D`.
+- Pos harian awal (`posHarianAwal`) = `uangMasuk - totalTagihan - totalAmplop - nabungDiDepan - kurangHarian`, dengan `kurangHarian` dari record `bawaan-periode` aktif periode itu (0 bila tidak ada).
+- Saldo pos harian di awal tanggal D = pos harian awal + jumlah efek semua transaksi aktif periode itu dengan `tanggal < D`. Efek `bawaan-periode` ke saldo harian 0, karena pengurangnya sudah masuk pos harian awal.
 - Jatah hari D = `floor((saldo awal D + uang masuk pos harian bertanggal D) / sisa hari termasuk D)`, atau 0 bila pembilangnya <= 0.
-- Saldo amplop = nominal amplop periode itu - pengeluaran amplop - yang dipindah saat tutup periode.
-- Celengan berlaku lintas periode: nabung di depan (bertanggal `mulai` periode) + uang masuk ke celengan + celengin tutup hari + celengin tutup periode - pengeluaran dari celengan. Transfer memindah dari "belum" ke "sudah".
+- Garis rencana sesudah hari D (BRIEF P12), `garisRencana` di `saldo.ts`: uang harian yang seharusnya masih ada bila belanja tepat rencana. Dengan s = hari sesudah D sampai akhir periode dan N = jumlah hari periode, G(D) = `ceil(pos harian awal x s / N)` + jumlah `ceil(nominal x s / hari dari k sampai akhir)` untuk tiap uang masuk pos harian bertanggal k <= D (termasuk "Sisa periode lalu"). Pos harian awal di sini adalah `posHarianAwal`, yang sudah dikurangi kekurangan periode lalu. Tiap komponen dibulatkan ke atas dengan pembagian bilangan bulat yang eksak.
+- Yang boleh dicelengin saat hari D ditutup: `bisaDicelengin = max(0, min(sisa jatah D, saldo akhir hari D - G(D)))`. Sisa jatah yang tidak dicelengin tetap di pos harian.
+- Saldo amplop = nominal amplop periode itu + sisa periode lalu (`bawaan-periode.amplop`) - pengeluaran amplop - yang dipindah saat tutup periode.
+- Celengan berlaku lintas periode: nabung di depan (bertanggal `mulai` periode) + uang masuk ke celengan + celengin tutup hari + celengin tutup periode - pengeluaran dari celengan - `diambil` tutup periode. Transfer memindah dari "belum" ke "sudah". `diambil` dicatat sebelum setoran dari record tutup periode yang sama.
+- Tutup periode: kekurangan = `max(0, -sisa harian) + Σ max(0, -sisa amplop)`. Hasil hemat = jumlah `nominalDicelengin` tutup hari aktif periode itu. `diambil = min(kekurangan, hasil hemat, batas linimasa)`, dengan batas linimasa = pengambilan terbesar bertanggal akhir periode yang tidak menaikkan `kekuranganCelengan`. `kurangDibawa = kekurangan - diambil`.
 
 ### IndexedDB (`jatah-harian`, versi 1)
 
@@ -159,6 +163,8 @@ interface Pengaturan {
 ```
 
 Perubahan skema berikutnya: naikkan `VERSI_DB` di `db/koneksi.ts`, tambah langkah baru di `DB_UPGRADES` (jangan ubah langkah lama), naikkan `VERSI_SKEMA` di `db/backup.ts`, dan tambahkan migrasi backup versi lama ke baru sebelum validasi di `parseBackup`.
+
+Skema backup 2 (jenis `bawaan-periode`, kolom `diambil` dan `kurangDibawa`) tidak menaikkan `VERSI_DB`: tidak ada store atau index baru, dan record lama tetap valid karena kolom barunya opsional. `DB_UPGRADES` hanya mengubah struktur store, tidak memigrasi isi record.
 
 ## API publik
 
@@ -194,9 +200,11 @@ Perubahan skema berikutnya: naikkan `VERSI_DB` di `db/koneksi.ts`, tambah langka
 | Fungsi | Keterangan |
 |---|---|
 | `ringkasanPeriode(periode, transaksi, hariIni): RingkasanPeriode` | Data beranda: `status` (`belum-mulai`/`berjalan`/`berakhir`), `sisaHari`, `saldoHarian`, `amplop[]`, `tagihanBelumDibayar`, `jatahHariIni` |
-| `hitungJatahHari(periode, transaksi, tanggal): Hasil<JatahHari>` | `{ jatah, terpakai, sisaJatah, saldoAwalHari, uangMasukHariIni, saldoAkhirHari, sisaHari, saldoHabis, tutupHari }` |
+| `hitungJatahHari(periode, transaksi, tanggal): Hasil<JatahHari>` | `{ jatah, terpakai, sisaJatah, saldoAwalHari, uangMasukHariIni, saldoAkhirHari, bisaDicelengin, sisaHari, saldoHabis, tutupHari }`. `bisaDicelengin` adalah nominal yang dicelengin bila hari itu ditutup (lihat Rumus saldo) |
 | `saldoHarian(periode, transaksi)`, `saldoHarianSebelum(periode, transaksi, tanggal)` | Saldo pos harian |
-| `saldoAmplop(periode, transaksi): SaldoAmplop[]` | `{ amplopId, nama, nominal, terpakai, dipindah, sisa }` |
+| `posHarianAwal(periode, transaksi)` | Alokasi pos harian dikurangi kekurangan periode lalu yang dibawa |
+| `garisRencana(periode, transaksi, tanggal): number` | Garis rencana sesudah `tanggal` (BRIEF P12) |
+| `saldoAmplop(periode, transaksi): SaldoAmplop[]` | `{ amplopId, nama, nominal, sisaPeriodeLalu, terpakai, dipindah, sisa }` |
 | `transaksiAktif(list)`, `transaksiPeriode(list, periodeId)` | Saring yang tidak terhapus |
 
 `saldoHabis: true` berarti tampilkan pesan "saldo pos harian habis", bukan angka jatah. `sisaJatah` boleh minus (hari ini melebihi jatah).
@@ -214,11 +222,14 @@ Perubahan skema berikutnya: naikkan `VERSI_DB` di `db/koneksi.ts`, tambah langka
 
 | Fungsi | Keterangan |
 |---|---|
-| `hariBelumDitutup(periode, transaksi, hariIni, jam): Tanggal[]` | Hari lalu (maksimal 7 ke belakang, dan sesudah hari terakhir yang sudah ditutup) yang belum ditutup, ditambah hari ini bila `jam >= '19:00'`. Urut dari terlama |
-| `harusTanyaTutupHari(periode, transaksi, hariIni, jam): boolean` | Tampilkan dialog tutup hari saat aplikasi dibuka |
-| `tutupHari(data, { periodeId, tanggal, pilihan }, hariIni, meta)` | `Hasil<TransaksiTutupHari>`. Bila `hitungJatahHari(...).sisaJatah > 0`, hari ini harus `celengin` dan hari yang sudah lewat boleh `celengin`/`tambahan`; selain itu `konfirmasi`. Harus berurutan dari hari terlama; hari sebelum hari terakhir yang sudah ditutup ditolak. Id record tetap `idTutupHari(periodeId, tanggal)` supaya dua tab tidak menutup dua kali. Tombol manual boleh menutup hari ini kapan saja |
+| `hariBelumDitutup(periode, transaksi, hariIni, jam, jamTanya): Tanggal[]` | Hari lalu (maksimal 7 ke belakang, dan sesudah hari terakhir yang sudah ditutup) yang belum ditutup, ditambah hari ini bila `jam >= jamTanya`. UI mengisi `jamTanya` dengan `pengaturan.jamPengingat` (bawaan `'21:00'`), dan `'00:00'` untuk tombol manual. `jamTanya` tidak valid menghasilkan `[]`. Urut dari terlama |
+| `harusTanyaTutupHari(periode, transaksi, hariIni, jam, jamTanya): boolean` | Tampilkan dialog tutup hari saat aplikasi dibuka |
+| `tutupHari(data, { periodeId, tanggal, pilihan }, hariIni, meta)` | `Hasil<TransaksiTutupHari>`. Dengan `j = hitungJatahHari(...)`: bila `j.sisaJatah <= 0` hanya `konfirmasi`. Bila positif, hari ini harus `celengin` saat `j.bisaDicelengin > 0` dan `tambahan` (nominal 0) saat `bisaDicelengin = 0`; hari yang sudah lewat boleh `tambahan`, atau `celengin` bila `bisaDicelengin > 0`. `celengin` menyimpan `nominalDicelengin = bisaDicelengin`. Harus berurutan dari hari terlama; hari sebelum hari terakhir yang sudah ditutup ditolak. Id record tetap `idTutupHari(periodeId, tanggal)` supaya dua tab tidak menutup dua kali. Tombol manual boleh menutup hari ini kapan saja |
+| `batalTutupHari(data, { periodeId, tanggal }, hariIni, waktu)` | `Hasil<TransaksiTutupHari>`: record yang sama dengan `dihapusPada` (soft delete). Hanya tutup hari terakhir di periode aktif (`HARI_SUDAH_DITUTUP` untuk hari sebelumnya, `TRANSAKSI_TIDAK_DITEMUKAN` bila belum ditutup), paling lama 7 hari lalu (`HARI_TERLALU_LAMA`), dan ditolak bila celengan jadi minus di titik mana pun pada linimasa (`SALDO_CELENGAN_KURANG`, misalnya celenginnya sudah ditransfer). Menutup ulang tanggal itu menulis record ber-id sama tanpa `dihapusPada` |
+| `tutupHariTerakhir(periode, transaksi): TransaksiTutupHari \| null` | Record tutup hari aktif dengan tanggal paling akhir |
+| `sesuaikanTutupHari(data, pengeluaran, waktu): TransaksiTutupHari \| null` | Panggil sesudah `catatPengeluaran`/`ubahPengeluaran` berhasil. Bila belanja uang harian untuk tanggal tutup hari terakhir bertambah dan `nominalDicelengin > 0`, mengembalikan record tutup hari dengan `nominalDicelengin = min(lama, bisaDicelengin sesudah belanja)`, pilihan menyesuaikan, dan `diubahPada`. Simpan bersama pengeluarannya lewat `simpanData`. `null` bila tidak ada yang berubah atau bila pengurangan membuat celengan minus |
 
-Konstanta: `JAM_TANYA_TUTUP_HARI = '19:00'`, `BATAS_HARI_KE_BELAKANG = 7`.
+Konstanta: `BATAS_HARI_KE_BELAKANG = 7`. Jam tanya tutup hari tidak lagi konstanta; nilainya `pengaturan.jamPengingat`.
 
 **Celengan**
 
@@ -235,9 +246,10 @@ Konstanta: `JAM_TANYA_TUTUP_HARI = '19:00'`, `BATAS_HARI_KE_BELAKANG = 7`.
 | Fungsi | Keterangan |
 |---|---|
 | `perluTutupPeriode(periode, hariIni): boolean` | Periode aktif dan tanggal gajian sudah tiba |
-| `ringkasanTutupPeriode(periode, transaksi, hariIni)` | `{ bisaDitutup, sisaHarian, amplop[] }` untuk form tutup periode |
-| `tutupPeriode(data, periodeId, { harianDicelengin, amplopDicelengin: { [amplopId]: nominal } }, inputPeriodeBaru, hariIni, meta)` | `Hasil<{ periodeLama, periodeBaru, alokasiBaru, transaksi }>`. Simpan semuanya sekaligus dengan `simpanData` |
-| `ubahPeriode(data, periodeId, inputUbah, meta)` | Ubah susunan periode aktif (uang masuk, tanggal, tagihan, amplop, nabung). Baris lama membawa `id` supaya pengeluaran amplop dan tanda sudah dibayar tetap tersambung. `Hasil<{ periode, alokasi, transaksi }>`; `transaksi` berisi uang masuk "Sisa periode lalu" yang pindah ke tanggal mulai baru. Ditolak bila ada catatan di luar rentang baru, amplop yang dihapus sudah dipakai (`AMPLOP_SUDAH_DIPAKAI`), atau nabung dikurangi melebihi isi celengan |
+| `ringkasanTutupPeriode(data, periode, hariIni)` | `{ bisaDitutup, sisaHarian, amplop[], kekurangan, hasilHemat, diambil, kurangDibawa }` untuk form tutup periode. Butuh semua periode karena batas `diambil` memakai linimasa celengan |
+| `tutupPeriode(data, periodeId, { harianDicelengin, amplopDicelengin: { [amplopId]: nominal } }, inputPeriodeBaru, hariIni, meta)` | `Hasil<{ periodeLama, periodeBaru, alokasiBaru, transaksi }>`. `transaksi` berurutan: `tutup-periode` (dengan `diambil`, `kurangDibawa`), `uang-masuk` "Sisa periode lalu" bila ada yang masuk uang harian, lalu `bawaan-periode` (selalu ditulis, juga saat kosong). Simpan semuanya sekaligus dengan `simpanData` |
+| `cocokkanAmplop(nama, amplopBaru)` | Amplop periode baru yang menerima sisa amplop lama: nama sama sesudah `trim()` dan `toLowerCase()`, yang pertama cocok |
+| `ubahPeriode(data, periodeId, inputUbah, meta)` | Ubah susunan periode aktif (uang masuk, tanggal, tagihan, amplop, nabung). Baris lama membawa `id` supaya pengeluaran amplop dan tanda sudah dibayar tetap tersambung. `Hasil<{ periode, alokasi, transaksi }>`; `transaksi` berisi uang masuk "Sisa periode lalu" dan record `bawaan-periode` yang pindah ke tanggal mulai baru. Ditolak bila ada catatan di luar rentang baru, amplop yang dihapus sudah dipakai atau berisi sisa periode lalu (`AMPLOP_SUDAH_DIPAKAI`), atau nabung dikurangi melebihi isi celengan |
 
 **Pengingat backup**: `perluPengingatBackup(backupTerakhir, mulaiPakai, hariIni): boolean` (lebih dari 14 hari).
 
@@ -261,7 +273,7 @@ Semua fungsi async dan hanya berjalan di browser (client component).
 | `hapusSemuaData()` | Kosongkan periode, transaksi, dan pengaturan dalam satu transaksi DB. UI wajib konfirmasi dulu |
 | `tutupDb()` | Menutup koneksi (dipakai test) |
 
-Format file backup: `{ app: 'jatah-harian', versiSkema: 1, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`.
+Format file backup: `{ app: 'jatah-harian', versiSkema: 2, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`. `parseBackup` menerima skema 1 dan 2. File skema 1 dibaca apa adanya (tidak punya `bawaan-periode` maupun kolom `diambil`/`kurangDibawa`); `bawaan-periode` di file skema 1 ditolak. Hasil baca selalu berlabel skema 2. File skema 3 ke atas ditolak dengan pesan "perbarui aplikasi". Satu periode hanya boleh punya satu `bawaan-periode` aktif, dan `amplopId`-nya harus ada di periodenya.
 
 ### `@/lib/pengingat/ics`
 
@@ -287,18 +299,18 @@ const jam = jamLokal(sekarang);
 
 await siapkanPenyimpanan(hariIni);
 const data = await muatData();
+const pengaturan = await ambilPengaturan();
 const periode = data.periode.find((p) => p.status === 'aktif');
 if (!periode) { /* tampilkan form periode pertama */ }
 else {
   const ringkasan = ringkasanPeriode(periode, data.transaksi, hariIni);
   if (perluTutupPeriode(periode, hariIni)) { /* minta tutup periode */ }
-  if (harusTanyaTutupHari(periode, data.transaksi, hariIni, jam)) {
-    const daftar = hariBelumDitutup(periode, data.transaksi, hariIni, jam); // tanya satu per satu, urut
+  if (harusTanyaTutupHari(periode, data.transaksi, hariIni, jam, pengaturan.jamPengingat)) {
+    const daftar = hariBelumDitutup(periode, data.transaksi, hariIni, jam, pengaturan.jamPengingat); // tanya satu per satu, urut
   }
 }
 const celengan = saldoCelengan(data.periode, data.transaksi);
 const ingatTransfer = perluPengingatTransfer(celengan, hariIni);
-const pengaturan = await ambilPengaturan();
 const ingatBackup = perluPengingatBackup(pengaturan.backupTerakhir, pengaturan.mulaiPakai, hariIni);
 ```
 
@@ -324,11 +336,16 @@ else await simpanPeriode(hasil.nilai.periode);
 
 ```ts
 const catat = catatPengeluaran(data, { periodeId: periode.id, tanggal: hariIni, nominal: 70_000, pos: { jenis: 'harian' } }, hariIni, meta);
-if (catat.ok) await simpanTransaksi(catat.nilai);
+if (catat.ok) {
+  // Hari itu sudah ditutup dengan celengin: belanjanya lebih dulu mengurangi celengin (BRIEF P15).
+  const tutup = sesuaikanTutupHari(data, catat.nilai, meta.waktu);
+  await simpanData({ transaksi: tutup ? [catat.nilai, tutup] : [catat.nilai] });
+}
 
 const ubah = ubahPengeluaran(data, id, { tanggal: hariIni, nominal: 40_000, pos: { jenis: 'harian' } }, hariIni, new Date().toISOString());
+// ubah: sama dengan catat, termasuk sesuaikanTutupHari
 const hapus = hapusPengeluaran(data, id, new Date().toISOString());
-// keduanya: if (x.ok) await simpanTransaksi(x.nilai);
+// hapus: if (hapus.ok) await simpanTransaksi(hapus.nilai); celengin tidak naik lagi
 ```
 
 Setelah menyimpan, muat ulang `data` (atau perbarui state lokal dengan record yang sama) lalu hitung ulang ringkasan.
@@ -337,17 +354,24 @@ Setelah menyimpan, muat ulang `data` (atau perbarui state lokal dengan record ya
 
 ```ts
 const jatah = hitungJatahHari(periode, data.transaksi, tanggal);
-// jatah.nilai.sisaJatah > 0 dan tanggal === hariIni: hanya "Celengin Rp X"
-// jatah.nilai.sisaJatah > 0 untuk hari yang sudah lewat: "Jadi tambahan hari berikutnya" atau "Celengin Rp X"
+// sisaJatah > 0, bisaDicelengin > 0, tanggal === hariIni: hanya "Celengin Rp bisaDicelengin"
+// sisaJatah > 0, bisaDicelengin = 0, tanggal === hariIni: hanya "Tutup hari" (pilihan 'tambahan', nominal 0)
+// sisaJatah > 0 untuk hari yang sudah lewat: "Jadi tambahan hari berikutnya", ditambah "Celengin Rp X" bila bisaDicelengin > 0
+// bisaDicelengin < sisaJatah: tampilkan alasannya, selisihnya menutup belanja lebih sebelumnya
 // selain itu: hanya tombol konfirmasi
 const hasil = tutupHari(data, { periodeId: periode.id, tanggal, pilihan: 'celengin' }, hariIni, meta);
 if (hasil.ok) await simpanTransaksi(hasil.nilai);
+
+// "Buka lagi" untuk tutup hari terakhir (hari ini atau kemarin di UI):
+const terakhir = tutupHariTerakhir(periode, data.transaksi);
+const batal = terakhir && batalTutupHari(data, { periodeId: periode.id, tanggal: terakhir.tanggal }, hariIni, new Date().toISOString());
+if (batal?.ok) await simpanTransaksi(batal.nilai);
 ```
 
 ### Tutup periode
 
 ```ts
-const r = ringkasanTutupPeriode(periode, data.transaksi, hariIni);
+const r = ringkasanTutupPeriode(data, periode, hariIni); // r.kekurangan, r.diambil, r.kurangDibawa untuk layar
 const inputBaru = { ...salinSusunan(periode), mulai: periode.gajianBerikutnya, gajianBerikutnya: '2027-01-31', uangMasuk: 3_000_000 };
 const hasil = tutupPeriode(data, periode.id, { harianDicelengin: 200_000, amplopDicelengin: { [amplopId]: 50_000 } }, inputBaru, hariIni, meta);
 if (hasil.ok) {
@@ -379,25 +403,41 @@ Aturan BRIEF yang ambigu, beserta tafsiran yang dipakai. Semua bisa diubah di sa
 
 1. **Uang masuk tambahan ke pos harian menaikkan jatah hari itu juga.** Jatah = floor((saldo awal hari + uang masuk pos harian hari itu) / sisa hari). Pengeluaran tetap tidak menghitung ulang jatah. (`jatah.ts`)
 2. **Hari yang tidak ditutup dianggap "jadi tambahan" tanpa record.** Saldo sisa otomatis tetap di pos harian, jadi aturan "lebih dari 7 hari otomatis tambahan" berlaku tanpa menulis apa pun. Hari lebih dari 7 hari lalu tidak bisa ditutup lagi. (`tutup-hari.ts`)
-3. **Nominal celengin disimpan di record tutup hari.** Bila pengeluaran hari itu diubah kemudian, nominal celengin tidak ikut berubah. Celengin tidak pernah membuat pos harian minus karena sisa jatah <= saldo akhir hari.
+3. **Nominal celengin disimpan di record tutup hari.** Nominal itu hanya berubah lewat `sesuaikanTutupHari` (butir 22): belanja uang harian yang bertambah untuk tutup hari terakhir menurunkannya, tidak pernah menaikkannya. Menghapus atau menurunkan catatan tidak menaikkan celengin; uangnya tetap di pos harian. Celengin tidak pernah membuat pos harian minus karena `bisaDicelengin <= saldo akhir hari - garis rencana`.
 4. **Hari ditutup berurutan dari yang terlama**, supaya jatah hari yang sudah ditutup tidak berubah karena penutupan hari sebelumnya. Hari sebelum hari terakhir yang sudah ditutup (misalnya setelah tanggal mulai dimundurkan) otomatis jadi tambahan.
 5. **Pengeluaran dari celengan** mengambil saldo "belum ditransfer" lebih dulu, sisanya dari "sudah ditransfer". Ditolak bila celengan jadi minus di titik mana pun pada linimasa, bukan hanya di saldo akhir. (`celengan.ts`)
 6. **Saldo pos harian dan amplop boleh minus.** Pengeluaran dicatat apa adanya; UI memberi peringatan. Transfer ke bank ditolak bila melebihi saldo belum ditransfer.
 7. **Pengingat transfer saat belum pernah transfer** memakai tanggal setoran celengan pertama sebagai acuan 7 hari.
-8. **Tutup periode**: sisa positif pos harian dan amplop yang tidak dicelengin dibawa ke pos harian periode baru sebagai `uang-masuk` bercatatan "Sisa periode lalu". Uang tidak hilang diam-diam. Sisa minus tidak dibawa dan tidak dicelengin.
+8. **Tutup periode** (BRIEF P13, P14). Tidak ada sisa, positif maupun minus, yang hilang diam-diam. (`tutup-periode.ts`)
+   - Kekurangan pos harian dan amplop ditutup dari hasil hemat periode itu lewat `diambil` di record tutup periode, bertanggal akhir periode. Mutasinya dicatat sebelum setoran sisa dari record yang sama, jadi `diambil` tidak bergantung pada berapa sisa yang dicelengin, dan layar bisa menampilkannya sebelum pengguna mengisi apa pun.
+   - Batas linimasa dicari dengan pencarian biner atas `kekuranganCelengan` (sekitar 40 langkah untuk nominal maksimal, satu langkah bila hasil hemat masih utuh). Pengambilan bisa memakai saldo "sudah ditransfer" bila hasil hemat sudah ditransfer di dalam periode. Hasil hemat yang ditransfer di hari gajian membuat `diambil` 0, karena transfer itu jadi melebihi uang di rumah.
+   - Rumusnya dibatasi hasil hemat dan linimasa, bukan per kantong. Bila hasil hemat sudah dipakai lewat pengeluaran dari celengan sementara nabung di depan masih ada, nabung di depan bisa ikut menutup kekurangan. Pemisahan per kantong menunggu fitur celengan dua kantong.
+   - Sisa kekurangan disimpan sebagai `kurangHarian` di record `bawaan-periode` periode baru dan dipotong dari pos harian awal, bukan dicatat sebagai pengeluaran. Jatah hari pertama turun, `terpakai` tetap 0, dan pengurangnya tidak bisa diubah atau dihapus dari riwayat belanja.
+   - Sisa positif uang harian yang tidak dicelengin tetap dibawa sebagai `uang-masuk` "Sisa periode lalu". Sisa positif amplop pindah ke amplop bernama sama lewat `bawaan-periode.amplop`. `salinSusunan` dan `buatPeriode` selalu membuat id amplop baru, jadi pencocokannya lewat nama (`cocokkanAmplop`: `trim()` dan `toLowerCase()`, amplop pertama yang cocok). Beberapa amplop lama yang cocok ke amplop baru yang sama dijumlahkan. Sisa amplop yang tidak punya pasangan masuk uang harian.
+   - Saldo periode lama tetap minus di riwayat; penutupnya tercatat di record tutup periode. Periode yang ditutup sebelum aturan ini tidak dihitung ulang.
 9. **Periode hanya bisa ditutup mulai tanggal gajian**, dan periode baru paling cepat mulai tanggal itu (tidak boleh bertumpuk). Gajian yang cair lebih awal (pertanyaan terbuka di BRIEF) belum didukung.
 10. **Jumlah hari amplop per hari** dihitung murni dari kalender, tanpa libur nasional atau libur sekolah.
 11. **Pengingat backup sebelum backup pertama** memakai `mulaiPakai` (tanggal pertama `siapkanPenyimpanan` dipanggil) sebagai acuan 14 hari.
 12. **Transfer ke bank** menempel ke periode aktif (atau periode terbaru) dan boleh bertanggal di luar rentang periodenya, karena celengan lintas periode.
 13. **Periode yang sudah ditutup bersifat baca saja**: catat, ubah, hapus, dan tutup hari ditolak dengan `PERIODE_DITUTUP`.
 15. **Satu periode paling lama 366 hari** (`MAKS_HARI_PERIODE`), untuk menangkap salah ketik tahun dan menjaga hitungan per hari tetap ringan.
-16. **Id record tutup hari, tutup periode, periode lanjutan, dan sisa periode lalu bersifat tetap** (turunan id periode dan tanggal). Dua tab yang melakukan aksi yang sama menulis record yang sama, bukan duplikat.
+16. **Id record tutup hari, tutup periode, periode lanjutan, sisa periode lalu, dan bawaan periode bersifat tetap** (turunan id periode dan tanggal). Dua tab yang melakukan aksi yang sama menulis record yang sama, bukan duplikat. `bawaan-periode` selalu ditulis, juga saat kosong, supaya isi bawaan dari tab lain (yang memakai id amplop berbeda) ikut tertimpa.
 14. **Sisa pembulatan** floor terkumpul di hari terakhir periode karena sisa hari = 1 dan jatahnya = seluruh saldo.
-17. **Sisa positif hari ini hanya bisa dicelengin** (BRIEF P10), supaya sisa terkumpul terpisah dan jatah besok tidak terasa "bertambah". `tambahan` hanya untuk hari yang sudah lewat, karena belanja hari itu mungkin ada yang lupa dicatat. Menunda tutup hari ini lewat "Nanti saja" membuatnya ditanyakan besok sebagai hari lewat. (`tutup-hari.ts`)
+17. **Surplus hari ini hanya bisa dicelengin** (BRIEF P10, dibatasi P12), supaya sisa terkumpul terpisah dan jatah besok tidak terasa "bertambah". Bila hari ini punya sisa jatah tetapi `bisaDicelengin = 0`, hari ditutup sebagai `tambahan` dengan nominal 0: sisa itu menutup belanja lebih sebelumnya. `tambahan` tetap boleh untuk hari yang sudah lewat, karena belanja hari itu mungkin ada yang lupa dicatat. Menunda tutup hari ini lewat "Nanti saja" membuatnya ditanyakan besok sebagai hari lewat. (`tutup-hari.ts`)
+18. **Garis rencana dibulatkan ke atas per komponen** (BRIEF P12): pos harian awal dan tiap uang masuk pos harian masing-masing `ceil`, supaya celengin tidak mengambil uang yang masih direncanakan. Uang masuk bertanggal k dibagi ke hari k sampai akhir periode, karena uang masuk menaikkan jatah hari k itu sendiri (butir 1). Uang masuk ke celengan dan tutup periode tidak ikut garis. (`saldo.ts`)
+19. **Sisa pembulatan floor bisa ikut dicelengin beberapa rupiah.** Jatah = floor, garis = ceil, dan sisa bagi pos harian (paling banyak N - 1 rupiah) menumpuk di hari-hari akhir. Contoh: pos harian 1.480.000 selama 30 hari dengan belanja rata 49.333 per hari menyisakan 10 rupiah; mulai hari ke-21 jatah jadi 49.334, dan 1 rupiah per hari di hari ke-21 sampai 29 ikut dicelengin (total 9 rupiah). Kriteria kartu T-530 meminta 0, tetapi mengubah rumus garis untuk itu menggeser angka kriteria lain (hari ke-7 jadi 30.131, bukan 30.133); test mengunci 9. (`tests/anggaran/celengin-surplus.test.ts`)
+20. **Pertanyaan tutup hari otomatis mengikuti jam pengingat** (BRIEF P15): `hariBelumDitutup` dan `harusTanyaTutupHari` menerima `jamTanya`, diisi `pengaturan.jamPengingat` (bawaan 21.00). Mengubah jam di layar Atur sekaligus mengubah jam pertanyaan dan jam acara kalender yang diunduh berikutnya. Tombol "Tutup hari" manual memakai `'00:00'`, jadi boleh kapan saja.
+21. **Buka lagi tutup hari** (BRIEF P15) hanya untuk tutup hari terakhir dalam 7 hari, lewat soft delete; hari sebelumnya tidak bisa dibuka karena jatah hari-hari sesudahnya sudah dikunci. Ditolak bila celengan jadi minus di linimasa. UI menawarkan "Buka lagi" hanya untuk hari ini atau kemarin, lalu menunda pertanyaan otomatis untuk sisa hari itu supaya lembar tutup hari tidak langsung muncul lagi. (`tutup-hari.ts`, `ui/layar/beranda.tsx`)
+22. **Belanja sesudah tutup hari** (BRIEF P15): hanya catatan uang harian yang bertambah untuk tanggal tutup hari terakhir dengan `nominalDicelengin > 0`. Celengin baru = `min(lama, bisaDicelengin sesudah belanja)`, jadi belanja kecil hanya mengurangi celengin sebesar belanjanya dan jatah besok tetap; belanja yang melebihi celengin membuat celengin 0 dan sisanya tersebar ke hari berikutnya. Pilihan record ikut menyesuaikan (`celengin` bila masih > 0, `tambahan` bila sisa jatah masih positif, selain itu `konfirmasi`) supaya tetap lolos validasi backup. Bila pengurangan membuat celengan minus (misalnya sudah ditransfer), record tidak diubah dan kelebihan tersebar seperti sebelum P15. (`tutup-hari.ts`, `ui/lembar/catat.tsx`)
 
 ## Keterbatasan yang diketahui
 
-- Hanya pengeluaran yang bisa diubah dan dihapus. Uang masuk tambahan, tutup hari, dan transfer belum punya fungsi koreksi.
+- Hanya pengeluaran yang bisa diubah dan dihapus. Uang masuk tambahan dan transfer belum punya fungsi koreksi; tutup hari hanya bisa dibuka lagi untuk tutup hari terakhir (butir 21).
+- P12 mengecilkan hasil hemat palsu tetapi belum menutup kekurangan pos harian. Contoh pasar kartu T-527 (pasar 200.000 tiap hari ke-1, 8, 15, 22, 29, belanja lain 19.200, total tepat 1.480.000) kini mencelengin 120.533 (sebelumnya 298.684), tetapi pos harian akhir masih -120.533 dan jatah hari ke-30 = 0. Kekurangan itu baru ditutup dari hasil hemat saat tutup periode (BRIEF P13), jadi selama periode berjalan layar celengan masih menampilkan hasil hemat yang nanti diambil lagi.
+- Record tutup hari yang disimpan dengan aturan lama (sebelum P12) tidak dihitung ulang.
+- Dua tab dengan data basi: tab yang belum memuat ulang bisa menulis ulang record tutup hari lewat `sesuaikanTutupHari` sesudah tab lain membukanya lagi, sehingga hari itu tertutup lagi. Kemungkinannya kecil (satu pengguna, `BroadcastChannel`, dan muat ulang saat tab terlihat).
 - Ikon di manifest masih placeholder (lihat DESIGN.md), bukan logo final.
-- Uang masuk tambahan memakai langkah konfirmasi, dan tombol transfer serta tutup hari menyebut nominalnya, karena record-record itu belum bisa dikoreksi.
+- Uang masuk tambahan memakai langkah konfirmasi, dan tombol transfer serta tutup hari menyebut nominalnya, karena record-record itu belum bisa dikoreksi (tutup hari hanya bisa dibuka lagi yang terakhir).
+- Dua tab yang menutup periode yang sama dengan isian berbeda: bila tab yang menyimpan terakhir tidak membawa sisa ke uang harian, uang masuk "Sisa periode lalu" dari tab pertama tetap ada. `bawaan-periode` tidak kena masalah ini karena selalu ditulis.
+- Beranda hari pertama periode baru belum menjelaskan kenapa jatahnya lebih kecil bila ada kekurangan yang dibawa. Penjelasannya hanya ada di layar tutup periode dan di ringkasan ubah periode ("Dikurangi belanja lebih periode lalu").
 - Service worker precache semua file `out/` dan melayani cache dulu. Payload RSC Next 16 untuk navigasi klien belum diuji offline; navigasi penuh (`index.html`) sudah dilayani dari cache.

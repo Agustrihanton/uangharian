@@ -12,21 +12,26 @@ import {
 import { useData } from '../data/penyedia-data';
 import { bulanDepan, formatTanggal } from '../format';
 import { apakahLangkahIsi, batasLangkah, galatSemuaLangkah, isiAwal, isiDariPeriode, keInput, type IsiForm } from '../isi-periode';
-import { JUDUL_LAYAR, KOLOM, TOMBOL_TEKS } from '../komponen/gaya';
+import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM, TOMBOL_TEKS } from '../komponen/gaya';
 import { InputRupiah } from '../komponen/input-rupiah';
+import { KotakStatus } from '../komponen/kotak-status';
 import { BilahLangkah, KerangkaWizard } from '../komponen/wizard';
 import { gantiLayar, useLangkah } from '../navigasi';
-import { pratinjauTutupPeriode, type Pratinjau } from '../pratinjau';
+import { pratinjauTutupPeriode, teksKekurangan, type Pratinjau } from '../pratinjau';
 import { TautanKembali } from './keadaan';
 import { FormPeriode, labelLangkah, RingkasanAlokasi } from './periode-form';
 
 const LANGKAH = ['sisa', 'uang', 'tagihan', 'amplop', 'nabung', 'cek'] as const;
 const ALUR = 'Tutup periode dan mulai baru';
 
-/** Akhir periode: sisihkan sisa ke celengan, lalu atur periode baru. Semua tersimpan sekaligus. */
+/**
+ * Akhir periode: tunjukkan belanja lebih yang ditanggung hasil hemat, sisihkan sisa ke celengan, lalu atur
+ * periode baru. Semua tersimpan sekaligus.
+ */
 export function LayarTutupPeriode({ periode }: { periode: Periode }) {
   const d = useData();
-  const ringkasan = ringkasanTutupPeriode(periode, d.data.transaksi, d.hariIni);
+  const ringkasan = ringkasanTutupPeriode(d.data, periode, d.hariIni);
+  const kekurangan = teksKekurangan(ringkasan);
   const [harian, setHarian] = useState<number | null>(() => Math.max(ringkasan.sisaHarian, 0));
   const [amplop, setAmplop] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(ringkasan.amplop.map((a) => [a.amplopId, Math.max(a.sisa, 0)])),
@@ -48,7 +53,16 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
 
   const sisaPositif = [
     ...(ringkasan.sisaHarian > 0
-      ? [{ kunci: 'harian', nama: 'Uang harian', sisa: ringkasan.sisaHarian, nilai: harian, ubah: (v: number | null) => setHarian(v) }]
+      ? [
+          {
+            kunci: 'harian',
+            nama: 'Uang harian',
+            sisa: ringkasan.sisaHarian,
+            nilai: harian,
+            ubah: (v: number | null) => setHarian(v),
+            tujuan: 'Dibawa ke uang harian periode baru',
+          },
+        ]
       : []),
     ...ringkasan.amplop
       .filter((a) => a.sisa > 0)
@@ -58,6 +72,7 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
         sisa: a.sisa,
         nilai: amplop[a.amplopId] ?? null,
         ubah: (v: number | null) => setAmplop((x) => ({ ...x, [a.amplopId]: v })),
+        tujuan: `Pindah ke amplop ${a.nama} periode baru`,
       })),
   ];
   const kelebihan = sisaPositif.find((s) => (s.nilai ?? 0) > s.sisa);
@@ -105,6 +120,8 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
   const atas = <TautanKembali label="Batal" />;
 
   if (langkah === 'cek' && hasilInput.ok && pratinjau.ok) {
+    const rincian = pratinjau.tutup;
+    const adaRincian = rincian !== undefined && (rincian.kekurangan > 0 || rincian.amplop.length > 0);
     return (
       <RingkasanAlokasi
         atas={atas}
@@ -117,6 +134,43 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
         alokasi={pratinjau.alokasi}
         jatahAwal={pratinjau.jatahAwal}
         sisaDibawa={pratinjau.sisaDibawa}
+        kurangDibawa={pratinjau.kurangDibawa}
+        tambahan={
+          adaRincian ? (
+            <section className="mt-8" aria-labelledby="judul-dari-periode-lalu">
+              <h2 id="judul-dari-periode-lalu" className={JUDUL_BAGIAN}>
+                Dari periode lalu
+              </h2>
+              {kekurangan.length > 0 ? (
+                <KotakStatus jenis="lebih" className="mt-3">
+                  {kekurangan.map((teks, i) => (
+                    <p key={i}>{teks}</p>
+                  ))}
+                  {rincian.kurangDibawa > 0 ? (
+                    <p className="mt-1">
+                      Karena itu jatah per hari {formatRupiah(pratinjau.jatahAwal)}, bukan {formatRupiah(rincian.jatahTanpaKurang)}.
+                    </p>
+                  ) : null}
+                </KotakStatus>
+              ) : null}
+              {rincian.amplop.length > 0 ? (
+                <ul className="garis-nota mt-3">
+                  {rincian.amplop.map((a, i) => (
+                    <li key={i} className="flex items-baseline justify-between gap-4 py-3">
+                      <span className="min-w-0 break-words">
+                        Sisa {a.nama}
+                        <span className={`block ${KETERANGAN}`}>
+                          {a.keAmplop ? `Pindah ke amplop ${a.keAmplop}` : 'Masuk uang harian, amplopnya tidak ada lagi'}
+                        </span>
+                      </span>
+                      <span className="angka shrink-0">{formatRupiah(a.dibawa)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          ) : null
+        }
         galat={galat}
         menyimpan={menyimpan}
         labelSimpan="Tutup periode lama dan mulai"
@@ -172,12 +226,20 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
         />
       }
     >
+      {kekurangan.length > 0 ? (
+        <KotakStatus jenis="lebih" className="mt-6">
+          {kekurangan.map((teks, i) => (
+            <p key={i}>{teks}</p>
+          ))}
+        </KotakStatus>
+      ) : null}
       {sisaPositif.length === 0 ? (
         <p className="mt-6">Tidak ada sisa uang harian atau amplop. Lanjut atur uang gajian yang baru.</p>
       ) : (
         <>
           <p className="mt-6">
-            Berapa yang mau dicelengin? Yang tidak dicelengin dibawa ke uang harian periode baru, jadi tidak ada yang hilang.
+            Berapa yang mau dicelengin? Sisa uang harian yang tidak dicelengin masuk uang harian periode baru. Sisa amplop pindah ke
+            amplop yang sama, jadi tidak ada yang hilang.
           </p>
           <ul className="garis-nota mt-4">
             {sisaPositif.map((s) => (
@@ -194,7 +256,7 @@ export function LayarTutupPeriode({ periode }: { periode: Periode }) {
                     onUbah={s.ubah}
                     keterangan={
                       (s.nilai ?? 0) <= s.sisa
-                        ? `Dibawa ke periode baru: ${formatRupiah(s.sisa - (s.nilai ?? 0))}`
+                        ? `${s.tujuan}: ${formatRupiah(s.sisa - (s.nilai ?? 0))}`
                         : `Paling banyak ${formatRupiah(s.sisa)}.`
                     }
                   />
