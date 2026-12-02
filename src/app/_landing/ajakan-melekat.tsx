@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 /**
  * Bilah ajakan di bawah layar HP. Muncul setelah tombol di bagian atas terlewat, dan sembunyi lagi saat
- * ajakan lain (ringkasan simulasi, ajakan penutup) atau footer terlihat, supaya tidak ada dua tombol yang sama di satu layar.
+ * ajakan penutup atau footer terlihat, supaya tidak ada dua tombol yang sama di satu layar.
  */
 export function AjakanMelekat({ href, atas, sembunyiDi }: { href: string; atas: string; sembunyiDi: readonly string[] }) {
   const [tampil, setTampil] = useState(false);

@@ -10,7 +10,6 @@ import { CeritaSehari } from './_landing/cerita-sehari';
 import { LabelSeksi, LangitMalam, Stabilo } from './_landing/hias';
 import { Simulasi } from './_landing/simulasi';
 import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from './seo';
-import { PUSTAKA } from './sumber/pustaka';
 
 const JUDUL = `${NAMA_PRODUK}: hari ini boleh belanja berapa?`;
 
@@ -371,39 +370,19 @@ export default function HalamanUtama() {
             <p className="mt-4 text-sm text-malam-redup">Tanpa daftar. Catatannya bisa dihapus kapan saja dari menu Atur.</p>
           </div>
         </section>
-
-        <section id="pustaka" className={`${LEBAR} scroll-mt-4 pt-16`} aria-labelledby="judul-pustaka">
-          <h2 id="judul-pustaka" className="font-judul text-xl font-semibold">
-            Daftar pustaka
-          </h2>
-          <p className="mt-2 max-w-176 text-sm leading-relaxed text-redup">
-            Cara kerja Uang Harian disusun dari penelitian ekonomi perilaku berikut. Penelitiannya menguji prinsipnya, bukan
-            aplikasi ini.{' '}
-            <a href="/sumber/" className={`font-semibold text-tinta ${TAUTAN}`}>
-              Baca ringkasan temuannya
-            </a>
-            .
-          </p>
-          <ol className="mt-5 grid gap-x-10 gap-y-2.5 text-sm leading-relaxed text-redup md:grid-cols-2">
-            {PUSTAKA.map((p) => (
-              <li key={p} className="pl-6 -indent-6">
-                {p}
-              </li>
-            ))}
-          </ol>
-        </section>
       </main>
 
-      <AjakanMelekat href={APP} atas="ajakan-atas" sembunyiDi={['ajakan-bawah', 'pustaka', 'kaki']} />
+      <AjakanMelekat href={APP} atas="ajakan-atas" sembunyiDi={['ajakan-bawah', 'kaki']} />
 
       <footer id="kaki" className={`${LEBAR} mt-12 border-t border-garis pt-6 text-sm text-redup`}>
         <p>Uang Harian oleh Humaira Labs. Masih dalam tahap uji coba dan bukan nasihat keuangan profesional.</p>
+        <p className="mt-1">Cara kerjanya disusun dari penelitian ekonomi perilaku; sumbernya ada di daftar pustaka.</p>
         <p className="mt-2 flex flex-wrap gap-x-5">
           <a href="/privasi/" className={`inline-flex min-h-11 items-center ${TAUTAN}`}>
             Kebijakan privasi
           </a>
           <a href="/sumber/" className={`inline-flex min-h-11 items-center ${TAUTAN}`}>
-            Sumber penelitian
+            Daftar pustaka
           </a>
           <a href={APP} className={`inline-flex min-h-11 items-center ${TAUTAN}`}>
             Buka aplikasi

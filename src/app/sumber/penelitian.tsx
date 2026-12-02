@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Ringkasan temuan yang mendasari cara kerja Uang Harian. Dulu tampil sebagai enam kartu di landing page;
- * sejak P21 (BRIEF.md) landing hanya memuat daftar pustaka, dan ringkasan ini pindah ke halaman /sumber.
+ * sejak P21 dan P22 (BRIEF.md) ringkasan ini ada di halaman /sumber di bawah daftar pustaka, dan landing
+ * hanya menautkannya dari footer.
  * `diIndonesia`: temuan penelitian di Indonesia yang menguatkan prinsip yang sama.
  */
 const PENELITIAN: {

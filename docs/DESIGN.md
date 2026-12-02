@@ -6,7 +6,7 @@ Arah ini menggantikan gaya "buku catatan kertas" sebelumnya. Keputusannya diambi
 
 Pada 2 Desember 2026 arah A dibuat **cerah** (P19 di BRIEF): netral jadi krem persik, kartu dan tombol mendapat bibir padat, dan landing mendapat label seksi dan blok malam.
 
-Di hari yang sama arah itu diganti menjadi **arah lembut** (P21 di BRIEF). Alasannya: bibir padat, tepi tombol tebal, dan bingkai HP tebal terasa brutalist, latar persik di atas blok persik membuat semuanya terbaca satu warna, ikon garis tipis terasa generik, dan landing terlalu panjang (sekitar 19.000 px di HP). Aturan satu warna satu arti tetap. Yang berubah: latar krem hampir putih, bayangan lembut tanpa bibir, tombol kedua dan chip berupa pil krem, ilustrasi Fluent Emoji 3D, menu bawah berikon, dan landing 8 seksi dengan daftar pustaka.
+Di hari yang sama arah itu diganti menjadi **arah lembut** (P21 di BRIEF). Alasannya: bibir padat, tepi tombol tebal, dan bingkai HP tebal terasa brutalist, latar persik di atas blok persik membuat semuanya terbaca satu warna, ikon garis tipis terasa generik, dan landing terlalu panjang (sekitar 19.000 px di HP). Aturan satu warna satu arti tetap. Yang berubah: latar krem hampir putih, bayangan lembut tanpa bibir, tombol kedua dan chip berupa pil krem, ilustrasi Fluent Emoji 3D, menu bawah berikon, dan landing 7 seksi. Daftar pustaka ada di halaman sendiri (`/sumber`) dan landing hanya menautkannya dari footer (P22).
 
 ## Design Read
 
@@ -28,11 +28,11 @@ Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik 
 - **Contoh angka di landing page:** uang masuk Rp 10.000.000, tagihan Rp 3.700.000, jajan anak Rp 25.000 × 22 hari, uang pribadi Rp 750.000, nabung di depan Rp 1.000.000. Sisanya uang harian Rp 4.000.000, jadi jatah Rp 133.333 per hari. Alasan: gaji besar dengan pengeluaran besar tetap terasa pas-pasan, dan hasil hemat sebulan terlihat cukup besar untuk dipakai sendiri. Sumbernya `CONTOH_BULAN` di `src/app/_landing/simulasi-bulan.ts`. Contoh BRIEF (Rp 3.000.000) tetap dipakai test mesin hitung.
 - Di aplikasi, yang terlihat pertama adalah **sisa jatah hari ini** dalam angka besar.
 - Di landing page, yang terlihat pertama adalah pertanyaan "Hari ini boleh belanja berapa?", satu kalimat, dan tombol "Coba gratis". Kalkulator "bulan ini bisa nyisihkan berapa" ada sesudah cara kerja, dengan angka besar.
-- Di HP, setelah tombol di bagian atas terlewat, bilah "Coba gratis" menempel di bawah layar (`src/app/_landing/ajakan-melekat.tsx`). Bilah ini sembunyi saat ajakan penutup, daftar pustaka, atau footer terlihat, supaya tidak ada dua tombol yang sama di satu layar.
+- Di HP, setelah tombol di bagian atas terlewat, bilah "Coba gratis" menempel di bawah layar (`src/app/_landing/ajakan-melekat.tsx`). Bilah ini sembunyi saat ajakan penutup atau footer terlihat, supaya tidak ada dua tombol yang sama di satu layar.
 
 ### Struktur landing
 
-Delapan seksi, masing-masing satu pesan. Alasan: menurut Nielsen Norman Group (2018), 74% waktu melihat halaman habis di dua layar pertama, jadi yang penting harus terbaca cepat dan sisanya tidak perlu panjang.
+Tujuh seksi, masing-masing satu pesan. Alasan: menurut Nielsen Norman Group (2018), 74% waktu melihat halaman habis di dua layar pertama, jadi yang penting harus terbaca cepat dan sisanya tidak perlu panjang.
 
 1. **Hero:** label kecil "Untuk yang pegang uang belanja rumah", judul, satu kalimat, tombol "Coba gratis" dan "Hitung punya saya", contoh layar HP.
 2. **Cara kerja:** tiga ubin langkah bergambar (kunci tagihan, jatah harian, sisa malam dicelengin), lalu cerita sehari.
@@ -41,7 +41,8 @@ Delapan seksi, masing-masing satu pesan. Alasan: menurut Nielsen Norman Group (2
 5. **Aman dan praktis:** empat ubin (tanpa akun dan rekening, bisa tanpa internet, backup ke file, kirim ke WhatsApp).
 6. **Tanya jawab:** enam pertanyaan dalam satu daftar, termasuk cara pasang di layar utama.
 7. **Ajakan penutup:** blok malam.
-8. **Daftar pustaka:** gaya APA, huruf kecil, tautan ke `/sumber` yang memuat ringkasan temuan. Datanya di `src/app/sumber/pustaka.ts`.
+
+**Footer** memuat satu kalimat kredit ("Cara kerjanya disusun dari penelitian ekonomi perilaku") dan tautan ke halaman **Daftar pustaka** (`/sumber`), kebijakan privasi, aplikasi, dan lisensi ilustrasi. Halaman Daftar pustaka berisi daftar gaya APA (data di `src/app/sumber/pustaka.ts`), lalu ringkasan temuan di bawahnya.
 
 ## Nada: manis dan tidak menghakimi
 
@@ -155,7 +156,7 @@ Atur uang sampai gajian, ubah periode, dan tutup periode diisi per langkah: Uang
 - **Menu bawah berikon** (`src/ui/komponen/nav-utama.tsx`): ikon garis 2px sederhana dengan label teks. Yang aktif diberi pil `sorot` dan ikon `aksen`. Ilustrasi berwarna tidak dipakai di menu supaya menu tetap rapi.
 - **Stabilo pink** (`Stabilo`, `src/app/_landing/hias.tsx`) di bawah kata kunci judul landing: hero, kalkulator, hasil hemat, dan aman dan praktis. Hanya di hero stabilonya tergambar saat halaman dibuka. Tidak dipakai di blok malam karena teks terang di atas `pipi` tidak terbaca.
 - **Label seksi** (`LabelSeksi`) di atas judul seksi landing: huruf kapital kecil `redup` dengan garis pendek `pipi`. Isinya menyebut topik seksi, bukan nomor urut, karena urutan seksi tidak membawa arti. Nomor hanya dipakai di ubin "Langkah 1–3" karena urutannya memang urutan pemakaian.
-- **Ringkasan penelitian** ada di halaman `/sumber` (`src/app/sumber/penelitian.tsx`), dengan satu angka temuan yang ditonjolkan bila ada (10–15%, 81%, 69,57%), diambil apa adanya dari teks temuan. Landing hanya memuat daftar pustaka.
+- **Ringkasan penelitian** ada di halaman `/sumber` (`src/app/sumber/penelitian.tsx`), dengan satu angka temuan yang ditonjolkan bila ada (10–15%, 81%, 69,57%), diambil apa adanya dari teks temuan, di bawah daftar pustaka. Landing hanya menautkan halaman itu dari footer.
 - **Blok malam** untuk ajakan penutup: latar `malam` dengan bintang kecil yang berkedip (`LangitMalam`), maskot, dan koin jatuh. Alasan: ajakan terakhir memakai suasana tutup hari, saat sisa jatah dicelengin.
 - **Bulatan krem** di belakang contoh layar HP di hero, sebagai kedalaman tanpa gradien. Label melayang di contoh layar memakai warna artinya: hijau untuk "+Rp ... dicelengin", putih untuk "Terkirim ke WhatsApp".
 - **Contoh usulan ke pasangan** memakai gelembung `catatan`. Alasan: hijau WhatsApp akan bentrok dengan arti `sisih` (uang tersisih).
