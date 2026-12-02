@@ -443,7 +443,7 @@ export function CeritaSehari() {
       </figure>
 
       <div className="min-w-0">
-        <div className="rounded-3xl bg-permukaan p-6 sm:p-8">
+        <div className="kartu rounded-3xl p-6 sm:p-8">
           <div className="flex items-center justify-between gap-3">
             <p className={`inline-flex rounded-full px-3 py-1 text-sm font-extrabold ${info.warna}`}>{info.waktu}</p>
             <p className="text-sm font-bold text-redup">

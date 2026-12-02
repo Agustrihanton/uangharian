@@ -298,7 +298,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               Unduh file pengingat kalender
             </button>
             <KotakPesan pesan={pesanJam} />
-            <div className="mt-4 rounded-2xl bg-permukaan px-4 py-3">
+            <div className="kartu mt-4 rounded-2xl px-4 py-3">
               <p className="font-semibold">Cara memasang</p>
               <ol className="mt-1 list-decimal space-y-1 pl-5">
                 <li>Unduh filenya, lalu buka dari notifikasi unduhan atau aplikasi File.</li>

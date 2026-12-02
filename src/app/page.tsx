@@ -7,6 +7,7 @@ import { MeterSisa } from '@/ui/komponen/meter';
 import { AjakanMelekat } from './_landing/ajakan-melekat';
 import { AlihkanTerpasang } from './_landing/alihkan-terpasang';
 import { CeritaSehari } from './_landing/cerita-sehari';
+import { IkonStiker, LabelSeksi, LangitMalam, Stabilo, type NamaIkon } from './_landing/hias';
 import { SimulasiSebulan } from './_landing/sebulan';
 import { Simulasi } from './_landing/simulasi';
 import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from './seo';
@@ -23,9 +24,9 @@ export const metadata: Metadata = {
 const LEBAR = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 const JUDUL_BAGIAN = 'font-judul text-[clamp(1.875rem,5vw,2.75rem)] leading-[1.1] font-semibold';
 const TOMBOL_BESAR =
-  'transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full bg-aksen px-7 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-[0_10px_24px_-12px_var(--aksen)] hover:bg-aksen-tekan';
+  'transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full bg-aksen px-7 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-tombol hover:bg-aksen-tekan active:translate-y-1 active:shadow-none';
 const TOMBOL_LEMBUT =
-  'transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-7 text-center text-[1.0625rem] font-extrabold hover:bg-catatan';
+  'transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-7 text-center text-[1.0625rem] font-extrabold shadow-tombol-kedua hover:bg-sorot active:translate-y-[3px] active:shadow-none';
 const APP = '/app/';
 
 /** Pesan usulan ke pasangan/keluarga. Pengguna sendiri yang memilih kontak dan menekan kirim di WhatsApp. */
@@ -40,12 +41,22 @@ const TEKS_USULAN = [
 ].join('\n');
 const TAUTAN_USULAN = `https://wa.me/?text=${encodeURIComponent(TEKS_USULAN)}`;
 
-const IDE_SISA: { judul: string; isi: string; warna: string }[] = [
-  { judul: 'Tabungan sendiri', isi: 'Pegangan kalau ada keperluan mendadak, tanpa harus minta lagi.', warna: 'bg-permukaan' },
-  { judul: 'Skincare', isi: 'Rawat diri dari hasil hemat sendiri, tanpa rasa bersalah.', warna: 'bg-permukaan' },
-  { judul: 'Jajan kesukaan', isi: 'Boba, bakso, atau kopi sore. Tenang, memang dari sisa jatahmu.', warna: 'bg-permukaan' },
-  { judul: 'Hadiah kecil', isi: 'Buat diri sendiri, anak, atau orang tua di akhir bulan.', warna: 'bg-permukaan' },
+const IDE_SISA: { judul: string; isi: string; ikon: NamaIkon }[] = [
+  { judul: 'Tabungan sendiri', isi: 'Pegangan kalau ada keperluan mendadak, tanpa harus minta lagi.', ikon: 'tabungan' },
+  { judul: 'Skincare', isi: 'Rawat diri dari hasil hemat sendiri, tanpa rasa bersalah.', ikon: 'skincare' },
+  { judul: 'Jajan kesukaan', isi: 'Boba, bakso, atau kopi sore. Tenang, memang dari sisa jatahmu.', ikon: 'jajan' },
+  { judul: 'Hadiah kecil', isi: 'Buat diri sendiri, anak, atau orang tua di akhir bulan.', ikon: 'hadiah' },
 ];
+
+const PRIVASI: { judul: string; isi: string; ikon: NamaIkon }[] = [
+  { judul: 'Tanpa akun', isi: 'Buka, isi uang masuk, langsung dapat jatah hari ini.', ikon: 'tanpa-akun' },
+  { judul: 'Bisa tanpa internet', isi: 'Setelah dibuka sekali, aplikasi jalan offline.', ikon: 'offline' },
+  { judul: 'Backup ke file', isi: 'Simpan file backup ke Google Drive atau WhatsApp diri sendiri.', ikon: 'backup' },
+  { judul: 'Tidak menyentuh rekening', isi: 'Transfer tetap kamu lakukan sendiri; aplikasi hanya mencatat.', ikon: 'rekening' },
+];
+
+/** Kemiringan ubin ikon bergantian, seperti stiker yang ditempel tangan. */
+const MIRING = [-4, 3, -2, 4, -3, 2];
 
 const COCOK = ['Ibu rumah tangga', 'Ibu bekerja', 'Pengantin baru', 'Anak kos', 'Yang pegang uang belanja keluarga'];
 
@@ -66,7 +77,9 @@ const PENELITIAN: {
   diIndonesia?: ReactNode;
   diAplikasi: string;
   sumber: string;
-  warna: string;
+  ikon: NamaIkon;
+  /** Angka temuan yang ditonjolkan, diambil apa adanya dari `temuan` atau `diIndonesia`. */
+  angka?: { nilai: string; arti: string };
 }[] = [
   {
     teori: 'Uang habis di awal bulan itu pola umum, bukan soal kurang disiplin',
@@ -79,7 +92,8 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Uang dibagi per hari sejak awal, jadi hari-hari menjelang gajian tetap kebagian.',
     sumber: 'Shapiro (2005); Stephens (2003)',
-    warna: 'bg-catatan',
+    ikon: 'kalender',
+    angka: { nilai: '10–15%', arti: 'turunnya asupan kalori keluarga di Amerika Serikat dalam 30 hari setelah kupon makanan diterima' },
   },
   {
     teori: 'Uang yang diberi label lebih mudah dijaga',
@@ -98,7 +112,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Tagihan, amplop, celengan, dan jatah hari ini masing-masing punya tempat sendiri.',
     sumber: 'Thaler (1999); Chrisandi, Halim & Yuwanto (2019)',
-    warna: 'bg-catatan',
+    ikon: 'label',
   },
   {
     teori: 'Uang yang dipisah ke amplop lebih tahan godaan',
@@ -111,7 +125,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Uang per orang dikunci di amplop sendiri dan tidak ikut terpakai untuk belanja dapur.',
     sumber: 'Soman & Cheema (2011); Cheema & Soman (2008)',
-    warna: 'bg-catatan',
+    ikon: 'amplop',
   },
   {
     teori: 'Nabung di depan, bukan menunggu sisa',
@@ -130,7 +144,8 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Tabungan keluarga (nabung di depan) langsung masuk celengan saat periode dibuat, sebelum jatah harian dihitung.',
     sumber: 'Ashraf, Karlan & Yin (2006); Ajija & Siddiqui (2021)',
-    warna: 'bg-catatan',
+    ikon: 'gembok',
+    angka: { nilai: '81%', arti: 'lebih banyak tabungan nasabah di Filipina setelah 12 bulan memakai rekening terkunci' },
   },
   {
     teori: 'Uang pas-pasan bikin pikiran penuh',
@@ -150,7 +165,8 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Yang perlu diingat hanya satu angka: sisa jatah hari ini. Rumusnya dikerjakan aplikasi.',
     sumber: 'Mullainathan & Shafir (2013); OJK, LPS & BPS (2026); Cole, Sampson & Zia (2011)',
-    warna: 'bg-catatan',
+    ikon: 'pikiran',
+    angka: { nilai: '69,57%', arti: 'masyarakat Indonesia yang melek keuangan, padahal 93,61% sudah memakai layanan keuangan' },
   },
   {
     teori: 'Belanja yang dicatat terasa lebih nyata',
@@ -163,7 +179,7 @@ const PENELITIAN: {
     ),
     diAplikasi: 'Setiap belanja dicatat saat itu juga dan sisa jatah langsung berkurang di depan mata.',
     sumber: 'Prelec & Loewenstein (1998)',
-    warna: 'bg-catatan',
+    ikon: 'nota',
   },
 ];
 
@@ -255,7 +271,10 @@ function dataTerstruktur(): string {
 
 function ContohLayar() {
   return (
-    <figure className="relative mx-auto w-full max-w-[19rem]" aria-label="Contoh layar Hari ini di aplikasi">
+    <figure className="relative isolate mx-auto w-full max-w-[19rem]" aria-label="Contoh layar Hari ini di aplikasi">
+      {/* Bulatan krem dan lingkar putus-putus ala nota di belakang HP: memberi kedalaman tanpa gradien. */}
+      <div aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-84 -translate-1/2 rounded-full bg-catatan sm:size-108" />
+      <div aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-96 -translate-1/2 rounded-full border-2 border-dashed border-garis-kuat/30 sm:size-124" />
       <div className="rounded-[2.5rem] border-[6px] border-tinta/90 bg-permukaan p-2 shadow-[0_30px_60px_-30px_rgb(61_35_66/0.55)]">
         <div className="rounded-[1.9rem] bg-latar px-5 pt-6 pb-5" aria-hidden="true">
           <p className="text-sm text-redup">Selasa, 1 Desember</p>
@@ -284,10 +303,10 @@ function ContohLayar() {
         </div>
       </div>
       {/* Label melayang di luar tepi layar contoh, supaya tidak menutupi isinya. */}
-      <div aria-hidden="true" data-koin-sorot="" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-sisih px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" data-koin-sorot="" className="gerak-melayang absolute -top-5 -right-2 rotate-[5deg] rounded-2xl bg-sisih px-3 py-2 text-sm font-extrabold stiker sm:-right-12">
         +Rp 25.000 dicelengin
       </div>
-      <div aria-hidden="true" className="gerak-melayang-lambat absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-permukaan px-3 py-2 text-sm font-extrabold shadow-md sm:-right-12">
+      <div aria-hidden="true" className="gerak-melayang-lambat absolute -right-2 -bottom-5 rotate-[-4deg] rounded-2xl bg-permukaan px-3 py-2 text-sm font-extrabold stiker sm:-right-12">
         Terkirim ke WhatsApp
       </div>
       <MaskotCelengan koin={false} hidup sasaranKoin className="absolute -bottom-10 -left-10 z-10 w-28 sm:-left-16 sm:w-32" />
@@ -338,11 +357,7 @@ export default function HalamanUtama() {
               Gratis · tanpa daftar · data aman di HP
             </p>
             <h1 className="mt-5 font-judul text-[clamp(2.5rem,8vw,4.25rem)] leading-[1.02] font-semibold">
-              Hari ini boleh belanja{' '}
-              <span className="relative inline-block">
-                <span className="relative z-10">berapa?</span>
-                <span aria-hidden="true" className="stabilo-masuk absolute inset-x-0 bottom-1 -z-0 h-4 rounded-full bg-pipi/70" />
-              </span>
+              Hari ini boleh belanja <Stabilo masuk>berapa?</Stabilo>
             </h1>
             <p className="mt-6 max-w-[34rem] text-lg leading-relaxed">
               Uang Harian membagi uang belanja sampai gajian jadi satu angka per hari. Tagihan dan jajan anak disisihkan
@@ -375,10 +390,11 @@ export default function HalamanUtama() {
           </ul>
         </section>
 
-        <section id="hitung" className="scroll-mt-4 bg-catatan/60 py-16" aria-labelledby="judul-hitung">
+        <section id="hitung" className="scroll-mt-4 bg-catatan py-16" aria-labelledby="judul-hitung">
           <div className={LEBAR}>
+            <LabelSeksi>Hitung sendiri</LabelSeksi>
             <h2 id="judul-hitung" className={JUDUL_BAGIAN}>
-              Bulan ini bisa nyisihkan berapa?
+              Bulan ini bisa <Stabilo>nyisihkan</Stabilo> berapa?
             </h2>
             <p className="mt-3 max-w-[40rem] text-lg leading-relaxed">
               Masukkan angka kira-kira. Lihat jatah belanja per hari dan berapa yang bisa kamu sisihkan bulan ini.
@@ -391,6 +407,7 @@ export default function HalamanUtama() {
 
         <section className={`${LEBAR} grid gap-8 py-20 md:grid-cols-2`} aria-labelledby="judul-masalah">
           <div>
+            <LabelSeksi>Tanggal tua</LabelSeksi>
             <h2 id="judul-masalah" className={JUDUL_BAGIAN}>
               Bukan karena kurang hemat
             </h2>
@@ -399,7 +416,8 @@ export default function HalamanUtama() {
               dan jajan anak ikut ada di dalamnya. Angka tiga ratus ribu itu menipu, dan uang habis seminggu sebelum gajian.
             </p>
           </div>
-          <div className="self-end rounded-3xl bg-catatan p-6">
+          <div className="kartu self-end rounded-3xl p-6">
+            <IkonStiker nama="kalender" className="mb-4" />
             <p className="leading-relaxed">
               Penelitian di Amerika Serikat menemukan pola yang sama: belanja melonjak setelah uang cair, lalu rumah tangga
               mengencangkan ikat pinggang di hari-hari terakhir. Satu penelitian mencatat asupan kalori keluarga penerima
@@ -411,6 +429,7 @@ export default function HalamanUtama() {
         </section>
 
         <section id="cara-kerja" className={`${LEBAR} scroll-mt-4 pb-20`} aria-labelledby="judul-cara">
+          <LabelSeksi>Cara kerja</LabelSeksi>
           <h2 id="judul-cara" className={JUDUL_BAGIAN}>
             Sehari pakai Uang Harian
           </h2>
@@ -421,7 +440,7 @@ export default function HalamanUtama() {
             <CeritaSehari />
           </div>
 
-          <div className="mt-12 grid items-start gap-6 rounded-3xl bg-permukaan p-6 sm:p-8 md:grid-cols-[1fr_1fr]">
+          <div className="kartu mt-12 grid items-start gap-6 rounded-3xl p-6 sm:p-8 md:grid-cols-[1fr_1fr]">
             <div>
               <p className="font-judul text-xl font-semibold">Contoh satu bulan</p>
               <dl className="garis-nota mt-3">
@@ -442,7 +461,7 @@ export default function HalamanUtama() {
                 <AngkaRupiah nilai={133_333} />
               </p>
               <div className="mt-5 grid gap-3">
-                <div className="rounded-2xl bg-permukaan p-4">
+                <div className="stiker rounded-2xl bg-permukaan p-4">
                   <p className="font-judul text-lg font-semibold">Belanja lebih dari jatah?</p>
                   <p className="mt-1 leading-relaxed">
                     Hari pertama belanja Rp&nbsp;180.000, lebih Rp&nbsp;46.667. Sebelum disimpan, aplikasi bertanya dulu: yakin
@@ -450,7 +469,7 @@ export default function HalamanUtama() {
                     180.000) ÷ 29 = Rp&nbsp;131.724.
                   </p>
                 </div>
-                <div className="rounded-2xl bg-permukaan p-4">
+                <div className="stiker rounded-2xl bg-permukaan p-4">
                   <p className="font-judul text-lg font-semibold">Masih ada sisa?</p>
                   <p className="mt-1 leading-relaxed">
                     Hari pertama belanja Rp&nbsp;80.000, sisa jatah Rp&nbsp;53.333 langsung kelihatan. Malamnya sisa itu
@@ -465,6 +484,7 @@ export default function HalamanUtama() {
 
         <section id="sebulan" className="scroll-mt-4 bg-catatan py-20" aria-labelledby="judul-sebulan">
           <div className={LEBAR}>
+            <LabelSeksi>Simulasi 30 hari</LabelSeksi>
             <h2 id="judul-sebulan" className={JUDUL_BAGIAN}>
               Sebulan sampai gajian, diputar dalam 20 detik
             </h2>
@@ -490,28 +510,32 @@ export default function HalamanUtama() {
           <div className={LEBAR}>
             <div className="grid items-start gap-10 md:grid-cols-[1.1fr_1fr]">
               <div>
+                <LabelSeksi>Hasil hemat</LabelSeksi>
                 <h2 id="judul-sisa" className={JUDUL_BAGIAN}>
-                  Sisa jatah harian, uang buat kamu sendiri
+                  Sisa jatah harian, uang buat <Stabilo>kamu sendiri</Stabilo>
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed">
                   Hemat tidak harus berarti menahan diri terus. Tabungan keluarga sudah disisihkan di depan saat gajian.
                   Sisa jatah tiap malam kamu cicil ke celengan jadi tabungan hasil hemat: mau ditabung, beli skincare, jajan
                   kesukaan, atau hadiah kecil, kamu yang tentukan.
                 </p>
-                <p className="mt-4 inline-flex flex-wrap items-baseline gap-x-2 rounded-2xl bg-permukaan px-5 py-3 text-lg">
+                <p className="kartu mt-4 inline-flex flex-wrap items-baseline gap-x-2 rounded-2xl px-5 py-3 text-lg">
                   Sisa <strong className="angka">Rp 25.000</strong> sehari jadi{' '}
                   <strong className="angka font-judul text-2xl">Rp 750.000</strong> sebulan.
                 </p>
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {IDE_SISA.map((ide) => (
-                    <li key={ide.judul} className={`rounded-3xl p-5 ${ide.warna}`}>
-                      <span className="block font-judul text-lg font-semibold">{ide.judul}</span>
-                      <span className="mt-1 block leading-relaxed">{ide.isi}</span>
+                  {IDE_SISA.map((ide, i) => (
+                    <li key={ide.judul} className="kartu flex items-start gap-4 rounded-3xl p-5">
+                      <IkonStiker nama={ide.ikon} miring={MIRING[i]} />
+                      <span className="min-w-0">
+                        <span className="block font-judul text-lg font-semibold">{ide.judul}</span>
+                        <span className="mt-1 block leading-relaxed">{ide.isi}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-[2rem] bg-permukaan p-6 sm:p-8">
+              <div className="kartu rounded-4xl p-6 sm:p-8">
                 <h3 className="font-judul text-2xl leading-snug font-semibold">Sepakati dulu dengan pasangan</h3>
                 <p className="mt-3 leading-relaxed">
                   Ajak suami atau keluarga sepakat: tagihan, kebutuhan rumah, dan tabungan keluarga tetap aman, sisa jatah
@@ -524,7 +548,7 @@ export default function HalamanUtama() {
                     ya, misalnya skincare atau jajan. Biar aku makin semangat hemat.
                   </p>
                 </div>
-                <a href={TAUTAN_USULAN} target="_blank" rel="noopener noreferrer" className="transisi-tekan mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-aksen px-4 text-center text-base font-extrabold text-di-aksen shadow-[0_10px_24px_-12px_var(--aksen)] hover:bg-aksen-tekan sm:px-7 sm:text-[1.0625rem]">
+                <a href={TAUTAN_USULAN} target="_blank" rel="noopener noreferrer" className="transisi-tekan mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-aksen px-4 text-center text-base font-extrabold text-di-aksen shadow-tombol hover:bg-aksen-tekan active:translate-y-1 active:shadow-none sm:px-7 sm:text-[1.0625rem]">
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z" />
                     <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
@@ -540,6 +564,7 @@ export default function HalamanUtama() {
         <section className="bg-permukaan py-20" aria-labelledby="judul-wa">
           <div className={`${LEBAR} grid items-center gap-12 md:grid-cols-2`}>
             <div>
+              <LabelSeksi>Lapor belanja</LabelSeksi>
               <h2 id="judul-wa" className={JUDUL_BAGIAN}>
                 Kirim catatan belanja ke WhatsApp
               </h2>
@@ -558,6 +583,7 @@ export default function HalamanUtama() {
         </section>
 
         <section id="penelitian" className={`${LEBAR} scroll-mt-4 py-20`} aria-labelledby="judul-penelitian">
+          <LabelSeksi>Dasar penelitian</LabelSeksi>
           <h2 id="judul-penelitian" className={JUDUL_BAGIAN}>
             Kenapa cara ini masuk akal
           </h2>
@@ -566,21 +592,39 @@ export default function HalamanUtama() {
             lama diteliti di banyak negara, termasuk Indonesia, lalu membuatnya praktis untuk uang belanja rumah.
           </p>
           <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {PENELITIAN.map((p) => (
-              <li key={p.teori} className={`rounded-3xl p-6 ${p.warna}`}>
-                <h3 className="font-judul text-xl leading-snug font-semibold">{p.teori}</h3>
-                <p className="mt-3 leading-relaxed">{p.temuan}</p>
-                {p.diIndonesia ? (
-                  <p className="mt-3 border-l-4 border-garis-kuat pl-3 leading-relaxed">
-                    <span className="font-extrabold">Di Indonesia: </span>
-                    {p.diIndonesia}
+            {PENELITIAN.map((p, i) => (
+              <li key={p.teori} className="kartu flex flex-col rounded-3xl p-6">
+                <IkonStiker nama={p.ikon} miring={MIRING[i]} />
+                <h3 className="mt-5 font-judul text-xl leading-snug font-semibold">{p.teori}</h3>
+                {p.angka ? (
+                  <p className="mt-4">
+                    <span className="angka block font-judul text-[2.75rem] leading-none font-semibold">{p.angka.nilai}</span>
+                    <span className="mt-2 block text-sm leading-snug text-redup">{p.angka.arti}</span>
                   </p>
                 ) : null}
-                <p className="mt-3 rounded-2xl bg-permukaan/80 px-4 py-3 leading-relaxed">
+                <p className="mt-4 rounded-2xl bg-catatan px-4 py-3 leading-relaxed">
                   <span className="font-extrabold">Di aplikasi: </span>
                   {p.diAplikasi}
                 </p>
-                <p className="mt-3 text-sm text-redup">{p.sumber}</p>
+                {/* Isi temuan dilipat supaya enam kartu tidak jadi dinding teks; tetap ada di halaman untuk mesin pencari. */}
+                <details className="group mt-auto pt-4">
+                  <summary className="flex min-h-11 list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
+                    <span className="underline decoration-garis-kuat decoration-2 underline-offset-4 group-hover:decoration-tinta">
+                      Baca temuannya
+                    </span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
+                  <p className="mt-2 leading-relaxed">{p.temuan}</p>
+                  {p.diIndonesia ? (
+                    <p className="mt-3 border-l-4 border-garis-kuat pl-3 leading-relaxed">
+                      <span className="font-extrabold">Di Indonesia: </span>
+                      {p.diIndonesia}
+                    </p>
+                  ) : null}
+                </details>
+                <p className="mt-2 text-sm text-redup">{p.sumber}</p>
               </li>
             ))}
           </ul>
@@ -597,8 +641,9 @@ export default function HalamanUtama() {
 
         <section className={`${LEBAR} grid gap-10 pb-20 md:grid-cols-2`} aria-labelledby="judul-privasi">
           <div className="rounded-3xl bg-catatan p-8">
+            <LabelSeksi>Privasi</LabelSeksi>
             <h2 id="judul-privasi" className={JUDUL_BAGIAN}>
-              Catatan uangmu tetap di HP-mu
+              Catatan uangmu tetap di <Stabilo>HP-mu</Stabilo>
             </h2>
             <p className="mt-4 text-lg leading-relaxed">
               Tidak perlu daftar, tidak perlu login bank. Semua catatan disimpan di HP, dan aplikasi tetap jalan tanpa
@@ -606,15 +651,13 @@ export default function HalamanUtama() {
             </p>
           </div>
           <ul className="grid content-center gap-3">
-            {[
-              ['Tanpa akun', 'Buka, isi uang masuk, langsung dapat jatah hari ini.'],
-              ['Bisa tanpa internet', 'Setelah dibuka sekali, aplikasi jalan offline.'],
-              ['Backup ke file', 'Simpan file backup ke Google Drive atau WhatsApp diri sendiri.'],
-              ['Tidak menyentuh rekening', 'Transfer tetap kamu lakukan sendiri; aplikasi hanya mencatat.'],
-            ].map(([judul, isi]) => (
-              <li key={judul} className="rounded-2xl bg-permukaan px-5 py-4">
-                <span className="block font-extrabold">{judul}</span>
-                <span className="block text-redup">{isi}</span>
+            {PRIVASI.map((p, i) => (
+              <li key={p.judul} className="kartu flex items-center gap-4 rounded-2xl px-5 py-4">
+                <IkonStiker nama={p.ikon} miring={MIRING[i]} />
+                <span className="min-w-0">
+                  <span className="block font-extrabold">{p.judul}</span>
+                  <span className="block text-redup">{p.isi}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -622,11 +665,12 @@ export default function HalamanUtama() {
 
         <section className="bg-catatan py-20" aria-labelledby="judul-pasang">
           <div className={LEBAR}>
+            <LabelSeksi>Pasang aplikasi</LabelSeksi>
             <h2 id="judul-pasang" className={JUDUL_BAGIAN}>
               Pasang di layar utama HP
             </h2>
             <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <div className="rounded-3xl bg-permukaan p-6">
+              <div className="kartu rounded-3xl p-6">
                 <h3 className="font-judul text-xl font-semibold">Android (Chrome)</h3>
                 <ol className="mt-3 list-decimal space-y-1 pl-5 leading-relaxed">
                   <li>Buka aplikasi lewat tombol &ldquo;Coba gratis sekarang&rdquo;.</li>
@@ -634,7 +678,7 @@ export default function HalamanUtama() {
                   <li>Pilih &ldquo;Tambahkan ke layar utama&rdquo; atau &ldquo;Instal aplikasi&rdquo;.</li>
                 </ol>
               </div>
-              <div className="rounded-3xl bg-permukaan p-6">
+              <div className="kartu rounded-3xl p-6">
                 <h3 className="font-judul text-xl font-semibold">iPhone (Safari)</h3>
                 <ol className="mt-3 list-decimal space-y-1 pl-5 leading-relaxed">
                   <li>Buka aplikasi lewat tombol &ldquo;Coba gratis sekarang&rdquo;, tapi jangan isi apa pun dulu.</li>
@@ -654,6 +698,7 @@ export default function HalamanUtama() {
           aria-labelledby="judul-tanya"
         >
           <div className="lg:sticky lg:top-8 lg:self-start">
+            <LabelSeksi>Tanya jawab</LabelSeksi>
             <h2 id="judul-tanya" className={JUDUL_BAGIAN}>
               Yang sering ditanyakan
             </h2>
@@ -671,7 +716,7 @@ export default function HalamanUtama() {
             {KELOMPOK_TANYA.map((k) => (
               <div key={k.nama}>
                 <h3 className={`inline-flex rounded-full px-4 py-1.5 font-extrabold ${k.warna}`}>{k.nama}</h3>
-                <div className="garis-nota mt-4 rounded-3xl bg-permukaan px-5 sm:px-7">
+                <div className="garis-nota kartu mt-4 rounded-3xl px-5 sm:px-7">
                   {TANYA.filter((t) => t.kelompok === k.nama).map((t) => (
                     <details key={t.tanya} className="group">
                       <summary className="flex min-h-16 list-none items-center justify-between gap-4 py-4 text-[1.0625rem] leading-snug font-bold sm:text-lg [&::-webkit-details-marker]:hidden">
@@ -695,7 +740,9 @@ export default function HalamanUtama() {
         </section>
 
         <section id="ajakan-bawah" className={`${LEBAR} pb-8`} aria-labelledby="judul-ajak">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-catatan px-6 py-14 text-center sm:px-12">
+          {/* Blok malam: ajakan penutup memakai suasana tutup hari, saat sisa jatah dicelengin. */}
+          <div className="relative isolate overflow-hidden rounded-[2.5rem] border border-tepi bg-malam px-6 py-14 text-center text-di-malam sm:px-12">
+            <LangitMalam />
             <div className="relative mx-auto w-36">
               <MaskotCelengan koin={false} hidup sasaranKoin className="w-36" />
               <KoinTerbang tujuan="[data-koin-tujuan]" celengan="[data-koin-celengan]" tinggiHujan={110} jeda={1400} ukuran={30} />
@@ -709,7 +756,7 @@ export default function HalamanUtama() {
             <a href={APP} className={`${TOMBOL_BESAR} mt-8`}>
               Coba gratis sekarang
             </a>
-            <p className="mt-4 text-sm text-redup">Tanpa daftar. Tidak cocok? Catatannya bisa dihapus kapan saja dari menu Atur.</p>
+            <p className="mt-4 text-sm text-malam-redup">Tanpa daftar. Tidak cocok? Catatannya bisa dihapus kapan saja dari menu Atur.</p>
           </div>
         </section>
 

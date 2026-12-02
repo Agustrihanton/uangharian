@@ -16,7 +16,7 @@ export function NavUtama({ aktif }: { aktif: Layar }) {
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-latar pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:flex lg:w-64 lg:flex-col lg:border-t-0 lg:border-r lg:px-4 lg:pt-8 lg:pb-6"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-tepi bg-permukaan pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:flex lg:w-64 lg:flex-col lg:border-t-0 lg:border-r lg:px-4 lg:pt-8 lg:pb-6"
     >
       <div aria-hidden="true" className="hidden items-center gap-3 px-2 lg:flex">
         <MaskotCelengan className="w-12 shrink-0" />

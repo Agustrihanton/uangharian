@@ -217,8 +217,9 @@ export function LayarBeranda({
       ) : j ? (
         // Di komputer: jatah dan tombol di kartu kiri, catatan dan ringkasan di kanan.
         <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-          <div className="lg:sticky lg:top-10 lg:rounded-3xl lg:bg-permukaan lg:p-8">
-            <section className="mt-8 lg:mt-0" aria-labelledby="judul-jatah">
+          {/* Di HP kartu sedikit melebar ke tepi supaya dua tombol kedua tetap muat satu baris di layar 360px. */}
+          <div className="kartu -mx-2 mt-6 rounded-3xl px-3 pt-5 pb-5 min-[400px]:px-4 lg:sticky lg:top-10 lg:mx-0 lg:mt-0 lg:p-8">
+            <section aria-labelledby="judul-jatah">
               {j.saldoHabis ? (
                 <>
                   <h1 id="judul-jatah" className="text-[1.375rem] leading-tight font-bold">
@@ -360,7 +361,7 @@ export function LayarBeranda({
               <h2 id="judul-sampai-gajian" className="text-[1.0625rem] font-bold">
                 Sampai gajian
               </h2>
-              <dl className="garis-nota mt-2 rounded-2xl bg-permukaan px-4">
+              <dl className="garis-nota kartu mt-2 rounded-2xl px-4">
                 <div className="flex items-baseline justify-between gap-3 py-3">
                   <dt className="min-w-0">
                     <span className="block">Uang harian</span>

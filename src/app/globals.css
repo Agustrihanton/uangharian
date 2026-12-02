@@ -1,25 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Token warna arah A "rapikan pink": satu warna, satu arti. Alasan dan rasio kontras ada di docs/DESIGN.md.
+ * Token warna arah A "cerah": satu warna, satu arti. Alasan dan rasio kontras ada di docs/DESIGN.md.
  * Pink (aksen) hanya untuk aksi dan pilihan aktif; hijau (sisih) hanya untuk uang yang tersisih;
- * lila (lebih) hanya untuk belanja yang melebihi jatah atau isi amplop.
+ * lila (lebih) hanya untuk belanja yang melebihi jatah atau isi amplop. Netralnya krem persik
+ * yang cukup berwarna supaya tidak terbaca abu kusam, dan kartu punya tepi serta bibir stiker.
  */
 :root {
   color-scheme: light dark;
-  --latar: #faf7f5;
+  --latar: #fff8f2;
   --permukaan: #ffffff;
   --tinta: #32262e;
   --redup: #6c5c66;
-  --garis: #eee6e8;
+  --garis: #f1e1d8;
   --garis-kuat: #8c7a86;
   --aksen: #c7336a;
   --aksen-tekan: #a9285a;
+  /* Bibir tombol utama: aksen yang digelapkan, bukan warna baru. */
+  --aksen-bibir: #8f2049;
   --di-aksen: #ffffff;
-  /* Pengingat dan info: netral hangat, tidak pink, supaya tidak mirip aksi atau hadiah. */
-  --catatan: #f4ece8;
+  /* Pengingat, info, dan blok seksi landing: krem persik, tidak pink, supaya tidak mirip aksi atau hadiah. */
+  --catatan: #ffeadb;
   /* Hover dan tekan: keadaan interaksi, terpisah dari arti. */
-  --sorot: #f5ecf0;
+  --sorot: #fce8ee;
   /* Uang tersisih: nabung di depan, sisa yang dicelengin, isi celengan. */
   --sisih: #dcf2e6;
   --sisih-kuat: #2e7555;
@@ -27,6 +30,16 @@
   --lebih: #ece8f7;
   --lebih-kuat: #665a9b;
   --pipi: #ffb3c8;
+  /*
+   * Kartu stiker: tepi tipis dan bibir padat di bawah. Hiasan, tidak membawa arti. Tembus pandang
+   * supaya warnanya ikut latar di bawahnya (krem, hijau, atau lila) tanpa token per blok.
+   */
+  --tepi: rgb(140 70 40 / 0.14);
+  --bayang: rgb(140 70 40 / 0.18);
+  /* Blok malam di landing (ajakan penutup): ritual tutup hari dan celengin. */
+  --malam: #3a2236;
+  --di-malam: #fff4ee;
+  --malam-redup: #dcc6d4;
   --tirai: rgb(50 38 46 / 0.45);
 }
 
@@ -40,14 +53,20 @@
     --garis-kuat: #8f808c;
     --aksen: #ff86ae;
     --aksen-tekan: #ffa3c2;
+    --aksen-bibir: #b3466f;
     --di-aksen: #1e1a1e;
-    --catatan: #342b32;
-    --sorot: #382e36;
+    --catatan: #3b2c2e;
+    --sorot: #3a2e37;
     --sisih: #1c3a2d;
     --sisih-kuat: #7dd2a8;
     --lebih: #2d2844;
     --lebih-kuat: #b4a8e8;
     --pipi: #b0587a;
+    --tepi: rgb(255 240 246 / 0.09);
+    --bayang: rgb(0 0 0 / 0.5);
+    --malam: #140e15;
+    --di-malam: #f8f0f4;
+    --malam-redup: #ccbec8;
     --tirai: rgb(0 0 0 / 0.6);
   }
 }
@@ -69,8 +88,28 @@
   --color-lebih: var(--lebih);
   --color-lebih-kuat: var(--lebih-kuat);
   --color-pipi: var(--pipi);
+  --color-tepi: var(--tepi);
+  --color-bayang: var(--bayang);
+  --color-malam: var(--malam);
+  --color-di-malam: var(--di-malam);
+  --color-malam-redup: var(--malam-redup);
+  --shadow-stiker: 0 3px 0 var(--bayang);
+  --shadow-tombol: 0 4px 0 var(--aksen-bibir);
+  --shadow-tombol-kedua: 0 3px 0 var(--garis-kuat);
   --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
   --font-judul: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
+}
+
+/* Kartu stiker (DESIGN.md, Bentuk): tepi tipis dan bibir padat di bawah, tanpa blur. */
+@utility stiker {
+  border: 1px solid var(--tepi);
+  box-shadow: var(--shadow-stiker);
+}
+
+@utility kartu {
+  background-color: var(--permukaan);
+  border: 1px solid var(--tepi);
+  box-shadow: var(--shadow-stiker);
 }
 
 @layer base {
@@ -283,7 +322,14 @@
     transition:
       background-color 120ms ease-out,
       border-color 120ms ease-out,
-      color 120ms ease-out;
+      color 120ms ease-out,
+      translate 80ms ease-out,
+      box-shadow 80ms ease-out;
+  }
+
+  /* Bintang di blok malam landing berkedip pelan, sama dengan kilau maskot. */
+  .gerak-bintang {
+    animation: kilau 3.2s ease-in-out infinite;
   }
 }
 

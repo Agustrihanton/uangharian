@@ -25,6 +25,7 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 - P16 Tanggal gajian ditentukan pengguna (2026-12-01): tanggal gajian berikutnya adalah perkiraan yang diisi pengguna. Gaji yang cair lebih awal atau telat ditangani dengan mengubah tanggal itu lewat ubah periode. Tidak ada fitur khusus gaji maju atau telat.
 - P17 Tagihan adalah perkiraan pengguna (2026-12-01): nominal tagihan diisi pengguna sebagai perkiraan dan dianggap sudah final. Aplikasi tidak mencatat nominal nyata, selisih, atau tunggakan tagihan.
 - P18 Palet arah A, satu warna satu arti (2026-12-01, merapikan P7): pink tetap jadi identitas tetapi hanya untuk aksi, pilihan aktif, dan maskot. Latar tidak lagi blush. Hijau hanya untuk uang tersisih (nabung di depan, sisa dicelengin, kartu Disisihkan), lila hanya untuk belanja yang melebihi jatah atau isi amplop, galat dibedakan lewat tepi tinta tanpa hue baru. Pastel hiasan (persik, mint, lila, mentega) dihapus. Dasarnya audit warna T-528. Maskot belum diganti; penggantinya menunggu uji pilihan.
+- P19 Palet arah A dibuat cerah (2026-12-02, melanjutkan P18): pemilik menilai landing dan aplikasi terasa kusam. Netral `catatan` diganti krem persik dan latar dibuat lebih hangat; kartu memakai tepi dan bibir stiker; tombol punya bibir yang hilang saat ditekan. Landing mendapat label seksi, stabilo di kata kunci judul, ikon stiker, angka temuan di kartu penelitian, dan blok malam untuk ajakan penutup. Aturan satu warna satu arti dari P18 tetap berlaku. Rinciannya di DESIGN.md.
 
 ## Masalah
 

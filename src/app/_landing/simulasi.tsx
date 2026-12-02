@@ -38,8 +38,14 @@ export function Simulasi() {
 
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12">
-      <form className="grid content-start gap-4 rounded-3xl bg-permukaan p-5 sm:p-6" onSubmit={(e) => e.preventDefault()} aria-label="Isian simulasi">
-        <InputRupiah id={`${id}-masuk`} label="Uang belanja sebulan" nilai={uangMasuk} onUbah={setUangMasuk} />
+      <form className="kartu grid content-start gap-4 rounded-3xl p-5 sm:p-6" onSubmit={(e) => e.preventDefault()} aria-label="Isian simulasi">
+        <InputRupiah
+          id={`${id}-masuk`}
+          label="Gaji masuk atau uang yang dipegang"
+          keterangan="Total sebulan, sebelum dipotong tagihan dan tabungan."
+          nilai={uangMasuk}
+          onUbah={setUangMasuk}
+        />
         <InputRupiah
           id={`${id}-tetap`}
           label="Tagihan tetap dan uang jajan"
@@ -66,15 +72,15 @@ export function Simulasi() {
 
       <div className="grid content-start gap-3" aria-live="polite">
         {kosong ? (
-          <p className="rounded-3xl bg-permukaan p-6 text-lg">Isi uang belanja sebulan dulu, nanti hasilnya muncul di sini.</p>
+          <p className="kartu rounded-3xl p-6 text-lg">Isi gaji masuk dulu, nanti hasilnya muncul di sini.</p>
         ) : kurang ? (
-          <p className="rounded-3xl bg-lebih p-6 text-lg leading-relaxed">
+          <p className="stiker rounded-3xl bg-lebih p-6 text-lg leading-relaxed">
             <span className="font-bold">Kurang {formatRupiah(-uangHarian)}.</span> Tagihan dan tabungan lebih besar dari
-            uang belanja. Di aplikasi, periode seperti ini belum bisa disimpan sampai alokasinya dikurangi.
+            gaji masuk. Di aplikasi, periode seperti ini belum bisa disimpan sampai alokasinya dikurangi.
           </p>
         ) : (
           <>
-            <div className="rounded-3xl bg-catatan p-5 sm:p-6">
+            <div className="kartu rounded-3xl p-5 sm:p-6">
               <p className="font-bold text-redup">Jatah belanja per hari</p>
               <p className="mt-1">
                 <AngkaRupiah nilai={jatah} />
@@ -83,7 +89,7 @@ export function Simulasi() {
                 Uang harian {formatRupiah(uangHarian)} dibagi {jumlahHari} hari.
               </p>
             </div>
-            <div className="rounded-3xl bg-sisih p-5 sm:p-6">
+            <div className="stiker rounded-3xl bg-sisih p-5 sm:p-6">
               <p className="font-bold text-redup">Tabungan hasil hemat bulan ini</p>
               <p className="mt-1">
                 <AngkaRupiah nilai={hasilHemat} />
@@ -94,7 +100,7 @@ export function Simulasi() {
               </p>
               <p className="mt-1 text-sm font-bold">Ini buat kamu: tabunganmu sendiri, skincare, atau jajan.</p>
             </div>
-            <div className="rounded-3xl bg-sisih p-5 sm:p-6">
+            <div className="stiker rounded-3xl bg-sisih p-5 sm:p-6">
               <p className="font-bold text-redup">Tabungan keluarga bulan ini</p>
               <p className="mt-1">
                 <AngkaRupiah nilai={keluarga} ukuran="sedang" />
@@ -104,7 +110,7 @@ export function Simulasi() {
               </p>
             </div>
             {celengin !== null && celengin > jatah ? (
-              <p className="rounded-2xl bg-catatan px-4 py-3 text-sm">
+              <p className="kartu rounded-2xl px-4 py-3 text-sm">
                 Sisa yang dicelengin tidak bisa lebih dari jatah per hari, jadi dihitung {formatRupiah(jatah)}.
               </p>
             ) : null}

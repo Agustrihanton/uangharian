@@ -1,12 +1,15 @@
 // Kelas Tailwind bersama supaya semua tombol dan input punya ukuran dan state yang sama.
 
-/** Aksi utama satu layar (rose). Tinggi 56px, lebar penuh. */
+/**
+ * Aksi utama satu layar (rose). Tinggi 56px, lebar penuh. Bibir padat di bawah seperti stiker;
+ * saat ditekan tombol turun dan bibirnya hilang.
+ */
 export const TOMBOL_UTAMA =
-  'transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-full bg-aksen px-5 text-center text-[1.0625rem] font-extrabold text-di-aksen hover:bg-aksen-tekan active:bg-aksen-tekan disabled:bg-garis disabled:text-redup disabled:hover:bg-garis';
+  'transisi-tekan inline-flex min-h-14 w-full items-center justify-center rounded-full bg-aksen px-5 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-tombol hover:bg-aksen-tekan active:translate-y-1 active:bg-aksen-tekan active:shadow-none disabled:translate-y-0 disabled:bg-garis disabled:text-redup disabled:shadow-none disabled:hover:bg-garis';
 
-/** Aksi kedua: garis tepi, latar permukaan. Tinggi 48px. */
+/** Aksi kedua: garis tepi, latar permukaan, bibir tipis. Tinggi 48px. */
 export const TOMBOL_KEDUA =
-  'transisi-tekan inline-flex min-h-12 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-4 text-center font-bold text-tinta hover:bg-sorot active:bg-sorot disabled:opacity-40 disabled:hover:bg-permukaan';
+  'transisi-tekan inline-flex min-h-12 items-center justify-center rounded-full border-2 border-garis-kuat bg-permukaan px-3 text-center font-bold text-tinta shadow-tombol-kedua hover:bg-sorot active:translate-y-[3px] active:bg-sorot active:shadow-none disabled:translate-y-0 disabled:opacity-40 disabled:shadow-none disabled:hover:bg-permukaan';
 
 /** Aksi ringan berbentuk tautan bergaris bawah. Tinggi 44px. */
 export const TOMBOL_TEKS =

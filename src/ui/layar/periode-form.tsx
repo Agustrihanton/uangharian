@@ -446,7 +446,7 @@ export function RingkasanAlokasi<T extends string>({
       pengantar={pengantar}
       bilahMenempel={false}
       sisi={
-        <div className="mt-8 lg:mt-4 lg:rounded-3xl lg:bg-permukaan lg:p-5">
+        <div className="mt-8 lg:kartu lg:mt-4 lg:rounded-3xl lg:p-5">
           {galat ? (
             <p role="alert" className={`mb-3 ${KOTAK_GALAT}`}>
               {galat}
@@ -476,7 +476,7 @@ export function RingkasanAlokasi<T extends string>({
 
       {tambahan}
 
-      <section className="mt-8 rounded-2xl bg-permukaan px-4 py-2" aria-label="Rincian">
+      <section className="kartu mt-8 rounded-2xl px-4 py-2" aria-label="Rincian">
         <dl className="garis-nota">
           <BarisNota label="Uang masuk" nilai={formatRupiah(input.uangMasuk)} />
           {input.tagihan.map((t, i) => (

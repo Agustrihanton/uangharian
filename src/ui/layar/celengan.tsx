@@ -37,7 +37,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
           </p>
         </section>
 
-        <dl className="garis-nota mt-6 rounded-2xl bg-permukaan px-4 py-1">
+        <dl className="garis-nota kartu mt-6 rounded-2xl px-4 py-1">
           <div className="flex items-baseline justify-between gap-3 py-3">
             <dt>
               Masih di rumah
@@ -57,7 +57,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
         </dl>
 
         {sisihan ? (
-          <section className="relative mt-6 rounded-3xl bg-sisih px-4 py-4" aria-labelledby="judul-sisihan">
+          <section className="stiker relative mt-6 rounded-3xl bg-sisih px-4 py-4" aria-labelledby="judul-sisihan">
             <MaskotCelengan hidup className="absolute -top-6 right-3 w-20" />
             <h2 id="judul-sisihan" className="font-semibold text-redup">
               Disisihkan periode ini

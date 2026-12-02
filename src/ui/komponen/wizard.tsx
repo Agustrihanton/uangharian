@@ -54,7 +54,7 @@ export function KerangkaWizard<T extends string>({
         {children}
       </div>
       <div className="lg:sticky lg:top-10">
-        <div className="hidden rounded-3xl bg-permukaan p-3 lg:block">
+        <div className="kartu hidden rounded-3xl p-3 lg:block">
           <Stepper tata="kolom" urutan={urutan} aktif={aktif} label={label} onPilih={onPindah} bolehSampai={bolehSampai} />
         </div>
         {sisi}
@@ -84,7 +84,7 @@ export function BilahLangkah({
 }) {
   const idStatus = useId();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-latar pb-[env(safe-area-inset-bottom)] lg:static lg:mt-4 lg:rounded-3xl lg:border-0 lg:bg-permukaan lg:pb-0">
+    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-tepi bg-permukaan pb-[env(safe-area-inset-bottom)] lg:static lg:mt-4 lg:kartu lg:rounded-3xl lg:pb-0">
       <div className={`${KOLOM} py-3 lg:max-w-none lg:p-5`}>
         {rincian ? <div className="hidden lg:mb-4 lg:block">{rincian}</div> : null}
         <div id={idStatus} aria-live="polite" className="min-h-12">

@@ -209,7 +209,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6">
-        <div className="rounded-3xl bg-permukaan p-4 sm:p-6">
+        <div className="kartu rounded-3xl p-4 sm:p-6">
           <div className="flex items-baseline justify-between gap-3">
             <p className="font-judul text-xl font-semibold">{CONTOH_BULAN.bulan}</p>
             <p className="angka text-sm font-bold text-redup">
@@ -284,7 +284,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
         </div>
 
         <div className="grid content-start gap-4">
-          <div className="rounded-3xl bg-permukaan p-5 sm:p-6">
+          <div className="kartu rounded-3xl p-5 sm:p-6">
             <p className="text-sm font-bold text-redup">{h ? `Hari ke-${h.ke} · ${tanggal(h)}` : `Hari gajian · 1 ${CONTOH_BULAN.bulan}`}</p>
             <div className="mt-3 grid grid-cols-2 gap-4">
               <div>
@@ -299,7 +299,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             <p className="mt-3 min-h-[4lh] leading-relaxed sm:min-h-[3lh]">{ceritaHari(h, besok, hari[0]!.jatah)}</p>
           </div>
 
-          <div className="rounded-3xl bg-sisih p-5 sm:p-6">
+          <div className="stiker rounded-3xl bg-sisih p-5 sm:p-6">
             <div className="flex items-center gap-4">
               <MaskotCelengan key={hasilHemat} koin={false} className="gerak-pantul w-20 shrink-0" />
               <div className="min-w-0">
@@ -317,7 +317,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             </p>
           </div>
 
-          <div className="rounded-3xl bg-permukaan p-5 sm:p-6">
+          <div className="kartu rounded-3xl p-5 sm:p-6">
             <p className="font-judul text-lg font-semibold">Uang dapur sampai gajian</p>
             <div className="mt-3 grid gap-4">
               <div>
@@ -361,7 +361,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             : `Simulasi selesai. Uang dapur kurang ${formatRupiah(ringkasan.kurangAkhir)} sampai gajian, tabungan keluarga ${formatRupiah(CONTOH_BULAN.nabungDiDepan)}, dan tabungan hasil hemat ${formatRupiah(ringkasan.sisaDicelengin - diambilSaatGajian)} sesudah dipakai menutup kekurangan.`
           : ''}
       </p>
-      <div id="ajakan-sebulan" className="rounded-3xl bg-catatan p-6 sm:p-8">
+      <div id="ajakan-sebulan" className="kartu rounded-3xl p-6 sm:p-8">
         {selesai ? (
           <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
             {cukup ? (
@@ -404,7 +404,7 @@ export function SimulasiSebulan({ hrefAplikasi }: { hrefAplikasi: string }) {
             )}
             <a
               href={hrefAplikasi}
-              className="transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full bg-aksen px-7 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-[0_10px_24px_-12px_var(--aksen)] hover:bg-aksen-tekan"
+              className="transisi-tekan inline-flex min-h-14 items-center justify-center rounded-full bg-aksen px-7 text-center text-[1.0625rem] font-extrabold text-di-aksen shadow-tombol hover:bg-aksen-tekan active:translate-y-1 active:shadow-none"
             >
               Coba untuk bulan ini
             </a>
