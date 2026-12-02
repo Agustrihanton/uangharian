@@ -70,9 +70,17 @@ function objek(nilai: unknown, konteks: string): Objek {
   return apakahObjek(nilai) ? nilai : tolak(`${konteks} bukan objek.`);
 }
 
+/**
+ * Batas panjang kolom teks (id, nama, catatan, waktu). Isian di aplikasi paling panjang 80 karakter, jadi
+ * file yang lebih panjang pasti bukan buatan aplikasi dan bisa membuat layar berat.
+ */
+export const TEKS_MAKS_BACKUP = 200;
+
 function teks(o: Objek, kunci: string, konteks: string): string {
   const v = o[kunci];
-  return typeof v === 'string' && v.trim() !== '' ? v : tolak(`${konteks}: kolom "${kunci}" harus teks.`);
+  if (typeof v !== 'string' || v.trim() === '') tolak(`${konteks}: kolom "${kunci}" harus teks.`);
+  if (v.length > TEKS_MAKS_BACKUP) tolak(`${konteks}: kolom "${kunci}" terlalu panjang.`);
+  return v;
 }
 
 /** Kolom teks opsional: `{}` bila tidak ada, `{ [kunci]: nilai }` bila ada dan valid. */

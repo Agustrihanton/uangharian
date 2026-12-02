@@ -11,16 +11,20 @@ export function Lembar({
   onTutup,
   children,
   keterangan,
+  aksi,
   onKeyDown,
 }: {
   judul: string;
   onTutup: () => void;
   children: ReactNode;
   keterangan?: ReactNode;
+  /** Tombol kecil di kiri tombol Tutup, misalnya `TombolSamar ringkas`. */
+  aksi?: ReactNode;
   /** Dipasang di seluruh dialog, termasuk tombol Tutup yang mendapat fokus pertama. */
   onKeyDown?: (e: KeyboardEvent<HTMLDialogElement>) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const tombolTutup = useRef<HTMLButtonElement>(null);
   const idJudul = useId();
   const tutupRef = useRef(onTutup);
   tutupRef.current = onTutup;
@@ -30,6 +34,8 @@ export function Lembar({
     if (!dialog) return;
     const pemicu = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (!dialog.open) dialog.showModal();
+    // Fokus pertama tetap di Tutup walau ada tombol `aksi` sebelumnya, supaya Enter tidak memicu aksi itu.
+    tombolTutup.current?.focus();
     return () => {
       if (dialog.open) dialog.close();
       pemicu?.focus();
@@ -58,16 +64,20 @@ export function Lembar({
             </h2>
             {keterangan ? <p className="mt-1 text-sm text-redup">{keterangan}</p> : null}
           </div>
-          <button
-            type="button"
-            onClick={() => tutupRef.current()}
-            className="transisi-tekan -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-tinta hover:bg-sorot active:bg-sorot"
-            aria-label="Tutup"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          <div className="-mr-2 flex shrink-0 items-center">
+            {aksi}
+            <button
+              ref={tombolTutup}
+              type="button"
+              onClick={() => tutupRef.current()}
+              className="transisi-tekan inline-flex size-11 shrink-0 items-center justify-center rounded-full text-tinta hover:bg-sorot active:bg-sorot"
+              aria-label="Tutup"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
         </div>
         <div className="mt-4">{children}</div>
       </div>

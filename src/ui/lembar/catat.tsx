@@ -18,12 +18,14 @@ import {
 } from '@/lib/anggaran';
 import { formatTanggal } from '../format';
 import { useData } from '../data/penyedia-data';
+import { useSamar } from '../data/samar';
 import { AngkaRupiah } from '../komponen/angka';
 import { INPUT, KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
 import { IkonLebih } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
+import { TombolSamar } from '../komponen/tombol-samar';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
 import { kunciPos, posDariKunci, saranCatatan } from '../label';
 
@@ -44,6 +46,7 @@ export function LembarCatat({
   tanggal?: Tanggal;
   onTutup: () => void;
 }) {
+  const { rp } = useSamar();
   const d = useData();
   const lama = useMemo(
     () =>
@@ -89,16 +92,16 @@ export function LembarCatat({
     const sebar = 'Belanja dari uang harian ini mengurangi jatah hari-hari berikutnya.';
     if (nominal <= 0) {
       return dicelengin > 0
-        ? `${awal} Belanja dari uang harian lebih dulu mengurangi ${formatRupiah(dicelengin)} yang sudah dicelengin.`
+        ? `${awal} Belanja dari uang harian lebih dulu mengurangi ${rp(dicelengin)} yang sudah dicelengin.`
         : `${awal} ${sebar}`;
     }
     const calon = buatHasil({ buatId: () => 'pratinjau', waktu: '' });
     const baru = calon.ok ? sesuaikanTutupHari(d.data, calon.nilai, '') : null;
     if (!baru) return `${awal} ${sebar}`;
     const lebih = nominal - lamaHarian - (dicelengin - baru.nominalDicelengin);
-    return `${awal} Belanja ini lebih dulu mengurangi yang sudah dicelengin, ${formatRupiah(dicelengin)} jadi ${formatRupiah(
+    return `${awal} Belanja ini lebih dulu mengurangi yang sudah dicelengin, ${rp(dicelengin)} jadi ${rp(
       baru.nominalDicelengin,
-    )}.${lebih > 0 ? ` Sisanya ${formatRupiah(lebih)} mengurangi jatah hari-hari berikutnya.` : ''}`;
+    )}.${lebih > 0 ? ` Sisanya ${rp(lebih)} mengurangi jatah hari-hari berikutnya.` : ''}`;
   })();
 
   /**
@@ -131,15 +134,15 @@ export function LembarCatat({
       ...amplop.map((a) => ({
         nilai: `amplop:${a.amplopId}`,
         label: a.nama,
-        keterangan: a.sisa > 0 ? `sisa ${formatRupiah(a.sisa)}` : 'sudah habis',
+        keterangan: a.sisa > 0 ? `sisa ${rp(a.sisa)}` : 'sudah habis',
       })),
       {
         nilai: 'celengan',
         label: 'Celengan',
-        keterangan: celengan.total > 0 ? `darurat, ada ${formatRupiah(celengan.total)}` : 'masih kosong',
+        keterangan: celengan.total > 0 ? `darurat, ada ${rp(celengan.total)}` : 'masih kosong',
       },
     ];
-  }, [periode, d.data]);
+  }, [periode, d.data, rp]);
 
   const saran = useMemo(() => saranCatatan(d.data.transaksi), [d.data.transaksi]);
 
@@ -200,6 +203,7 @@ export function LembarCatat({
     <Lembar
       judul={lama ? 'Ubah catatan' : 'Catat belanja'}
       keterangan={hariLain ? `Untuk ${formatTanggal(tanggalCatat, d.hariIni)}` : undefined}
+      aksi={<TombolSamar ringkas />}
       onTutup={onTutup}
       onKeyDown={(e) => tanganiKeyboard(e, tekan)}
     >
@@ -217,11 +221,11 @@ export function LembarCatat({
             aria-live="polite"
           >
             {dampak.sisaSesudah >= 0 ? (
-              `Sisa jatah ${hariItu} jadi ${formatRupiah(dampak.sisaSesudah)}.`
+              `Sisa jatah ${hariItu} jadi ${rp(dampak.sisaSesudah)}.`
             ) : (
               <>
                 <IkonLebih className="size-4 shrink-0" />
-                Lebih {formatRupiah(dampak.lebih)} dari sisa jatah {hariItu}.
+                Lebih {rp(dampak.lebih)} dari sisa jatah {hariItu}.
               </>
             )}
           </p>
@@ -293,11 +297,11 @@ export function LembarCatat({
           ) : tanyaLebih && dampak !== null ? (
             <div className="rounded-xl border border-garis-kuat p-3">
               <p className="font-semibold">
-                Lebih {formatRupiah(dampak.lebih)} dari sisa jatah {hariItu}. Yakin dicatat?
+                Lebih {rp(dampak.lebih)} dari sisa jatah {hariItu}. Yakin dicatat?
               </p>
               <p className={KETERANGAN}>
                 {dampak.jatahBesok !== null
-                  ? `Jatah besok jadi sekitar ${formatRupiah(dampak.jatahBesok)}, karena kelebihannya dibagi ke hari-hari berikutnya.`
+                  ? `Jatah besok jadi sekitar ${rp(dampak.jatahBesok)}, karena kelebihannya dibagi ke hari-hari berikutnya.`
                   : hariLain
                     ? 'Kelebihannya dibagi ke hari-hari berikutnya, jadi jatahnya ikut turun.'
                     : 'Ini hari terakhir sebelum gajian, jadi kelebihannya tidak bisa dibagi ke hari lain.'}

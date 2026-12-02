@@ -1,17 +1,20 @@
 'use client';
 
-import { formatRupiah, MIN_HARI_PERKIRAAN, saldoCelengan, sisihanPeriode } from '@/lib/anggaran';
+import { MIN_HARI_PERKIRAAN, saldoCelengan, sisihanPeriode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
+import { useSamar } from '../data/samar';
 import { formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { MaskotCelengan } from '../komponen/maskot';
 import { JUDUL_BAGIAN, KETERANGAN, KOLOM_LEBAR, TOMBOL_UTAMA } from '../komponen/gaya';
+import { TombolSamar } from '../komponen/tombol-samar';
 import { riwayatCelengan } from '../label';
 
 const BATAS_RIWAYAT = 30;
 
 /** Saldo celengan: total sebagai angka fokus, dipisah "masih di rumah" dan "sudah di bank". */
 export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
+  const { samar, rp } = useSamar();
   const d = useData();
   const saldo = saldoCelengan(d.data.periode, d.data.transaksi);
   const riwayat = riwayatCelengan(d.data);
@@ -19,9 +22,9 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
   const sisihan = d.periode ? sisihanPeriode(d.periode, d.data.transaksi, d.hariIni) : null;
   const rincian = sisihan
     ? [
-        sisihan.nabungDiDepan > 0 ? `nabung di depan ${formatRupiah(sisihan.nabungDiDepan)}` : null,
-        sisihan.dariSisaHarian > 0 ? `sisa harian ${formatRupiah(sisihan.dariSisaHarian)}` : null,
-        sisihan.uangMasukCelengan > 0 ? `uang masuk ${formatRupiah(sisihan.uangMasukCelengan)}` : null,
+        sisihan.nabungDiDepan > 0 ? `nabung di depan ${rp(sisihan.nabungDiDepan)}` : null,
+        sisihan.dariSisaHarian > 0 ? `sisa harian ${rp(sisihan.dariSisaHarian)}` : null,
+        sisihan.uangMasukCelengan > 0 ? `uang masuk ${rp(sisihan.uangMasukCelengan)}` : null,
       ].filter((x): x is string => x !== null)
     : [];
 
@@ -29,11 +32,14 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:grid lg:grid-cols-2 lg:items-start lg:gap-12 lg:pt-10 lg:pb-16`}>
       <div>
         <section aria-labelledby="judul-celengan">
-          <h1 id="judul-celengan" className="font-semibold text-redup">
-            Isi celengan
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 id="judul-celengan" className="font-semibold text-redup">
+              Isi celengan
+            </h1>
+            <TombolSamar className="-mt-2.5 -mr-3" />
+          </div>
           <p className="mt-2">
-            <AngkaRupiah nilai={Math.max(saldo.total, 0)} />
+            <AngkaRupiah nilai={Math.max(saldo.total, 0)} samar={samar} />
           </p>
         </section>
 
@@ -43,7 +49,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
               Masih di rumah
               <span className="block text-sm text-redup">Belum ditransfer ke bank</span>
             </dt>
-            <dd className="angka shrink-0 font-semibold">{formatRupiah(Math.max(saldo.belumDitransfer, 0))}</dd>
+            <dd className="angka shrink-0 font-semibold">{rp(Math.max(saldo.belumDitransfer, 0))}</dd>
           </div>
           <div className="flex items-baseline justify-between gap-3 py-3">
             <dt>
@@ -52,7 +58,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
                 <span className="block text-sm text-redup">Terakhir {formatTanggal(saldo.transferTerakhir, d.hariIni)}</span>
               ) : null}
             </dt>
-            <dd className="angka shrink-0 font-semibold">{formatRupiah(saldo.sudahDitransfer)}</dd>
+            <dd className="angka shrink-0 font-semibold">{rp(saldo.sudahDitransfer)}</dd>
           </div>
         </dl>
 
@@ -63,14 +69,14 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
               Disisihkan periode ini
             </h2>
             <p className="mt-1">
-              <AngkaRupiah nilai={sisihan.total} ukuran="keypad" />
+              <AngkaRupiah nilai={sisihan.total} ukuran="keypad" samar={samar} />
             </p>
             {rincian.length > 0 ? <p className={`mt-2 ${KETERANGAN}`}>Dari {rincian.join(', ')}.</p> : null}
             <p className="mt-2 text-sm font-bold">Hasil hemat sendiri: mau ditabung atau untuk keperluan sendiri, bebas.</p>
             {sisihan.perkiraanAkhir !== null && sisihan.rataPerHari !== null && sisihan.rataPerHari > 0 ? (
               <p className="mt-3 leading-snug">
-                Rata-rata {formatRupiah(sisihan.rataPerHari)} sisa harian dicelengin per hari. Kalau terus begini, sampai
-                gajian terkumpul sekitar <strong className="angka">{formatRupiah(sisihan.perkiraanAkhir)}</strong>.
+                Rata-rata {rp(sisihan.rataPerHari)} sisa harian dicelengin per hari. Kalau terus begini, sampai
+                gajian terkumpul sekitar <strong className="angka">{rp(sisihan.perkiraanAkhir)}</strong>.
               </p>
             ) : (
               <p className={`mt-3 ${KETERANGAN}`}>
@@ -112,7 +118,7 @@ export function LayarCelengan({ onTransfer }: { onTransfer: () => void }) {
                   <span className="block text-sm text-redup">{formatTanggal(b.tanggal, d.hariIni)}</span>
                 </span>
                 <span className={`angka shrink-0 ${b.transfer ? 'text-redup' : 'font-semibold'}`}>
-                  {b.transfer ? `ke bank ${formatRupiah(b.nominal)}` : b.nominal < 0 ? formatRupiah(b.nominal) : `+${formatRupiah(b.nominal)}`}
+                  {b.transfer ? `ke bank ${rp(b.nominal)}` : b.nominal < 0 ? rp(b.nominal) : `+${rp(b.nominal)}`}
                 </span>
               </li>
             ))}

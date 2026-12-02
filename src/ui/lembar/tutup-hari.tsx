@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import {
-  formatRupiah,
   hariBelumDitutup,
   hitungJatahHari,
   tutupHari,
@@ -11,11 +10,13 @@ import {
   type Periode,
 } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
+import { useSamar } from '../data/samar';
 import { formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { KotakStatus } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
+import { TombolSamar } from '../komponen/tombol-samar';
 
 /** Jam tanya untuk tombol manual: hari ini ikut masuk antrean kapan pun, tidak menunggu jam pengingat. */
 const JAM_TANYA_MANUAL = '00:00';
@@ -25,7 +26,7 @@ const JAM_TANYA_MANUAL = '00:00';
  * `hitungJatahHari`: floor(saldo awal besok / sisa hari besok). Untuk hari yang terlewat jatah besoknya
  * sudah dipengaruhi catatan yang ada, jadi cukup penjelasan umum.
  */
-function teksAkibat(j: JatahHari, hariIni: boolean): string {
+function teksAkibat(j: JatahHari, hariIni: boolean, rp: (nilai: number) => string): string {
   if (!hariIni) {
     return j.bisaDicelengin > 0
       ? 'Celengin: uangnya disisihkan ke celengan. Tambahan: jatah hari-hari berikutnya ikut naik sedikit.'
@@ -34,14 +35,14 @@ function teksAkibat(j: JatahHari, hariIni: boolean): string {
   const sisaHariBesok = j.sisaHari - 1;
   if (sisaHariBesok < 1) return 'Ini hari terakhir sebelum gajian.';
   const besok = Math.floor((j.saldoAkhirHari - j.bisaDicelengin) / sisaHariBesok);
-  return `Jatah besok kira-kira ${formatRupiah(besok)}.`;
+  return `Jatah besok kira-kira ${rp(besok)}.`;
 }
 
 /** Alasan bila tidak semua sisa jatah dicelengin (BRIEF P12), dalam bahasa sehari-hari. */
-function teksAlasan(j: JatahHari): string | null {
+function teksAlasan(j: JatahHari, rp: (nilai: number) => string): string | null {
   const tertahan = j.sisaJatah - j.bisaDicelengin;
   if (tertahan <= 0) return null;
-  return `${formatRupiah(tertahan)} dipakai menutup belanja lebih di hari sebelumnya, jadi jatahmu pulih ke angka biasa.`;
+  return `${rp(tertahan)} dipakai menutup belanja lebih di hari sebelumnya, jadi jatahmu pulih ke angka biasa.`;
 }
 
 /**
@@ -64,6 +65,7 @@ export function LembarTutupHari({
   /** "Nanti saja": tidak ditanya lagi sampai aplikasi dibuka besok atau dimuat ulang. */
   onTunda: () => void;
 }) {
+  const { samar, rp } = useSamar();
   const d = useData();
   const antrean = hariBelumDitutup(
     periode,
@@ -111,7 +113,7 @@ export function LembarTutupHari({
   const judul = hariIni ? 'Tutup hari ini' : `Tutup ${formatTanggal(tanggal, d.hariIni)}`;
   const hariItu = hariIni ? 'hari ini' : 'hari itu';
   const urutan = jumlahAwal > 1 ? `Hari ${ke} dari ${jumlahAwal}. ` : '';
-  const alasan = jatah.ok ? teksAlasan(jatah.nilai) : null;
+  const alasan = jatah.ok ? teksAlasan(jatah.nilai, rp) : null;
   const bisa = jatah.ok ? jatah.nilai.bisaDicelengin : 0;
   // Hari lalu bisa dibuka dari beranda lewat "Buka lagi" justru untuk mencatat belanja yang terlupa.
   const catatLupa = hariIni ? null : (
@@ -127,6 +129,7 @@ export function LembarTutupHari({
     <Lembar
       judul={judul}
       keterangan={`${urutan}${hariIni ? formatTanggal(tanggal, d.hariIni) : 'Hari itu belum sempat ditutup.'}`}
+      aksi={<TombolSamar ringkas />}
       onTutup={onTunda}
     >
       {!jatah.ok ? (
@@ -137,10 +140,10 @@ export function LembarTutupHari({
         <div>
           <p className="text-redup">Sisa jatah</p>
           <p className="mt-1">
-            <AngkaRupiah nilai={jatah.nilai.sisaJatah} ukuran="keypad" />
+            <AngkaRupiah nilai={jatah.nilai.sisaJatah} ukuran="keypad" samar={samar} />
           </p>
           <p className={`mt-2 ${KETERANGAN}`}>
-            Terpakai {formatRupiah(jatah.nilai.terpakai)} dari jatah {formatRupiah(jatah.nilai.jatah)}.
+            Terpakai {rp(jatah.nilai.terpakai)} dari jatah {rp(jatah.nilai.jatah)}.
           </p>
           {catatLupa}
           {alasan ? <p className="mt-4 text-sm leading-snug">{alasan}</p> : null}
@@ -156,7 +159,7 @@ export function LembarTutupHari({
               </KotakStatus>
               <div className="mt-3 grid gap-2">
                 <button type="button" className={TOMBOL_UTAMA} onClick={() => pilih('celengin')} disabled={menyimpan}>
-                  Celengin {formatRupiah(bisa)}
+                  Celengin {rp(bisa)}
                 </button>
               </div>
             </>
@@ -170,7 +173,7 @@ export function LembarTutupHari({
                   Jadi tambahan hari berikutnya
                 </button>
                 <button type="button" className={TOMBOL_KEDUA} onClick={() => pilih('celengin')} disabled={menyimpan}>
-                  Celengin {formatRupiah(bisa)}
+                  Celengin {rp(bisa)}
                 </button>
               </div>
             </>
@@ -185,18 +188,18 @@ export function LembarTutupHari({
               </div>
             </>
           )}
-          <p className={`mt-2 ${KETERANGAN}`}>{teksAkibat(jatah.nilai, hariIni)}</p>
+          <p className={`mt-2 ${KETERANGAN}`}>{teksAkibat(jatah.nilai, hariIni, rp)}</p>
         </div>
       ) : (
         <div>
           <p className="text-redup">Belanja {hariItu}</p>
           <p className="mt-1">
-            <AngkaRupiah nilai={jatah.nilai.terpakai} ukuran="keypad" />
+            <AngkaRupiah nilai={jatah.nilai.terpakai} ukuran="keypad" samar={samar} />
           </p>
           {jatah.nilai.sisaJatah < 0 ? (
             <KotakStatus jenis="lebih" className="mt-3">
-              Lebih <strong className="angka">{formatRupiah(-jatah.nilai.sisaJatah)}</strong> dari jatah{' '}
-              {formatRupiah(jatah.nilai.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.
+              Lebih <strong className="angka">{rp(-jatah.nilai.sisaJatah)}</strong> dari jatah{' '}
+              {rp(jatah.nilai.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.
             </KotakStatus>
           ) : (
             <p className="mt-3">
