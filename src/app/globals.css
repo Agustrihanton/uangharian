@@ -1,33 +1,53 @@
 @import "tailwindcss";
 
-/* Token warna: alasan dan rasio kontras ada di docs/DESIGN.md. */
+/*
+ * Token warna arah A "rapikan pink": satu warna, satu arti. Alasan dan rasio kontras ada di docs/DESIGN.md.
+ * Pink (aksen) hanya untuk aksi dan pilihan aktif; hijau (sisih) hanya untuk uang yang tersisih;
+ * lila (lebih) hanya untuk belanja yang melebihi jatah atau isi amplop.
+ */
 :root {
   color-scheme: light dark;
-  --latar: #f6f1e7;
-  --permukaan: #fffcf6;
-  --tinta: #1e1b2e;
-  --redup: #5e5869;
-  --garis: #ddd3c2;
-  --garis-kuat: #8a8295;
-  --aksen: #c8324f;
-  --aksen-tekan: #a82a44;
+  --latar: #faf7f5;
+  --permukaan: #ffffff;
+  --tinta: #32262e;
+  --redup: #6c5c66;
+  --garis: #eee6e8;
+  --garis-kuat: #8c7a86;
+  --aksen: #c7336a;
+  --aksen-tekan: #a9285a;
   --di-aksen: #ffffff;
-  --catatan: #efe6d3;
-  --tirai: rgb(30 27 46 / 0.45);
+  /* Pengingat dan info: netral hangat, tidak pink, supaya tidak mirip aksi atau hadiah. */
+  --catatan: #f4ece8;
+  /* Hover dan tekan: keadaan interaksi, terpisah dari arti. */
+  --sorot: #f5ecf0;
+  /* Uang tersisih: nabung di depan, sisa yang dicelengin, isi celengan. */
+  --sisih: #dcf2e6;
+  --sisih-kuat: #2e7555;
+  /* Lebih belanja: lembut, bukan merah atau kuning peringatan. */
+  --lebih: #ece8f7;
+  --lebih-kuat: #665a9b;
+  --pipi: #ffb3c8;
+  --tirai: rgb(50 38 46 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --latar: #1e1b2e;
-    --permukaan: #26223a;
-    --tinta: #f6f1e7;
-    --redup: #b3acbf;
-    --garis: #3a3452;
-    --garis-kuat: #7d7590;
-    --aksen: #ee5d77;
-    --aksen-tekan: #f27a8f;
-    --di-aksen: #1e1b2e;
-    --catatan: #322d48;
+    --latar: #1e1a1e;
+    --permukaan: #2a232a;
+    --tinta: #f8f0f4;
+    --redup: #ccbec8;
+    --garis: #3a323a;
+    --garis-kuat: #8f808c;
+    --aksen: #ff86ae;
+    --aksen-tekan: #ffa3c2;
+    --di-aksen: #1e1a1e;
+    --catatan: #342b32;
+    --sorot: #382e36;
+    --sisih: #1c3a2d;
+    --sisih-kuat: #7dd2a8;
+    --lebih: #2d2844;
+    --lebih-kuat: #b4a8e8;
+    --pipi: #b0587a;
     --tirai: rgb(0 0 0 / 0.6);
   }
 }
@@ -43,7 +63,14 @@
   --color-aksen-tekan: var(--aksen-tekan);
   --color-di-aksen: var(--di-aksen);
   --color-catatan: var(--catatan);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --color-sorot: var(--sorot);
+  --color-sisih: var(--sisih);
+  --color-sisih-kuat: var(--sisih-kuat);
+  --color-lebih: var(--lebih);
+  --color-lebih-kuat: var(--lebih-kuat);
+  --color-pipi: var(--pipi);
+  --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-judul: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
 }
 
 @layer base {
@@ -58,6 +85,13 @@
     font-family: var(--font-sans);
     line-height: 1.5;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Judul memakai huruf bulat yang lebih lucu (Fredoka); isi tetap Nunito supaya nyaman dibaca. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-judul);
   }
 
   /* Halaman tidak ikut bergulir saat lembar bawah terbuka. */
@@ -131,6 +165,15 @@
     overscroll-behavior: contain;
   }
 
+  /* Baris chip yang digeser ke samping: tepi chip yang terpotong sudah menandakan bisa digeser. */
+  .tanpa-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .tanpa-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .lembar::backdrop {
     background: var(--tirai);
   }
@@ -144,8 +187,96 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Koin maskot turun pelan ke celah celengan, sekali saja. */
+  .maskot-koin {
+    animation: koin-masuk 1.4s cubic-bezier(0.3, 0, 0.3, 1) 0.4s both;
+  }
+
+  /*
+   * Animasi berulang (DESIGN.md, Gerak). Hanya transform, translate, dan opacity supaya ringan, dan
+   * hanya di landing page serta maskot; layar "Hari ini" tetap diam supaya angka jatah tidak terganggu.
+   */
+  .maskot-koin-loop {
+    animation: koin-loop 3.6s cubic-bezier(0.45, 0, 0.55, 1) 0.6s infinite both;
+  }
+
+  .maskot-kilau {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kilau 2.4s ease-in-out infinite;
+  }
+
+  .maskot-kilau-2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kilau 2.4s ease-in-out 1.2s infinite;
+  }
+
+  .gerak-melayang {
+    animation: melayang 4.2s ease-in-out infinite;
+  }
+
+  .gerak-melayang-lambat {
+    animation: melayang 5.4s ease-in-out 1.4s infinite;
+  }
+
+  .gerak-denyut {
+    animation: denyut 2.8s ease-out 1.5s infinite;
+  }
+
+  .stabilo-masuk {
+    transform-origin: left center;
+    animation: stabilo 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
+  }
+
   .lembar[open] {
     animation: lembar-naik 180ms ease-out;
+  }
+
+  /* Cerita sehari dan simulasi sebulan di landing page (src/app/_landing). */
+  .gerak-layar {
+    animation: pudar 240ms ease-out both;
+  }
+
+  .gerak-tirai {
+    animation: pudar 200ms ease-out both;
+  }
+
+  .gerak-lembar {
+    animation: lembar-naik 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .gerak-muncul {
+    animation: muncul 320ms ease-out both;
+  }
+
+  .gerak-angka {
+    animation: angka-ganti 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .gerak-pantul {
+    transform-origin: 50% 92%;
+    animation: pantul 420ms ease-out;
+  }
+
+  .gerak-progres {
+    animation: progres linear both;
+  }
+
+  /* Tombol tiruan di contoh layar: Tailwind v4 memakai properti `scale`, bukan `transform`. */
+  .gerak-tekan {
+    transition:
+      scale 140ms ease-out,
+      background-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+
+  .transisi-geser {
+    transition: translate 240ms ease-out;
+  }
+
+  .meter-isi {
+    transition: width 240ms ease-out;
   }
 
   .transisi-tekan {
@@ -153,6 +284,140 @@
       background-color 120ms ease-out,
       border-color 120ms ease-out,
       color 120ms ease-out;
+  }
+}
+
+@keyframes koin-masuk {
+  from {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Koin melayang di atas celah, lalu turun masuk dan hilang di balik badan celengan. */
+@keyframes koin-loop {
+  0% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(30px);
+    opacity: 1;
+  }
+  68%,
+  100% {
+    transform: translateY(34px);
+    opacity: 0;
+  }
+}
+
+@keyframes kilau {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.55);
+    opacity: 0.45;
+  }
+}
+
+/* Memakai properti `translate`, jadi tidak bertabrakan dengan `rotate` dari Tailwind pada chip miring. */
+@keyframes melayang {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes denyut {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--aksen) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--aksen) 0%, transparent);
+  }
+}
+
+@keyframes stabilo {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes pudar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes muncul {
+  from {
+    translate: 0 6px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes angka-ganti {
+  from {
+    scale: 1.1;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/* Celengan memantul kecil setiap kali isinya bertambah, sama dengan saat koin masuk. */
+@keyframes pantul {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.08, 0.9);
+  }
+  65% {
+    transform: scale(0.97, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes progres {
+  from {
+    transform: scaleX(var(--awal));
+  }
+  to {
+    transform: scaleX(var(--akhir));
   }
 }
 

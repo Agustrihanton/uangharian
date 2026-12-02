@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  Template gambar pratinjau berbagi (public/og.png, 1200x630).
+  Buat ulang lewat Playwright: page.setViewportSize({ width: 1200, height: 630 }), buka file ini, lalu page.screenshot().
+  Font Fredoka/Nunito dimuat dari src/app/fonts supaya sama dengan situs.
+-->
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: Fredoka; src: url(../src/app/fonts/fredoka-latin.woff2) format("woff2"); font-weight: 300 700; }
+      @font-face { font-family: Nunito; src: url(../src/app/fonts/nunito-latin.woff2) format("woff2"); font-weight: 200 1000; }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        width: 1200px; height: 630px; overflow: hidden; position: relative;
+        background: #faf7f5; color: #32262e; font-family: Nunito, sans-serif;
+        display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center; padding: 64px 72px;
+      }
+      .blob { position: absolute; border-radius: 50%; }
+      .merek { display: flex; align-items: center; gap: 12px; font-family: Fredoka; font-size: 34px; font-weight: 600; }
+      .pil { display: inline-block; margin-top: 26px; background: #f4ece8; border-radius: 99px; padding: 8px 18px; font-size: 22px; font-weight: 800; }
+      h1 { margin-top: 18px; font-family: Fredoka; font-weight: 600; font-size: 80px; line-height: 1.02; }
+      .stabilo { background: linear-gradient(transparent 62%, #ffb3c8 62%, #ffb3c8 90%, transparent 90%); }
+      p.sub { margin-top: 22px; font-size: 28px; line-height: 1.35; color: #6c5c66; font-weight: 600; }
+      .kanan { position: relative; }
+      .kartu { background: #fff; border: 6px solid #32262e; border-radius: 40px; padding: 34px 32px; box-shadow: 0 30px 60px -30px rgba(50,38,46,.5); }
+      .label { font-size: 22px; font-weight: 800; color: #6c5c66; }
+      .angka { margin-top: 6px; font-size: 84px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+      .angka small { font-size: 38px; margin-right: 6px; }
+      .batang { margin-top: 20px; height: 16px; border-radius: 99px; background: #eee6e8; overflow: hidden; }
+      .batang div { width: 60%; height: 100%; background: #32262e; border-radius: 99px; }
+      .tombol { margin-top: 24px; height: 64px; border-radius: 99px; background: #c7336a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+      .chip { position: absolute; border-radius: 18px; padding: 10px 16px; font-size: 21px; font-weight: 900; box-shadow: 0 8px 18px -10px rgba(50,38,46,.45); }
+      .maskot { position: absolute; left: 10px; top: -150px; }
+    </style>
+  </head>
+  <body>
+    <div class="blob" style="width:420px;height:420px;background:#f4ece8;right:-120px;top:-160px"></div>
+    <div class="blob" style="width:300px;height:300px;background:#f4ece8;left:-90px;bottom:-150px"></div>
+    <div style="position:relative">
+      <div class="merek"><svg width="56" height="48" viewBox="0 0 220 190"><ellipse cx="108" cy="178" rx="70" ry="7" fill="#3d2342" opacity="0.08" />
+      <g >
+          <circle cx="104" cy="26" r="17" fill="#ffd66b" />
+          <circle cx="104" cy="26" r="11.5" fill="none" stroke="#e9b23f" stroke-width="3" />
+          <path d="M104 32c-5.5-3.6-8.5-6.6-8.5-10a4.3 4.3 0 0 1 8.5-1.2 4.3 4.3 0 0 1 8.5 1.2c0 3.4-3 6.4-8.5 10z" fill="#e0618f" />
+        </g>
+      
+      <rect x="52" y="138" width="22" height="32" rx="10" fill="#f08bb0" />
+      <rect x="82" y="144" width="22" height="28" rx="10" fill="#f6a2c0" />
+      <rect x="122" y="144" width="22" height="28" rx="10" fill="#f6a2c0" />
+      <rect x="150" y="138" width="22" height="32" rx="10" fill="#f08bb0" />
+      
+      <path d="M33 104c-12-2-14 12-4 13 9 1 8-12-1-9" fill="none" stroke="#f08bb0" stroke-width="5" stroke-linecap="round" />
+      
+      <ellipse cx="108" cy="108" rx="76" ry="60" fill="#ffb8cd" />
+      <ellipse cx="96" cy="88" rx="40" ry="22" fill="#ffd0de" opacity="0.7" />
+      
+      <path d="M62 62c-6-20 4-32 14-30 8 2 12 14 10 24z" fill="#f08bb0" />
+      <path d="M128 54c4-20 18-28 26-22 7 6 4 18-4 26z" fill="#f08bb0" />
+      <path d="M67 58c-3-11 2-18 8-17 4 1 6 8 5 13z" fill="#ffd0de" />
+      
+      <rect x="86" y="50" width="36" height="8" rx="4" fill="#d4608b" />
+      
+      <ellipse cx="176" cy="112" rx="22" ry="18" fill="#ff9fbe" />
+      <ellipse cx="170" cy="111" rx="3.6" ry="5" fill="#c74f7c" />
+      <ellipse cx="183" cy="111" rx="3.6" ry="5" fill="#c74f7c" />
+      
+      <circle cx="146" cy="92" r="6" fill="#3d2342" />
+      <circle cx="148" cy="90" r="2" fill="#ffffff" />
+      <ellipse cx="150" cy="118" rx="11" ry="7" fill="#ff7fa6" opacity="0.55" />
+      <path d="M140 128q8 7 16 0" fill="none" stroke="#3d2342" stroke-width="3" stroke-linecap="round" />
+      
+      <path d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd66b" />
+      <path d="M192 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff9fbe" />
+</svg>Uang Harian</div>
+      <span class="pil">Gratis · tanpa daftar · data aman di HP</span>
+      <h1>Hari ini boleh belanja <span class="stabilo">berapa?</span></h1>
+      <p class="sub">Uang belanja sampai gajian, dibagi jadi satu angka per hari.</p>
+    </div>
+    <div class="kanan">
+      <div class="kartu">
+        <div class="label">Sisa jatah hari ini</div>
+        <div class="angka"><small>Rp</small>78.333</div>
+        <div class="batang"><div></div></div>
+        <div class="tombol">Catat belanja</div>
+      </div>
+      <div class="chip" style="background:#dcf2e6;right:-24px;top:-26px;transform:rotate(5deg)">+Rp 25.000 dicelengin</div>
+      <div class="chip" style="background:#ffffff;right:-10px;bottom:-26px;transform:rotate(-4deg)">Terkirim ke WhatsApp</div>
+      <div class="maskot"><svg width="160" height="138" viewBox="0 0 220 190"><ellipse cx="108" cy="178" rx="70" ry="7" fill="#3d2342" opacity="0.08" />
+      <g >
+          <circle cx="104" cy="26" r="17" fill="#ffd66b" />
+          <circle cx="104" cy="26" r="11.5" fill="none" stroke="#e9b23f" stroke-width="3" />
+          <path d="M104 32c-5.5-3.6-8.5-6.6-8.5-10a4.3 4.3 0 0 1 8.5-1.2 4.3 4.3 0 0 1 8.5 1.2c0 3.4-3 6.4-8.5 10z" fill="#e0618f" />
+        </g>
+      
+      <rect x="52" y="138" width="22" height="32" rx="10" fill="#f08bb0" />
+      <rect x="82" y="144" width="22" height="28" rx="10" fill="#f6a2c0" />
+      <rect x="122" y="144" width="22" height="28" rx="10" fill="#f6a2c0" />
+      <rect x="150" y="138" width="22" height="32" rx="10" fill="#f08bb0" />
+      
+      <path d="M33 104c-12-2-14 12-4 13 9 1 8-12-1-9" fill="none" stroke="#f08bb0" stroke-width="5" stroke-linecap="round" />
+      
+      <ellipse cx="108" cy="108" rx="76" ry="60" fill="#ffb8cd" />
+      <ellipse cx="96" cy="88" rx="40" ry="22" fill="#ffd0de" opacity="0.7" />
+      
+      <path d="M62 62c-6-20 4-32 14-30 8 2 12 14 10 24z" fill="#f08bb0" />
+      <path d="M128 54c4-20 18-28 26-22 7 6 4 18-4 26z" fill="#f08bb0" />
+      <path d="M67 58c-3-11 2-18 8-17 4 1 6 8 5 13z" fill="#ffd0de" />
+      
+      <rect x="86" y="50" width="36" height="8" rx="4" fill="#d4608b" />
+      
+      <ellipse cx="176" cy="112" rx="22" ry="18" fill="#ff9fbe" />
+      <ellipse cx="170" cy="111" rx="3.6" ry="5" fill="#c74f7c" />
+      <ellipse cx="183" cy="111" rx="3.6" ry="5" fill="#c74f7c" />
+      
+      <circle cx="146" cy="92" r="6" fill="#3d2342" />
+      <circle cx="148" cy="90" r="2" fill="#ffffff" />
+      <ellipse cx="150" cy="118" rx="11" ry="7" fill="#ff7fa6" opacity="0.55" />
+      <path d="M140 128q8 7 16 0" fill="none" stroke="#3d2342" stroke-width="3" stroke-linecap="round" />
+      
+      <path d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd66b" />
+      <path d="M192 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ff9fbe" />
+</svg></div>
+    </div>
+  </body>
+</html>

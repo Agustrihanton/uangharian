@@ -1,7 +1,7 @@
 import { formatAngka, formatRupiah } from '@/lib/anggaran';
 
 const UKURAN = {
-  fokus: 'text-[clamp(2.75rem,14vw,4rem)]',
+  fokus: 'text-[clamp(2.75rem,14vw,4rem)] lg:text-[4.5rem]',
   keypad: 'text-[clamp(2.25rem,11vw,3rem)]',
   sedang: 'text-[1.75rem]',
 } as const;

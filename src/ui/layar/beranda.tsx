@@ -7,6 +7,7 @@ import {
   perluPengingatTransfer,
   ringkasanPeriode,
   saldoCelengan,
+  sisihanPeriode,
   transaksiPeriode,
   type JatahHari,
   type Periode,
@@ -16,11 +17,14 @@ import { useData } from '../data/penyedia-data';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
-import { KETERANGAN, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { IkonSisih, KotakStatus } from '../komponen/kotak-status';
+import { MeterSisa } from '../komponen/meter';
+import { KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
 import { jamDari, labelPos } from '../label';
 
 export type BukaLembar =
-  | { jenis: 'catat'; ubahId?: string }
+  | { jenis: 'catat'; ubahId?: string; tanggal?: string }
   | { jenis: 'uang-masuk' }
   | { jenis: 'tutup-hari'; manual: boolean }
   | { jenis: 'transfer' };
@@ -47,23 +51,43 @@ function useTunda(kunci: string, hariIni: string): [boolean, () => void] {
   ];
 }
 
-function keteranganJatah(j: JatahHari): string {
+/**
+ * Kalimat di bawah angka sisa jatah. Dua keadaan yang angkanya sama-sama Rp 0 dibedakan dengan kotak:
+ * hijau bila sisanya sudah masuk celengan, lila bila belanja melebihi jatah (DESIGN.md, Palet).
+ */
+function KeteranganJatah({ j }: { j: JatahHari }) {
   if (j.tutupHari) {
-    if (j.tutupHari.pilihan === 'celengin') return `Hari ini sudah ditutup. ${formatRupiah(j.tutupHari.nominalDicelengin)} masuk celengan.`;
-    return 'Hari ini sudah ditutup.';
+    if (j.tutupHari.pilihan === 'celengin' && j.tutupHari.nominalDicelengin > 0) {
+      return (
+        <KotakStatus jenis="sisih" className="mt-3">
+          Hari ini sudah ditutup. <strong className="angka">{formatRupiah(j.tutupHari.nominalDicelengin)}</strong> masuk celengan.
+        </KotakStatus>
+      );
+    }
+    return <p className="mt-3 leading-snug">Hari ini sudah ditutup.</p>;
   }
   if (j.sisaJatah < 0) {
-    return `Lebih ${formatRupiah(-j.sisaJatah)} dari jatah ${formatRupiah(j.jatah)}. Jatah hari berikutnya menyesuaikan sendiri.`;
+    return (
+      <KotakStatus jenis="lebih" className="mt-3">
+        Lebih <strong className="angka">{formatRupiah(-j.sisaJatah)}</strong> dari jatah {formatRupiah(j.jatah)}. Jatah hari
+        berikutnya menyesuaikan sendiri.
+      </KotakStatus>
+    );
   }
-  if (j.terpakai === 0) return `Jatah hari ini ${formatRupiah(j.jatah)}, belum ada belanja.`;
-  if (j.sisaJatah === 0) return `Jatah ${formatRupiah(j.jatah)} pas terpakai semua.`;
-  return `Terpakai ${formatRupiah(j.terpakai)} dari jatah ${formatRupiah(j.jatah)}.`;
+  const teks =
+    j.terpakai === 0
+      ? `Jatah hari ini ${formatRupiah(j.jatah)}, belum ada belanja.`
+      : j.sisaJatah === 0
+        ? `Jatah ${formatRupiah(j.jatah)} pas terpakai semua.`
+        : `Terpakai ${formatRupiah(j.terpakai)} dari jatah ${formatRupiah(j.jatah)}.`;
+  return <p className="mt-3 leading-snug">{teks}</p>;
 }
 
 export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l: BukaLembar) => void }) {
   const d = useData();
   const r = ringkasanPeriode(periode, d.data.transaksi, d.hariIni);
   const celengan = saldoCelengan(d.data.periode, d.data.transaksi);
+  const sisihan = sisihanPeriode(periode, d.data.transaksi, d.hariIni);
   const [tundaTransfer, tundaTransferSekarang] = useTunda('jh-tunda-transfer', d.hariIni);
   const [tundaBackup, tundaBackupSekarang] = useTunda('jh-tunda-backup', d.hariIni);
   const ingatTransfer = !tundaTransfer && perluPengingatTransfer(celengan, d.hariIni);
@@ -74,16 +98,18 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
     .sort((a, b) => (a.dibuatPada < b.dibuatPada ? 1 : -1));
 
   const j = r.jatahHariIni;
+  // Sisa yang sudah dicelengin saat tutup hari tidak boleh tampil sebagai uang yang masih bisa dibelanjakan.
+  const sisaTampil = j ? Math.max(j.sisaJatah - (j.tutupHari?.nominalDicelengin ?? 0), 0) : 0;
 
   return (
-    <main className={`${KOLOM} pt-6 pb-32`}>
+    <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:pt-10 lg:pb-16`}>
       <header>
         <p className="text-redup">{formatTanggal(d.hariIni)}</p>
         {r.status === 'berjalan' ? <p className="font-semibold">{teksSisaHari(r.sisaHari)}</p> : null}
       </header>
 
       {ingatTransfer || ingatBackup ? (
-        <div className="mt-4 grid gap-2">
+        <div className="mt-4 grid gap-2 lg:grid-cols-2">
           {ingatTransfer ? (
             <Banner
               aksi={
@@ -122,12 +148,12 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
       ) : null}
 
       {r.status === 'belum-mulai' ? (
-        <section className="mt-10">
+        <section className="mt-10 lg:max-w-[36rem]">
           <h1 className="text-[1.375rem] leading-tight font-bold">Periode mulai {formatTanggal(periode.mulai, d.hariIni)}</h1>
           <p className="mt-3">Jatah harian dan catatan belanja bisa dipakai mulai hari itu.</p>
         </section>
       ) : r.status === 'berakhir' ? (
-        <section className="mt-10">
+        <section className="mt-10 lg:max-w-[36rem]">
           <h1 className="text-[1.375rem] leading-tight font-bold">Hari gajian sudah tiba</h1>
           <p className="mt-3">
             Periode ini selesai {formatTanggal(r.akhir, d.hariIni)}. Tutup periodenya untuk menyisihkan sisa uang, lalu atur uang
@@ -138,97 +164,170 @@ export function LayarBeranda({ periode, onBuka }: { periode: Periode; onBuka: (l
           </a>
         </section>
       ) : j ? (
-        <>
-          <section className="mt-8" aria-labelledby="judul-jatah">
-            {j.saldoHabis ? (
-              <>
-                <h1 id="judul-jatah" className="text-[1.375rem] leading-tight font-bold">
-                  Uang harian sudah habis untuk periode ini
-                </h1>
-                <p className="mt-3">
-                  Belanja yang tetap perlu dicatat. Saat mencatat, uangnya bisa diambil dari amplop atau celengan.
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 id="judul-jatah" className="font-semibold text-redup">
-                  Sisa jatah hari ini
-                </h1>
-                <p className="mt-2">
-                  <AngkaRupiah nilai={Math.max(j.sisaJatah, 0)} />
-                </p>
-                <p className="mt-3 leading-snug">{keteranganJatah(j)}</p>
-              </>
-            )}
-          </section>
+        // Di komputer: jatah dan tombol di kartu kiri, catatan dan ringkasan di kanan.
+        <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <div className="lg:sticky lg:top-10 lg:rounded-3xl lg:bg-permukaan lg:p-8">
+            <section className="mt-8 lg:mt-0" aria-labelledby="judul-jatah">
+              {j.saldoHabis ? (
+                <>
+                  <h1 id="judul-jatah" className="text-[1.375rem] leading-tight font-bold">
+                    Uang harian sudah habis untuk periode ini
+                  </h1>
+                  <p className="mt-3">
+                    Belanja yang tetap perlu dicatat. Saat mencatat, uangnya bisa diambil dari amplop atau celengan.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h1 id="judul-jatah" className="font-semibold text-redup">
+                    Sisa jatah hari ini
+                  </h1>
+                  <p className="mt-2">
+                    <AngkaRupiah nilai={sisaTampil} />
+                  </p>
+                  <div className="mt-4">
+                    <MeterSisa sisa={sisaTampil} dari={j.jatah} tebal />
+                  </div>
+                  <KeteranganJatah j={j} />
+                </>
+              )}
+            </section>
 
-          <button type="button" className={`${TOMBOL_UTAMA} mt-6`} onClick={() => onBuka({ jenis: 'catat' })}>
-            Catat belanja
-          </button>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'uang-masuk' })}>
-              Uang masuk lagi
+            <button type="button" className={`${TOMBOL_UTAMA} mt-6`} onClick={() => onBuka({ jenis: 'catat' })}>
+              Catat belanja
             </button>
-            {j.tutupHari ? (
-              <p className="flex min-h-12 items-center justify-center rounded-xl border border-dashed border-garis-kuat px-2 text-center text-sm text-redup">
-                Hari ini sudah ditutup
-              </p>
-            ) : (
-              <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'tutup-hari', manual: true })}>
-                Tutup hari
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'uang-masuk' })}>
+                Uang masuk lagi
               </button>
-            )}
+              {j.tutupHari ? (
+                <p className="flex min-h-12 items-center justify-center rounded-xl border border-dashed border-garis-kuat px-2 text-center text-sm text-redup">
+                  Hari ini sudah ditutup
+                </p>
+              ) : (
+                <button type="button" className={TOMBOL_KEDUA} onClick={() => onBuka({ jenis: 'tutup-hari', manual: true })}>
+                  Tutup hari
+                </button>
+              )}
+            </div>
           </div>
 
-          <section className="mt-10" aria-labelledby="judul-riwayat">
-            <h2 id="judul-riwayat" className="text-[1.0625rem] font-bold">
-              Catatan hari ini
-            </h2>
-            {riwayat.length === 0 ? (
-              <p className={`mt-2 ${KETERANGAN}`}>Belum ada catatan hari ini.</p>
-            ) : (
-              <ul className="garis-nota mt-2">
-                {riwayat.map((t) =>
-                  t.jenis === 'pengeluaran' ? (
-                    <li key={t.id}>
-                      <button
-                        type="button"
-                        onClick={() => onBuka({ jenis: 'catat', ubahId: t.id })}
-                        className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-catatan"
-                        aria-label={`Ubah catatan ${t.catatan ?? labelPos(periode, t.pos)} ${formatRupiah(t.nominal)}`}
-                      >
+          <div>
+            <section className="mt-10 lg:mt-0" aria-labelledby="judul-riwayat">
+              <h2 id="judul-riwayat" className="text-[1.0625rem] font-bold">
+                Catatan hari ini
+              </h2>
+              {riwayat.length === 0 ? (
+                <p className={`mt-2 ${KETERANGAN}`}>Belum ada catatan hari ini.</p>
+              ) : (
+                <ul className="garis-nota mt-2">
+                  {riwayat.map((t) =>
+                    t.jenis === 'pengeluaran' ? (
+                      <li key={t.id}>
+                        <button
+                          type="button"
+                          onClick={() => onBuka({ jenis: 'catat', ubahId: t.id })}
+                          className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-sorot"
+                          aria-label={`Ubah catatan ${t.catatan ?? labelPos(periode, t.pos)} ${formatRupiah(t.nominal)}`}
+                        >
+                          <span className="min-w-0">
+                            <span className="block break-words">{t.catatan ?? labelPos(periode, t.pos)}</span>
+                            <span className="block text-sm text-redup">
+                              {jamDari(t.dibuatPada)}
+                              {t.catatan ? `, ${labelPos(periode, t.pos)}` : ''}
+                            </span>
+                          </span>
+                          <span className="angka shrink-0 font-semibold">{formatRupiah(t.nominal)}</span>
+                        </button>
+                      </li>
+                    ) : (
+                      <li key={t.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
                         <span className="min-w-0">
-                          <span className="block break-words">{t.catatan ?? labelPos(periode, t.pos)}</span>
+                          <span className="block break-words">{t.catatan ?? 'Uang masuk'}</span>
                           <span className="block text-sm text-redup">
-                            {jamDari(t.dibuatPada)}
-                            {t.catatan ? `, ${labelPos(periode, t.pos)}` : ''}
+                            {jamDari(t.dibuatPada)}, {t.tujuan === 'harian' ? 'ke uang harian' : 'ke celengan'}
                           </span>
                         </span>
-                        <span className="angka shrink-0 font-semibold">{formatRupiah(t.nominal)}</span>
-                      </button>
-                    </li>
-                  ) : (
-                    <li key={t.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
-                      <span className="min-w-0">
-                        <span className="block break-words">{t.catatan ?? 'Uang masuk'}</span>
-                        <span className="block text-sm text-redup">
-                          {jamDari(t.dibuatPada)}, {t.tujuan === 'harian' ? 'ke uang harian' : 'ke celengan'}
-                        </span>
-                      </span>
-                      <span className="angka shrink-0 font-semibold">+{formatRupiah(t.nominal)}</span>
-                    </li>
-                  ),
-                )}
-              </ul>
-            )}
-          </section>
+                        <span className="angka shrink-0 font-semibold">+{formatRupiah(t.nominal)}</span>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              )}
+              {riwayat.some((t) => t.jenis === 'pengeluaran') ? (
+                <a
+                  href={tautanWhatsApp(teksRingkasanHari(periode, d.data.transaksi, d.hariIni, d.hariIni))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${TOMBOL_KEDUA} mt-3 w-full gap-2`}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z" />
+                    <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
+                  </svg>
+                  Kirim catatan hari ini ke WhatsApp
+                </a>
+              ) : null}
+            </section>
 
-          {r.saldoHarian > 0 ? (
-            <p className={`mt-10 ${KETERANGAN}`}>
-              Uang harian tersisa {formatRupiah(r.saldoHarian)} untuk {r.sisaHari} hari, termasuk hari ini.
-            </p>
-          ) : null}
-        </>
+            <section className="mt-10" aria-labelledby="judul-sampai-gajian">
+              <h2 id="judul-sampai-gajian" className="text-[1.0625rem] font-bold">
+                Sampai gajian
+              </h2>
+              <dl className="garis-nota mt-2 rounded-2xl bg-permukaan px-4">
+                <div className="flex items-baseline justify-between gap-3 py-3">
+                  <dt className="min-w-0">
+                    <span className="block">Uang harian</span>
+                    <span className="block text-sm text-redup">
+                      Untuk {r.sisaHari} hari, termasuk hari ini
+                    </span>
+                  </dt>
+                  <dd className="angka shrink-0 font-semibold">{formatRupiah(Math.max(r.saldoHarian, 0))}</dd>
+                </div>
+                {r.amplop.length > 0 ? (
+                  <div className="flex items-baseline justify-between gap-3 py-3">
+                    <dt className="min-w-0">
+                      <a href={hashUntuk('amplop')} className="-my-2.5 inline-block py-2.5 underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+                        Amplop
+                      </a>
+                      <span className="block text-sm text-redup">
+                        Sisa {r.amplop.length === 1 ? r.amplop[0].nama : `${r.amplop.length} amplop`}
+                      </span>
+                    </dt>
+                    <dd className="angka shrink-0 font-semibold">
+                      {formatRupiah(r.amplop.reduce((jumlah, a) => jumlah + Math.max(a.sisa, 0), 0))}
+                    </dd>
+                  </div>
+                ) : null}
+                <div className="flex items-baseline justify-between gap-3 py-3">
+                  <dt className="min-w-0">
+                    <span className="block">Disisihkan periode ini</span>
+                    <span className="block text-sm text-redup">
+                      {sisihan.perkiraanAkhir !== null && sisihan.perkiraanAkhir > sisihan.total
+                        ? `Perkiraan sampai gajian ${formatRupiah(sisihan.perkiraanAkhir)}`
+                        : 'Nabung di depan dan sisa yang dicelengin'}
+                    </span>
+                  </dt>
+                  <dd className="angka inline-flex shrink-0 items-center gap-1.5 font-semibold text-sisih-kuat">
+                    <IkonSisih className="size-4" />
+                    {formatRupiah(sisihan.total)}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 py-3">
+                  <dt className="min-w-0">
+                    <a href={hashUntuk('celengan')} className="-my-2.5 inline-block py-2.5 underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta">
+                      Celengan
+                    </a>
+                    <span className="block text-sm text-redup">
+                      {celengan.belumDitransfer > 0 ? `${formatRupiah(celengan.belumDitransfer)} masih di rumah` : 'Semua sudah di bank'}
+                    </span>
+                  </dt>
+                  <dd className="angka shrink-0 font-semibold">{formatRupiah(celengan.total)}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </div>
       ) : null}
     </main>
   );

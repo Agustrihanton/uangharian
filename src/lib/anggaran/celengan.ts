@@ -39,6 +39,9 @@ function daftarMutasi(periode: readonly Periode[], transaksi: readonly Transaksi
     } else if (t.jenis === 'tutup-hari' && t.nominalDicelengin > 0) {
       mutasi.push({ ...dasar, jenis: 'setor', nominal: t.nominalDicelengin });
     } else if (t.jenis === 'tutup-periode') {
+      // Pengambilan untuk menutup kekurangan dicatat sebelum setoran sisa dari record yang sama, jadi
+      // besarnya tidak bergantung pada berapa sisa yang dicelengin saat periode ditutup.
+      if ((t.diambil ?? 0) > 0) mutasi.push({ ...dasar, jenis: 'ambil', nominal: t.diambil ?? 0 });
       const nominal = t.harianDicelengin + t.amplop.reduce((jumlah, a) => jumlah + a.dicelengin, 0);
       if (nominal > 0) mutasi.push({ ...dasar, jenis: 'setor', nominal });
     } else if (t.jenis === 'transfer-bank') {
@@ -80,6 +83,33 @@ export function saldoCelengan(periode: readonly Periode[], transaksi: readonly T
   return { belumDitransfer: belum, sudahDitransfer: sudah, total: belum + sudah, transferTerakhir, setoranPertama };
 }
 
+/**
+ * Kekurangan terbesar celengan sepanjang linimasa, 0 bila selalu cukup. Celengan tidak boleh minus di
+ * titik mana pun (bukan hanya di saldo akhir), dan transfer tidak boleh melebihi uang yang masih di
+ * rumah pada tanggal transfer. Pengecekan saldo akhir saja membiarkan pengambilan bertanggal mundur
+ * menciptakan saldo "belum ditransfer" palsu.
+ */
+export function kekuranganCelengan(periode: readonly Periode[], transaksi: readonly Transaksi[]): number {
+  let belum = 0;
+  let sudah = 0;
+  let kurang = 0;
+  for (const m of daftarMutasi(periode, transaksi)) {
+    if (m.jenis === 'setor') {
+      belum += m.nominal;
+    } else if (m.jenis === 'transfer') {
+      belum -= m.nominal;
+      sudah += m.nominal;
+      kurang = Math.max(kurang, -belum);
+    } else {
+      const dariBelum = Math.min(Math.max(belum, 0), m.nominal);
+      belum -= dariBelum;
+      sudah -= m.nominal - dariBelum;
+    }
+    kurang = Math.max(kurang, -(belum + sudah));
+  }
+  return kurang;
+}
+
 /** Saldo belum ditransfer > 0 dan transfer terakhir (atau setoran pertama bila belum pernah transfer) > 7 hari lalu. */
 export function perluPengingatTransfer(saldo: SaldoCelengan, hariIni: Tanggal): boolean {
   if (saldo.belumDitransfer <= 0) return false;
@@ -104,18 +134,17 @@ export function tandaiTransfer(
     return gagal('NOMINAL_TIDAK_VALID', 'Nominal transfer harus bilangan bulat rupiah lebih dari 0.');
   }
   const saldo = saldoCelengan(data.periode, data.transaksi);
-  if (input.nominal > saldo.belumDitransfer) {
-    return gagal(
-      'SALDO_CELENGAN_KURANG',
-      `Saldo celengan yang belum ditransfer hanya ${formatRupiah(Math.max(saldo.belumDitransfer, 0))}.`,
-    );
-  }
+  const pesanKurang = gagal(
+    'SALDO_CELENGAN_KURANG',
+    `Saldo celengan yang belum ditransfer hanya ${formatRupiah(Math.max(saldo.belumDitransfer, 0))}.`,
+  );
+  if (input.nominal > saldo.belumDitransfer) return pesanKurang;
   const periode =
     data.periode.find((p) => p.status === 'aktif') ??
     [...data.periode].sort((a, b) => bandingkan(b.mulai, a.mulai))[0];
   if (!periode) return gagal('PERIODE_TIDAK_DITEMUKAN', 'Belum ada periode.');
 
-  return berhasil({
+  const transfer: TransaksiTransferBank = {
     id: meta.buatId(),
     jenis: 'transfer-bank',
     periodeId: periode.id,
@@ -123,5 +152,9 @@ export function tandaiTransfer(
     nominal: input.nominal,
     dibuatPada: meta.waktu,
     ...rapikanCatatan(input.catatan),
-  });
+  };
+  if (kekuranganCelengan(data.periode, [...data.transaksi, transfer]) > kekuranganCelengan(data.periode, data.transaksi)) {
+    return pesanKurang;
+  }
+  return berhasil(transfer);
 }

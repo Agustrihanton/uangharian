@@ -1,0 +1,112 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { metaBerbagi } from '../seo';
+
+const JUDUL = 'Kebijakan privasi';
+const DESKRIPSI = 'Uang Harian tidak mengumpulkan data keuangan Anda. Semua catatan tersimpan di HP Anda sendiri.';
+
+export const metadata: Metadata = {
+  title: JUDUL,
+  description: DESKRIPSI,
+  alternates: { canonical: '/privasi/' },
+  ...metaBerbagi(`${JUDUL} · Uang Harian`, DESKRIPSI, '/privasi/'),
+};
+
+/** Tanggal berlaku kebijakan; ubah setiap kali isinya berubah. */
+const BERLAKU = '1 Desember 2026';
+
+function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="text-[1.25rem] font-bold">{judul}</h2>
+      <div className="mt-3 grid gap-3 leading-relaxed">{children}</div>
+    </section>
+  );
+}
+
+export default function HalamanPrivasi() {
+  return (
+    <main className="mx-auto w-full max-w-[42rem] px-4 pt-6 pb-20 sm:px-6">
+      <a
+        href="/"
+        className="inline-flex min-h-11 items-center font-semibold underline decoration-garis-kuat decoration-2 underline-offset-4 hover:decoration-tinta"
+      >
+        Uang Harian
+      </a>
+      <h1 className="mt-6 text-[clamp(1.875rem,6vw,2.5rem)] leading-tight font-bold">{JUDUL}</h1>
+      <p className="mt-2 text-redup">Berlaku sejak {BERLAKU}.</p>
+
+      <p className="mt-6 text-lg leading-relaxed">
+        Singkatnya: Uang Harian tidak mengirim catatan keuangan Anda ke mana pun. Kami tidak bisa melihat uang masuk,
+        belanja, tagihan, amplop, atau celengan Anda.
+      </p>
+
+      <Bagian judul="Data yang Anda catat">
+        <p>
+          Semua yang Anda isi di aplikasi disimpan di penyimpanan browser (IndexedDB) di HP Anda sendiri. Data itu tidak
+          dikirim ke server kami atau pihak lain. Tidak ada akun, login, atau sambungan ke rekening bank.
+        </p>
+        <p>
+          Karena data hanya ada di HP Anda, kami tidak bisa memulihkannya bila HP hilang, rusak, data browser dihapus,
+          atau aplikasi dihapus dari HP. Simpan file backup secara berkala lewat menu Atur.
+        </p>
+      </Bagian>
+
+      <Bagian judul="File backup dan pengingat kalender">
+        <p>
+          File backup (.json) dan file pengingat kalender (.ics) dibuat langsung di HP Anda dan diunduh ke HP Anda. Ke
+          mana file itu disimpan atau dibagikan, misalnya Google Drive atau WhatsApp, sepenuhnya pilihan Anda dan
+          mengikuti kebijakan layanan tersebut.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Kirim ke WhatsApp">
+        <p>
+          Tombol &ldquo;Kirim catatan hari ini ke WhatsApp&rdquo; membuka WhatsApp dengan ringkasan belanja hari itu yang
+          sudah terisi. Tidak ada yang terkirim sampai Anda sendiri memilih kontak dan menekan kirim. Pesan yang dikirim
+          mengikuti kebijakan privasi WhatsApp, dan kami tidak menerima salinannya.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Data teknis saat membuka situs">
+        <p>
+          Situs ini dihosting di Vercel. Seperti hampir semua situs, server hosting mencatat data teknis permintaan
+          halaman, misalnya alamat IP, jenis browser, dan waktu akses, untuk keamanan dan menjaga layanan tetap berjalan.
+          Catatan ini dikelola Vercel sesuai kebijakan privasi Vercel dan tidak berisi catatan keuangan Anda.
+        </p>
+        <p>
+          Kami tidak memasang iklan, analitik pihak ketiga, pelacak, atau cookie. Bila hal ini berubah, halaman ini akan
+          diperbarui lebih dulu.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Penyimpanan offline">
+        <p>
+          Supaya aplikasi bisa dibuka tanpa internet, browser menyimpan salinan file aplikasi (bukan catatan Anda) lewat
+          service worker. Salinan ini diperbarui otomatis saat ada versi baru.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Menghapus data">
+        <p>
+          Anda bisa menghapus semua catatan kapan saja lewat menu Atur, lalu Hapus semua data. Menghapus data situs dari
+          pengaturan browser juga menghapus semua catatan.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Bukan nasihat keuangan">
+        <p>
+          Uang Harian adalah alat bantu mencatat dan membagi uang belanja. Angka yang ditampilkan dihitung dari data yang
+          Anda isi sendiri dan bukan nasihat keuangan, investasi, atau hukum.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Perubahan kebijakan">
+        <p>
+          Bila kebijakan ini berubah, tanggal berlaku di atas ikut diperbarui. Perubahan yang mengubah cara data Anda
+          diperlakukan akan diumumkan di halaman ini sebelum berlaku.
+        </p>
+      </Bagian>
+    </main>
+  );
+}

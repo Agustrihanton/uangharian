@@ -1,131 +1,152 @@
-# Arah desain Jatah Harian
+# Arah desain Uang Harian
 
-Pegangan visual untuk semua layar. Token warna ada di `src/app/globals.css`; dokumen ini menjelaskan alasannya. Setiap keputusan di bawah punya alasan satu baris. Bila ingin mengubah keputusan, ubah alasannya juga.
+Pegangan visual untuk landing page (`/`) dan aplikasi (`/app/`). Token warna ada di `src/app/globals.css`, sedangkan dokumen ini menjelaskan alasannya. Setiap keputusan punya alasan satu baris. Bila ingin mengubah keputusan, ubah alasannya juga.
+
+Arah ini menggantikan gaya "buku catatan kertas" sebelumnya. Keputusannya diambil pemilik pada 1 Desember 2026 (P7 di BRIEF). Di hari yang sama palet dirapikan menjadi **arah A**: pink hanya untuk aksi dan maskot, dan setiap warna punya satu arti (P18 di BRIEF, audit warna kartu T-528).
 
 ## Design Read
 
-Utilitas rumah tangga di ponsel untuk satu orang yang memegang uang belanja keluarga, dengan gaya buku catatan belanja di atas kertas hangat. Dial: **ENERGY 1 / RHYTHM 2 / MOTION 1**.
+Alat uang belanja yang manis dan lucu untuk perempuan pemegang uang rumah, baik yang sudah berkeluarga maupun yang belum. Kesannya hangat seperti stiker dan celengan, bukan aplikasi bank. Dial: **ENERGY 2 / RHYTHM 2 / MOTION 2**.
 
-- **ENERGY 1 (tenang).** Aplikasi dibuka beberapa kali sehari untuk satu pertanyaan: hari ini boleh belanja berapa. Layar yang ramai membuat jawaban itu tenggelam.
-- **RHYTHM 2 (konsisten dengan sedikit jeda).** Layar "Hari ini" punya komposisi sendiri dengan satu angka besar. Layar lain (amplop, celengan, pengaturan) memakai pola daftar yang sama supaya mudah dipelajari.
-- **MOTION 1 (hampir diam).** Hanya lembar bawah yang naik dan perubahan warna tombol saat ditekan. Semua berhenti di `prefers-reduced-motion: reduce`.
+- **ENERGY 2 (ceria tapi tidak ramai).** Maskot, stabilo pink, dan aksen pink membuat aplikasi terasa ramah. Angka utama tetap satu di setiap layar supaya pertanyaan "hari ini boleh belanja berapa" tidak tenggelam.
+- **RHYTHM 2.** Landing page memakai blok netral hangat yang bergantian, dengan blok hijau hanya di bagian tentang hasil hemat. Layar aplikasi tetap memakai pola daftar yang sama supaya mudah dipelajari.
+- **MOTION 2.** Semua gerakan berhenti di `prefers-reduced-motion: reduce`, dan hanya memakai transform dan opacity supaya ringan.
+  - **Koin terbang** (`src/ui/komponen/koin-terbang.tsx`). Koin emas bertuliskan "Rp" dilempar dari angka sisa jatah di contoh layar, melengkung sambil berputar pelan dengan jejak kilau, lalu masuk ke celah celengan. Saat koin masuk, celengan memantul kecil, percikan keluar dari celah, dan label "+Rp ... dicelengin" berdenyut. Di ajakan penutup dan layar pertama aplikasi, koin jatuh dari atas ke celengan. Celengannya sendiri diam. Animasi hanya berjalan saat terlihat di layar dan tab aktif, supaya hemat baterai.
+  - **Berulang lainnya:** kilau di sekitar maskot berkedip, label melayang di contoh layar bergerak pelan, dan tombol "Catat belanja" di contoh layar berdenyut lembut.
+  - **Cerita sehari** (`src/app/_landing/cerita-sehari.tsx`). Contoh layar HP memutar satu hari seperti video pendek: gajian, catat belanja dengan keypad, tutup hari dan celengin (koin terbang ke celengan), jatah besok, sampai tutup bulan. Angkanya sama dengan kartu "Contoh satu bulan". Alasan: pengunjung melihat alurnya sendiri sebelum mencoba, tanpa harus membaca langkah-langkah.
+  - **Simulasi sebulan** (`src/app/_landing/sebulan.tsx`). Kalender 30 hari terisi satu hari per 0,6 detik dengan rumus aplikasi; koin untuk hari yang sisanya dicelengin, keranjang untuk hari yang belanjanya lebih. Hari yang dicelengin berwarna hijau (`sisih`), hari yang lebih berwarna lila (`lebih`, bukan merah), hari yang pas jatah netral. Jalur "tanpa patokan harian" menunjukkan kapan tanggal tua dimulai, dan asumsinya ditulis di bawahnya. Alasan: efek "sedikit tiap malam jadi banyak sebulan" lebih terasa bila dilihat bertambah.
+  - Keduanya hanya berjalan sendiri saat terlihat di layar dan tab aktif, punya tombol Jeda, dan bisa dipilih per adegan atau per tanggal. Dengan kurangi gerakan, keduanya tidak berjalan sendiri: cerita menampilkan keadaan akhir tiap adegan, simulasi langsung menampilkan hasil sebulan.
+  - **Sekali:** stabilo judul tergambar dari kiri, lembar bawah naik, dan batang sisa memendek.
+  - **Layar "Hari ini" sengaja tanpa animasi berulang** supaya angka jatah mudah dibaca. Animasi koin hanya muncul di layar pertama aplikasi dan di kartu "Disisihkan periode ini".
 
 ## Pengguna dan apa yang terlihat pertama
 
-- Pengguna: ibu rumah tangga, satu HP, sering memegang belanjaan dengan satu tangan, koneksi tidak selalu ada.
-- Yang terlihat pertama di layar utama: **sisa jatah hari ini** dalam angka besar. Semua angka lain mengikuti di bawahnya dengan ukuran jauh lebih kecil.
-- Langkah berikutnya selalu satu tombol: "Catat belanja", lebar penuh, di jangkauan jempol.
+- Penggunanya ibu rumah tangga, ibu bekerja, pengantin baru, dan anak kos. Biasanya satu HP, sering memegang belanjaan dengan satu tangan.
+- **Contoh angka di landing page:** uang masuk Rp 10.000.000, tagihan Rp 3.700.000, jajan anak Rp 25.000 × 22 hari, uang pribadi Rp 750.000, nabung di depan Rp 1.000.000. Sisanya uang harian Rp 4.000.000, jadi jatah Rp 133.333 per hari. Alasan: gaji besar dengan pengeluaran besar tetap terasa pas-pasan, dan hasil hemat sebulan terlihat cukup besar untuk dipakai sendiri. Sumbernya `CONTOH_BULAN` di `src/app/_landing/simulasi-bulan.ts`. Contoh BRIEF (Rp 3.000.000) tetap dipakai test mesin hitung.
+- Di aplikasi, yang terlihat pertama adalah **sisa jatah hari ini** dalam angka besar.
+- Di landing page, yang terlihat pertama adalah pertanyaan "Hari ini boleh belanja berapa?" dan tombol "Coba gratis sekarang". Simulasi "bulan ini bisa nyisihkan berapa" ada di bagian berikutnya, dengan angka besar.
+- Di HP, setelah tombol di bagian atas terlewat, bilah "Coba gratis" menempel di bawah layar (`src/app/_landing/ajakan-melekat.tsx`). Bilah ini sembunyi saat ringkasan simulasi sebulan, ajakan penutup, atau footer terlihat, supaya tidak ada dua tombol yang sama di satu layar.
 
-## Nada: tidak menghakimi
+## Nada: manis dan tidak menghakimi
 
-- Saat belanja hari ini melebihi jatah, layar **tidak** memakai merah, ikon peringatan, atau angka minus besar. Angka besar berubah menjadi Rp 0 dan kalimat di bawahnya menjelaskan: "Lebih Rp 20.667 dari jatah. Jatah hari berikutnya menyesuaikan sendiri." Alasan: kelebihan belanja itu wajar dan sudah ditangani rumus; tugas layar hanya memberi tahu, bukan menegur.
-- Rose (warna brand) **tidak** dipakai untuk peringatan atau galat karena mudah terbaca sebagai merah "salah". Rose hanya untuk aksi utama.
-- Pengingat (transfer celengan, backup) memakai latar kertas yang sedikit lebih gelap, bukan kuning atau merah. Alasan: pengingat itu ajakan, bukan alarm.
+- **Belanja melebihi jatah tidak ditampilkan dengan merah, ikon peringatan, atau angka minus besar.** Angka besar menjadi Rp 0 dan kotak lila dengan ikon keranjang di bawahnya menjelaskan apa yang terjadi (`KotakStatus`, `src/ui/komponen/kotak-status.tsx`). Alasan: kelebihan belanja itu wajar dan sudah ditangani rumus. Data keuangan berwarna merah terbukti membuat orang lebih pesimis dan menghindari risiko (Bazley, Cronqvist & Mormann, 2021, *Management Science*).
+- **Hari yang sisanya sudah dicelengin juga menampilkan Rp 0, jadi dibedakan dengan kotak hijau** berikon bulatan bertitik: "Hari ini sudah ditutup. Rp ... masuk celengan." Alasan: tanpa kotak itu, hari yang hemat dan hari yang lebih belanja terlihat sama.
+- **Sebelum belanja uang harian yang melebihi sisa jatah disimpan, aplikasi bertanya sekali** ("Yakin dicatat?") dan menyebut jatah besok yang baru, tanpa warna atau ikon peringatan. Selama mengetik nominal, kalimat kecil di bawah angka menyebut sisa jatah sesudahnya atau besar kelebihannya. Pertanyaan ini juga menahan salah ketik nominal.
+- **Bahasa santai.** Landing page memakai "kamu", sedangkan aplikasi memakai kalimat tanpa sapaan. Halaman privasi memakai "Anda" karena isinya formal.
+- **Pink aksen hanya untuk aksi dan pilihan aktif.** Pink itu tidak dipakai untuk galat, pengingat, atau uang tersisih, supaya tidak terbaca sebagai "salah" atau "hadiah".
+- **Galat dibedakan lewat bentuk, bukan hue baru:** latar `permukaan`, tepi 2px `tinta`, teks tebal, dan `role="alert"` (`KOTAK_GALAT` di `src/ui/komponen/gaya.ts`). Pengingat dan info memakai `KOTAK_INFO` (latar `catatan`, tanpa tepi). Alasan: sebelumnya galat dan pengingat backup berwarna sama.
 
 ## Palet
 
-Dua warna inti dari brand induk Humaira Labs (ink dan paper) ditambah satu aksen (rose). Warna lain adalah turunan netral dari keduanya.
+**Satu warna, satu arti.** Warna yang membawa arti (`aksen`, `sisih`, `lebih`) tidak boleh dipakai sebagai hiasan, dan satu arti tidak boleh punya dua warna. Bila menambah token, tulis artinya di tabel ini, bukan hanya alasan estetikanya.
 
-| Token | Terang | Gelap | Dipakai untuk | Alasan |
+| Token | Terang | Gelap | Arti, dipakai untuk | Alasan |
 |---|---|---|---|---|
-| `latar` | `#F6F1E7` paper | `#1E1B2E` ink | Latar halaman | Kertas hangat membuat aplikasi terasa seperti buku catatan rumah, bukan aplikasi bank yang putih dingin |
-| `permukaan` | `#FFFCF6` | `#26223A` | Kartu, lembar bawah, input | Sedikit lebih terang dari latar supaya kelompok terlihat tanpa garis tebal atau bayangan |
-| `tinta` | `#1E1B2E` ink | `#F6F1E7` paper | Teks utama, angka | Pasangan brand, kontras tinggi di kedua tema |
-| `redup` | `#5E5869` | `#B3ACBF` | Keterangan, label kecil | Turunan ink yang tetap lulus AA di latar dan permukaan |
-| `garis` | `#DDD3C2` | `#3A3452` | Garis pemisah dekoratif (putus-putus) | Hanya hiasan pemisah, tidak membawa informasi |
-| `garis-kuat` | `#8A8295` | `#7D7590` | Tepi input, tombol sekunder, chip | Komponen interaktif butuh kontras non-teks minimal 3:1 |
-| `aksen` | `#C8324F` rose tua | `#EE5D77` rose terang | Tombol aksi utama, tautan, chip terpilih | Rose brand. Di tema terang digelapkan dari `#D63A5A` agar lulus AA juga sebagai teks di atas paper |
-| `di-aksen` | `#FFFFFF` | `#1E1B2E` | Teks di atas tombol rose | Putih di rose tua, ink di rose terang: keduanya lulus AA |
-| `catatan` | `#EFE6D3` | `#322D48` | Latar banner pengingat | Kertas lebih gelap: terlihat beda tanpa warna alarm |
+| `latar` | `#FAF7F5` | `#1E1A1E` | Latar halaman | Putih hangat: tidak dingin seperti bank, tidak blush supaya pink tersisa untuk aksi |
+| `permukaan` | `#FFFFFF` | `#2A232A` | Kartu, lembar, input, kotak galat | Putih bersih di atas latar hangat membuat kartu terlihat terpisah |
+| `tinta` | `#32262E` | `#F8F0F4` | Teks utama, angka, batang sisa, langkah stepper yang selesai | Angka uang netral: tidak terbaca "baik" atau "buruk" |
+| `redup` | `#6C5C66` | `#CCBEC8` | Keterangan | Lulus AA di semua latar, termasuk `sisih` dan `lebih` |
+| `garis` | `#EEE6E8` | `#3A323A` | Pemisah dekoratif, lintasan batang sisa | Hiasan, tidak membawa informasi |
+| `garis-kuat` | `#8C7A86` | `#8F808C` | Tepi input, tombol kedua | Komponen interaktif butuh kontras non-teks minimal 3:1 |
+| `aksen` / `aksen-tekan` | `#C7336A` / `#A9285A` | `#FF86AE` / `#FFA3C2` | Aksi: tombol utama, tautan, chip terpilih, penanda menu dan langkah aktif | Pink raspberry sebagai identitas; beda keluarga dengan hijau karena "Catat belanja" bukan hadiah |
+| `di-aksen` | `#FFFFFF` | `#1E1A1E` | Teks di atas tombol utama | Lulus AA di kedua tema |
+| `catatan` | `#F4ECE8` | `#342B32` | Pengingat, info, blok seksi landing | Netral hangat, tidak pink, supaya pengingat tidak mirip aksi atau hadiah |
+| `sorot` | `#F5ECF0` | `#382E36` | Hover dan tekan, menu aktif di komputer | Keadaan interaksi dipisah dari arti |
+| `sisih` / `sisih-kuat` | `#DCF2E6` / `#2E7555` | `#1C3A2D` / `#7DD2A8` | Uang tersisih: nabung di depan, sisa yang dicelengin, kartu "Disisihkan periode ini" | Di bursa Indonesia hijau berarti naik; satu warna untuk ketiganya karena aplikasi menjumlahkannya jadi satu angka |
+| `lebih` / `lebih-kuat` | `#ECE8F7` / `#665A9B` | `#2D2844` / `#B4A8E8` | Belanja melebihi jatah atau isi amplop | Keluarga biru-ungu lembut; bukan merah dan bukan kuning peringatan |
+| `pipi` | `#FFB3C8` | `#B0587A` | Stabilo judul landing | Hanya hiasan, satu-satunya pink yang bukan aksi |
+
+Warna yang dihapus: `persik`, `mint`, `lila`, `mentega`. Keempatnya dulu dipakai bergiliran sebagai hiasan dan kadang membawa arti, kadang tidak. Mint berarti "dicelengin" di landing tetapi tidak pernah muncul di aplikasi.
+
+Maskot celengan, ikon PWA, dan warna koin tidak diubah oleh arah A. Pengganti maskot masih menunggu uji pilihan (lihat laporan T-528).
 
 ### Rasio kontras
 
-Dihitung dengan rumus WCAG 2.x (luminans relatif). Batas AA: 4,5:1 teks normal, 3:1 teks besar dan komponen non-teks.
+Dihitung dengan rumus WCAG 2.x. Batas AA: 4,5:1 untuk teks normal, 3:1 untuk teks besar dan komponen non-teks.
 
-| Pasangan | Rasio | Hasil |
+| Pasangan | Terang | Gelap |
 |---|---|---|
-| tinta `#1E1B2E` di latar `#F6F1E7` | 14,8:1 | Lulus |
-| redup `#5E5869` di latar `#F6F1E7` | 6,1:1 | Lulus |
-| redup `#5E5869` di catatan `#EFE6D3` | 5,5:1 | Lulus |
-| putih di aksen `#C8324F` | 5,2:1 | Lulus |
-| aksen `#C8324F` sebagai teks di latar `#F6F1E7` | 4,6:1 | Lulus |
-| garis-kuat `#8A8295` di latar `#F6F1E7` (non-teks) | 3,3:1 | Lulus |
-| tinta `#F6F1E7` di latar `#1E1B2E` (gelap) | 14,8:1 | Lulus |
-| tinta `#F6F1E7` di permukaan `#26223A` | 13,6:1 | Lulus |
-| redup `#B3ACBF` di permukaan `#26223A` | 7,0:1 | Lulus |
-| ink di aksen `#EE5D77` (gelap) | 5,1:1 | Lulus |
-| aksen `#EE5D77` sebagai teks di permukaan `#26223A` | 4,7:1 | Lulus |
-| garis-kuat `#7D7590` di permukaan `#26223A` (non-teks) | 3,5:1 | Lulus |
+| tinta di latar / permukaan / catatan / sorot / sisih / lebih | 13,56 / 14,46 / 12,40 / 12,49 / 12,32 / 12,02 | 15,36 / 13,67 / 12,20 / 11,64 / 11,09 / 12,52 |
+| redup di latar / permukaan / catatan / sorot / sisih / lebih | 5,86 / 6,25 / 5,36 / 5,40 / 5,32 / 5,19 | 9,63 / 8,57 / 7,65 / 7,30 / 6,95 / 7,85 |
+| tombol nonaktif: redup di garis | 5,09 | 6,93 |
+| di-aksen di aksen / aksen-tekan | 5,11 / 6,69 | 7,59 / 9,22 |
+| aksen sebagai teks di latar / permukaan | 4,79 / 5,11 | 7,59 / 6,76 |
+| sisih-kuat di permukaan / latar / sisih | 5,54 / 5,19 / 4,72 | 8,49 / 9,54 / 6,89 |
+| lebih-kuat di permukaan / latar / lebih | 6,00 / 5,62 / 4,99 | 7,07 / 7,95 / 6,48 |
+| permukaan di tinta (angka di bulatan stepper) | 14,46 | 13,67 |
+| tinta di pipi (judul besar, cukup 3:1) | 8,63 | 4,15 |
+| garis-kuat di latar / permukaan / catatan / sorot / sisih (non-teks) | 3,75 / 4,01 / 3,43 / 3,46 / 3,41 | 4,61 / 4,11 / 3,66 / 3,49 / 3,33 |
+| batang tinta di garis (non-teks) | 11,79 | 11,05 |
 
-Pasangan yang **gagal** dan karena itu tidak dipakai:
+Tinta di `pipi` gelap hanya 4,15:1, jadi `pipi` hanya boleh di bawah judul besar, tidak untuk teks kecil.
 
-- Rose brand asli `#D63A5A` sebagai teks di paper: 4,0:1. Diganti `#C8324F`.
-- Putih di `#D63A5A`: 4,55:1, lulus tipis sekali. Diganti `#C8324F` (5,2:1) supaya ada ruang aman.
-- Rose `#EE5D77` sebagai teks di banner gelap `#322D48`: 4,0:1. Di dalam banner, tautan memakai warna tinta bergaris bawah, bukan rose.
-
-Fokus keyboard memakai garis 2px warna `tinta` dengan jarak 2px dari elemen (14,8:1 terhadap latar di kedua tema).
+Fokus keyboard memakai garis 2px warna `tinta` dengan jarak 2px.
 
 ## Tipografi
 
-- **Satu keluarga huruf: font sistem** (`system-ui`, Roboto di Android, SF di iPhone). Alasan: tanpa unduhan font di koneksi lambat, build tidak butuh internet, dan angka di Roboto/SF sudah jelas dibaca. Plus Jakarta Sans (studio Indonesia) tetap kandidat untuk nanti bila identitas perlu dipertegas; menambahkannya lewat `next/font/google` membuat build butuh jaringan, jadi ditunda.
-- Semua angka rupiah memakai `tabular-nums` supaya digit tidak bergeser saat nilai berubah di keypad dan daftar sejajar rapi.
-- Skala (tegas, rasio sekitar 1,25 di teks dan lompatan besar di angka fokus):
-
-| Peran | Ukuran | Berat | Alasan |
-|---|---|---|---|
-| Angka fokus | `clamp(2.75rem, 14vw, 4rem)` | 700 | Satu-satunya hal yang harus terbaca sekilas; `clamp` menjaga Rp 999.999.999 tetap muat di 360px |
-| Angka keypad | `clamp(2.25rem, 11vw, 3rem)` | 700 | Konfirmasi visual nominal yang sedang diketik |
-| Judul layar (`h1`) | 1.375rem / 22px | 700 | Cukup jelas tanpa bersaing dengan angka fokus |
-| Judul bagian (`h2`) | 1.0625rem / 17px | 700 | Membagi daftar tanpa huruf kapital berjarak lebar |
-| Isi | 1rem / 16px | 400 | Ukuran minimum agar iOS tidak memperbesar input |
-| Keterangan | 0.875rem / 14px | 400 | Info pendukung, warna `redup` |
-
-- "Rp" di angka fokus ditulis lebih kecil (sekitar 45%) dan berat normal. Alasan: mata langsung ke angka; "Rp" tetap ada untuk kejelasan.
-- Tidak ada label huruf kapital dengan spasi lebar, tidak ada font monospace.
-
-## Layout
-
-- **Satu kolom, lebar maksimal 30rem (480px), di tengah.** Alasan: aplikasi ini dipakai di HP; di layar 1280px kolom tetap sempit agar panjang baris nyaman dan tombol tidak melebar tanpa arti. Latar kertas mengisi sisa layar.
-- **Navigasi bawah** berisi empat tujuan nyata: Hari ini, Amplop, Celengan, Atur. Tinggi 56px, label teks tanpa ikon. Alasan: empat kata pendek lebih jelas daripada ikon yang harus ditebak, dan jempol menjangkau bagian bawah.
-- **Lembar bawah (`<dialog>`)** untuk catat, uang masuk, tutup hari, transfer, dan konfirmasi. Alasan: pengguna tidak kehilangan layar "Hari ini" di belakangnya. Di layar lebar lembar menjadi kotak di tengah dengan lebar yang sama.
-- Ruang: kelipatan 4px. Antarbagian 32px, dalam kelompok 12px, padding kartu 16px. Alasan: jarak besar antarbagian menjadi pemisah, jadi tidak perlu garis atau kotak di setiap bagian.
+- **Nunito** untuk isi dan angka. Hurufnya membulat dan ramah, tetap jelas di ukuran kecil, dan mendukung `tabular-nums`.
+- **Fredoka** untuk judul (`h1`–`h3`, `font-judul`). Bentuknya bulat dan lucu.
+- **Font disimpan di repo** (`src/app/fonts`, subset latin, lisensi OFL) dan dimuat lewat `next/font/local`. Alasan: build tidak butuh internet, tidak ada request ke Google (aman untuk CSP dan privasi), dan font ikut tersimpan untuk offline.
+- **Angka rupiah selalu `tabular-nums`.** "Rp" di angka fokus ditulis lebih kecil.
+- **Ukuran:**
+  - Angka fokus: `clamp(2.75rem, 14vw, 4rem)`.
+  - Judul landing: `clamp(2.5rem, 8vw, 4.25rem)`.
+  - Teks isi minimal 16px, supaya iOS tidak memperbesar input.
 
 ## Bentuk
 
-- Radius: kartu dan lembar 16px, tombol dan input 12px, chip pilihan bulat penuh. Alasan: chip bulat membedakan "pilihan" dari "tombol aksi" dalam sekali lihat.
-- Bayangan hanya pada lembar bawah, sebagai penanda lapisan di atas layar. Kartu tidak berbayangan.
-- Target sentuh minimal 44px; tombol utama 56px; tombol keypad 64px.
+- **Tombol berbentuk pil** (`rounded-full`), input `rounded-2xl`, dan kartu `rounded-3xl`. Alasan: sudut bulat besar terasa lembut dan lucu.
+- **Target sentuh** minimal 44px, tombol utama 56px, dan tombol keypad 56px.
+- **Bayangan lembut** hanya pada tombol utama landing, contoh layar HP, dan lembar bawah.
+
+## Layout
+
+Satu kode untuk HP dan komputer. Batasnya `lg` (1024px): di bawah itu tampilan HP, di atasnya tampilan komputer. Tablet tetap memakai tampilan HP di tengah layar.
+
+- **HP: satu kolom sempit** (`KOLOM`, maksimal 30rem) dan menu di bawah. Alasan: dipegang satu tangan, jempol dekat menu.
+- **Komputer: menu menjadi kolom kiri** (lebar 16rem) dengan maskot dan nama aplikasi. Isi memakai `KOLOM_LEBAR` (maksimal 68rem) dan dibagi dua kolom. Alasan: layar lebar kosong bila isinya tetap 30rem.
+  - Hari ini: jatah dan tombol catat di kartu kiri, catatan hari ini dan "Sampai gajian" di kanan.
+  - Amplop: tagihan di kiri, amplop di kanan. Celengan: saldo di kiri, riwayat di kanan. Atur: backup di kiri, pengingat dan hapus di kanan.
+- **Lembar bawah** di komputer muncul sebagai kotak di tengah layar, bukan dari bawah.
+
+### Form periode bertahap (stepper)
+
+Atur uang sampai gajian, ubah periode, dan tutup periode diisi per langkah: Uang masuk, Tagihan, Amplop, Nabung, lalu Cek dan simpan. Tutup periode punya satu langkah di depan: Sisa uang. Alasan: satu layar panjang berisi semua isian terasa berat di HP.
+
+- Satu langkah, satu judul `h1`. Nama alurnya ditulis kecil di atas judul.
+- **Lanjut nonaktif** selama isian langkah itu belum lengkap, dan alasannya tertulis tepat di atas tombol. Baris yang sama sekali kosong boleh dilewati.
+- **Jatah per hari selalu terlihat**: di HP di bilah bawah yang menempel, di komputer di kartu kanan bersama ringkasan sementara.
+- **Stepper**: di HP berupa bulatan bernomor di atas judul; di komputer berupa daftar bernama di kolom kanan yang ikut bergulir. Langkah yang sudah lewat, dan langkah berikutnya yang isian sebelumnya sudah lengkap, bisa diketuk untuk pindah ke sana.
+- Tombol kembali HP mundur satu langkah, sama dengan tombol Kembali di layar.
 
 ## Motif identitas
 
-- **Angka rupiah besar dengan "Rp" kecil** di layar utama, celengan, dan keypad.
-- **Garis putus-putus** seperti nota belanja di antara baris riwayat dan rincian alokasi. Alasan: mengingatkan pada buku catatan belanja, dan membedakan aplikasi ini dari tabel aplikasi keuangan.
-- Tidak ada ikon dekoratif. Ikon hanya yang berfungsi (hapus angka di keypad, tutup lembar), digambar sebagai SVG inline, selalu dengan nama aksesibel.
+- **Maskot celengan babi** dengan koin bergambar hati (`src/ui/komponen/maskot.tsx`), digambar sebagai SVG inline. Maskot muncul di header landing, contoh layar, ajakan penutup, layar pertama aplikasi, ikon PWA, dan gambar berbagi. Maskot ini selalu dekoratif (`aria-hidden`).
+- **Stabilo pink** di bawah kata kunci judul landing.
+- **Chip netral** (`catatan`) untuk "Cocok untuk". Label melayang di contoh layar memakai warna artinya: hijau untuk "+Rp ... dicelengin", putih untuk "Terkirim ke WhatsApp".
+- **Garis putus-putus** seperti nota di antara baris rincian.
+- **Batang sisa** di bawah angka sisa jatah dan di setiap amplop. Batang ini memendek saat uang terpakai, dan saat lebih belanja menjadi kosong tanpa warna peringatan.
 
-## Gerak
+## Ikon aplikasi
 
-- Lembar bawah naik 180ms saat dibuka. Tombol berubah warna saat ditekan. Tidak ada animasi masuk lain.
-- Di `prefers-reduced-motion: reduce` semua transisi dimatikan.
+Ikonnya maskot celengan di atas latar pink `#FFE6EE`.
+
+- **Sumber:** `public/ikon.svg` (favicon).
+- **Turunan PNG:**
+  - 192 dan 512 dibuat dari SVG itu dengan Playwright;
+  - versi maskable memakai latar penuh dan maskot di dalam zona aman tengah;
+  - `apple-touch-icon` berukuran 180.
+- **Gambar berbagi:** dibuat dari `scripts/og.html`, ukuran 1200×630.
 
 ## Teks UI
 
-- Bahasa Indonesia sehari-hari, sapaan netral, tanpa istilah akuntansi. Contoh: "uang harian" bukan "pos harian", "Celengin" bukan "alokasikan ke tabungan", "Uang masuk lagi" bukan "pemasukan tambahan".
-- Rupiah selalu `Rp 49.333` lewat `formatRupiah` (spasi tak-putus, titik ribuan).
-- Tanggal ditulis "Selasa, 1 Desember"; tahun hanya bila berbeda dari tahun ini.
-- Tombol menyebut aksinya: "Catat belanja", "Simpan", "Celengin Rp 12.000", "Sudah saya transfer".
-
-## Ikon aplikasi (sementara)
-
-Ikon PWA berupa lingkaran rose tua dengan celah koin berbentuk kapsul di sepertiga atas, di atas kotak paper, tanpa huruf. **Ini placeholder, bukan logo final.** Logo final dibuat terpisah oleh pemilik.
-
-- Celah koin ditambahkan karena lingkaran merah polos di atas latar terang terbaca seperti bendera Jepang.
-- File: `public/ikon.svg` (favicon) dan PNG 192, 512, maskable 512, serta `apple-touch-icon.png` 180 yang dibuat ulang dengan `node scripts/buat-ikon.mjs`.
-- Jari-jari lingkaran 28% sisi, masih di dalam zona aman ikon maskable.
+- Bahasa Indonesia sehari-hari, tanpa istilah akuntansi. Contoh: "uang harian", "Celengin", "Uang masuk lagi".
+- Rupiah selalu ditulis lewat `formatRupiah`, contoh `Rp 49.333`.
+- Tombol menyebut aksinya, contoh: "Catat belanja", "Celengin Rp 12.000", "Kirim catatan hari ini ke WhatsApp".
 
 ## Hal yang dihindari
 
-- Gradien, glow, glassmorphism, pola latar.
 - Merah atau kuning untuk keadaan belanja berlebih.
-- Kartu seragam berderet dengan ikon di setiap judul.
-- Grafik dan statistik (di luar lingkup MVP).
-- Kesan aplikasi bank: biru, putih dingin, angka saldo besar di setiap layar.
+- Gradien mencolok, glow, dan glassmorphism. Blok polos sudah cukup.
+- Kesan aplikasi bank: biru, putih dingin, dan grafik saham.
+- Klaim hasil yang tidak bisa dibuktikan, testimoni karangan, dan jumlah pengguna palsu.

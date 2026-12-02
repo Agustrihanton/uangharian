@@ -1,4 +1,4 @@
-import { saldoCelengan } from './celengan';
+import { kekuranganCelengan, saldoCelengan } from './celengan';
 import { berhasil, gagal, type Gagal, type Hasil } from './hasil';
 import { apakahNominal, formatRupiah } from './nominal';
 import type { DataAnggaran, Meta, Periode, Pos, Tanggal, TransaksiPengeluaran, TransaksiUangMasuk } from './tipe';
@@ -53,6 +53,18 @@ function validasiPengeluaran(
   return null;
 }
 
+/**
+ * Pengeluaran dari celengan juga dicek di sepanjang linimasa: catatan bertanggal mundur tidak boleh
+ * membuat celengan minus pada tanggal itu walau saldo akhirnya cukup.
+ */
+function cekLinimasaCelengan(data: DataAnggaran, baru: TransaksiPengeluaran): Hasil<TransaksiPengeluaran> {
+  const lain = data.transaksi.filter((t) => t.id !== baru.id);
+  if (kekuranganCelengan(data.periode, [...lain, baru]) > kekuranganCelengan(data.periode, data.transaksi)) {
+    return gagal('SALDO_CELENGAN_KURANG', `Saldo celengan pada tanggal ${baru.tanggal} belum cukup untuk ${formatRupiah(baru.nominal)}.`);
+  }
+  return berhasil(baru);
+}
+
 /** Pengeluaran baru ke pos harian, satu amplop, atau celengan. Saldo pos harian dan amplop boleh minus. */
 export function catatPengeluaran(
   data: DataAnggaran,
@@ -64,7 +76,7 @@ export function catatPengeluaran(
   if (!cek.ok) return cek;
   const galat = validasiPengeluaran(data, cek.nilai, input.nominal, input.pos);
   if (galat) return galat;
-  return berhasil({
+  return cekLinimasaCelengan(data, {
     id: meta.buatId(),
     jenis: 'pengeluaran',
     periodeId: input.periodeId,
@@ -99,7 +111,7 @@ export function ubahPengeluaran(
   const galat = validasiPengeluaran(data, cek.nilai, perubahan.nominal, perubahan.pos, id);
   if (galat) return galat;
   const { catatan: _catatanLama, ...tanpaCatatan } = lama.nilai;
-  return berhasil({
+  return cekLinimasaCelengan(data, {
     ...tanpaCatatan,
     tanggal: perubahan.tanggal,
     nominal: perubahan.nominal,

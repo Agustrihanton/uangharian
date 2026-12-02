@@ -3,6 +3,9 @@ import { apakahNominal, formatRupiah } from './nominal';
 import { apakahTanggal, hitungHariBerlaku, selisihHari, tambahHari } from './tanggal';
 import type { AturanAmplop, Meta, Periode, Tanggal } from './tipe';
 
+/** Batas panjang periode. Menangkap salah ketik tahun dan menjaga hitungan per hari tetap ringan. */
+export const MAKS_HARI_PERIODE = 366;
+
 export interface InputTagihan {
   nama: string;
   nominal: number;
@@ -114,6 +117,12 @@ function validasiInput(input: InputPeriode): Gagal | null {
   if (selisihHari(input.mulai, input.gajianBerikutnya) < 1) {
     return gagal('TANGGAL_TIDAK_VALID', 'Tanggal gajian berikutnya harus setelah tanggal mulai.');
   }
+  if (selisihHari(input.mulai, input.gajianBerikutnya) > MAKS_HARI_PERIODE) {
+    return gagal(
+      'TANGGAL_TIDAK_VALID',
+      `Satu periode paling lama ${MAKS_HARI_PERIODE} hari. Cek lagi tahun tanggal gajian berikutnya.`,
+    );
+  }
   if (!apakahNominal(input.uangMasuk)) {
     return gagal('NOMINAL_TIDAK_VALID', 'Uang masuk harus bilangan bulat rupiah lebih dari 0.');
   }
@@ -158,7 +167,7 @@ export function alokasiPeriode(periode: Periode): Alokasi {
   );
 }
 
-function salinAturan(aturan: AturanAmplop): AturanAmplop {
+export function salinAturan(aturan: AturanAmplop): AturanAmplop {
   return aturan.jenis === 'per-periode'
     ? { jenis: 'per-periode', nominal: aturan.nominal }
     : { jenis: 'per-hari', nominalPerHari: aturan.nominalPerHari, hariBerlaku: [...aturan.hariBerlaku] };

@@ -1,8 +1,8 @@
 import { apakahJam, apakahTanggal, berhasil, gagal, type Hasil, type Tanggal } from '@/lib/anggaran';
 
-export const JUDUL_TUTUP_HARI = 'Tutup hari di Jatah Harian';
+export const JUDUL_TUTUP_HARI = 'Tutup hari di Uang Harian';
 export const JAM_PENGINGAT_BAWAAN = '21:00';
-export const NAMA_FILE_ICS = 'jatah-harian-tutup-hari.ics';
+export const NAMA_FILE_ICS = 'uang-harian-tutup-hari.ics';
 
 export interface OpsiIcsTutupHari {
   /** Tanggal acara pertama, biasanya hari ini. */
@@ -41,6 +41,9 @@ export function lipatBaris(baris: string): string {
   return potongan.join('\r\n ');
 }
 
+/** Menit sejak 2026-01-01 UTC: angka SEQUENCE tetap kecil (aman sebagai integer 32-bit) dan selalu naik. */
+const URUTAN_DASAR = Math.floor(Date.UTC(2026, 0, 1) / 60_000);
+
 function formatDtstamp(iso: string): string | null {
   const waktu = new Date(iso);
   if (Number.isNaN(waktu.getTime())) return null;
@@ -62,17 +65,19 @@ export function buatIcsTutupHari(opsi: OpsiIcsTutupHari): Hasil<string> {
   const baris = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Jatah Harian//Pengingat Tutup Hari//ID',
+    'PRODID:-//Uang Harian//Pengingat Tutup Hari//ID',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${escapeTeksIcs(opsi.uid)}`,
     `DTSTAMP:${dtstamp}`,
+    // Naik setiap kali file dibuat ulang, supaya kalender memperlakukan jam baru sebagai pembaruan acara.
+    `SEQUENCE:${Math.max(0, Math.floor(Date.parse(opsi.dibuatPada) / 60_000) - URUTAN_DASAR)}`,
     `DTSTART:${dtstart}`,
     'DURATION:PT15M',
     'RRULE:FREQ=DAILY',
     `SUMMARY:${escapeTeksIcs(JUDUL_TUTUP_HARI)}`,
-    `DESCRIPTION:${escapeTeksIcs('Buka Jatah Harian, cek pengeluaran hari ini, lalu tutup hari.')}`,
+    `DESCRIPTION:${escapeTeksIcs('Buka Uang Harian, cek pengeluaran hari ini, lalu tutup hari.')}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     `DESCRIPTION:${escapeTeksIcs(JUDUL_TUTUP_HARI)}`,

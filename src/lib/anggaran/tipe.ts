@@ -76,6 +76,7 @@ export interface TransaksiTransferBank extends DasarTransaksi {
 export interface PindahSisaAmplop {
   amplopId: string;
   dicelengin: number;
+  /** Ke amplop bernama sama di periode baru, atau ke uang harian bila amplop itu tidak ada lagi (BRIEF P14). */
   dibawa: number;
 }
 
@@ -85,6 +86,25 @@ export interface TransaksiTutupPeriode extends DasarTransaksi {
   /** Sisa pos harian yang dibawa ke pos harian periode baru. */
   harianDibawa: number;
   amplop: PindahSisaAmplop[];
+  /**
+   * Bagian kekurangan pos harian dan amplop yang ditutup dari hasil hemat periode ini, sehingga celengan
+   * turun (BRIEF P13). Tidak ada di record sebelum skema backup 2; dibaca sebagai 0.
+   */
+  diambil?: number;
+  /** Sisa kekurangan yang mengurangi uang harian periode baru. Tidak ada sebelum skema backup 2. */
+  kurangDibawa?: number;
+}
+
+/**
+ * Yang dibawa dari periode lalu ke awal periode ini, ditulis `tutupPeriode` bertanggal mulai periode.
+ * Satu record per periode dengan id tetap, supaya dua tab yang menutup periode yang sama saling menimpa.
+ */
+export interface TransaksiBawaanPeriode extends DasarTransaksi {
+  jenis: 'bawaan-periode';
+  /** Kekurangan periode lalu yang mengurangi pos harian awal; bukan belanja hari pertama. */
+  kurangHarian: number;
+  /** Sisa amplop periode lalu yang menambah isi amplop periode ini; `amplopId` milik periode ini. */
+  amplop: { amplopId: string; nominal: number }[];
 }
 
 export type Transaksi =
@@ -92,7 +112,8 @@ export type Transaksi =
   | TransaksiUangMasuk
   | TransaksiTutupHari
   | TransaksiTransferBank
-  | TransaksiTutupPeriode;
+  | TransaksiTutupPeriode
+  | TransaksiBawaanPeriode;
 
 export type JenisTransaksi = Transaksi['jenis'];
 

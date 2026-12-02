@@ -1,18 +1,45 @@
 {
-  "name": "Jatah Harian",
-  "short_name": "Jatah Harian",
-  "description": "Atur uang belanja rumah sampai gajian berikutnya.",
+  "id": "/",
+  "name": "Uang Harian",
+  "short_name": "Uang Harian",
+  "description": "Uang belanja sampai gajian, dibagi jadi satu angka per hari. Data tetap di HP.",
   "lang": "id",
-  "start_url": "/",
+  "dir": "ltr",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F6F1E7",
-  "theme_color": "#F6F1E7",
+  "background_color": "#FAF7F5",
+  "theme_color": "#FAF7F5",
+  "categories": [
+    "finance",
+    "lifestyle",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ikon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/ikon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

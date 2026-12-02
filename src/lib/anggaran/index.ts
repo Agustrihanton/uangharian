@@ -17,6 +17,7 @@ export {
   alokasiPeriode,
   buatPeriode,
   hitungAlokasi,
+  MAKS_HARI_PERIODE,
   nominalAmplop,
   salinSusunan,
   tandaiTagihan,
@@ -28,6 +29,7 @@ export {
 } from './periode';
 export {
   efekPosHarian,
+  posHarianAwal,
   saldoAmplop,
   saldoHarian,
   saldoHarianSebelum,
@@ -37,6 +39,7 @@ export {
 } from './saldo';
 export { hitungJatahHari, type JatahHari } from './jatah';
 export { ringkasanPeriode, type RingkasanPeriode } from './ringkasan';
+export { MIN_HARI_PERKIRAAN, sisihanPeriode, type SisihanPeriode } from './sisihan';
 export {
   catatPengeluaran,
   catatUangMasuk,
@@ -51,11 +54,13 @@ export {
   JAM_TANYA_TUTUP_HARI,
   hariBelumDitutup,
   harusTanyaTutupHari,
+  idTutupHari,
   tutupHari,
   type InputTutupHari,
 } from './tutup-hari';
 export {
   BATAS_HARI_TRANSFER,
+  kekuranganCelengan,
   perluPengingatTransfer,
   saldoCelengan,
   tandaiTransfer,
@@ -64,6 +69,7 @@ export {
 } from './celengan';
 export {
   CATATAN_SISA_PERIODE,
+  cocokkanAmplop,
   perluTutupPeriode,
   ringkasanTutupPeriode,
   tutupPeriode,
@@ -71,4 +77,11 @@ export {
   type PilihanTutupPeriode,
   type RingkasanTutupPeriode,
 } from './tutup-periode';
+export {
+  ubahPeriode,
+  type HasilUbahPeriode,
+  type InputUbahAmplop,
+  type InputUbahPeriode,
+  type InputUbahTagihan,
+} from './ubah-periode';
 export { BATAS_HARI_BACKUP, perluPengingatBackup } from './pengingat';

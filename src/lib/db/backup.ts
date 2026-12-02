@@ -20,7 +20,11 @@ import { muatData } from './repo-anggaran';
 import { PENGATURAN_BAWAAN, ambilPengaturan, ubahPengaturan, type Pengaturan } from './repo-pengaturan';
 
 export const APP_BACKUP = 'jatah-harian';
-export const VERSI_SKEMA = 1;
+/**
+ * 2: record `bawaan-periode` dan kolom `diambil`/`kurangDibawa` di `tutup-periode` (BRIEF P13, P14).
+ * File skema 1 dibaca apa adanya karena kolom baru opsional dan dibaca sebagai 0.
+ */
+export const VERSI_SKEMA = 2;
 
 export type PengaturanBackup = Pick<Pengaturan, 'jamPengingat' | 'mulaiPakai'>;
 
@@ -47,7 +51,7 @@ export function buatTeksBackup(data: DataAnggaran, pengaturan: PengaturanBackup,
 }
 
 export function namaFileBackup(hariIni: Tanggal): string {
-  return `jatah-harian-backup-${hariIni}.json`;
+  return `uang-harian-backup-${hariIni}.json`;
 }
 
 class DataRusak extends Error {}
@@ -85,6 +89,23 @@ function tanggal(o: Objek, kunci: string, konteks: string): Tanggal {
 function nominal(o: Objek, kunci: string, konteks: string, bolehNol = false): number {
   const v = o[kunci];
   return apakahNominal(v, bolehNol) ? v : tolak(`${konteks}: kolom "${kunci}" harus bilangan bulat rupiah.`);
+}
+
+/**
+ * Nominal turunan (sisa yang dibawa, dicelengin saat tutup) dihitung mesin, bukan diketik pengguna,
+ * jadi boleh melebihi batas input selama masih bilangan bulat aman.
+ */
+function nominalTurunan(o: Objek, kunci: string, konteks: string): number {
+  const v = o[kunci];
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+    ? v
+    : tolak(`${konteks}: kolom "${kunci}" harus bilangan bulat rupiah.`);
+}
+
+/** Nominal turunan opsional: `{}` bila tidak ada (record skema lama), `{ [kunci]: nilai }` bila ada dan valid. */
+function nominalTurunanOpsional<K extends string>(o: Objek, kunci: K, konteks: string): Partial<Record<K, number>> {
+  if (o[kunci] === undefined) return {};
+  return { [kunci]: nominalTurunan(o, kunci, konteks) } as Record<K, number>;
 }
 
 function daftar(o: Objek, kunci: string, konteks: string): unknown[] {
@@ -150,19 +171,22 @@ function bacaPeriode(nilai: unknown, i: number): Periode {
   return periode;
 }
 
-function bacaPos(nilai: unknown, periode: Periode, konteks: string): Pos {
+function bacaPos(nilai: unknown, periode: Periode, konteks: string, dihapus: boolean): Pos {
   const o = objek(nilai, `${konteks}, pos`);
   if (o.jenis === 'harian') return { jenis: 'harian' };
   if (o.jenis === 'celengan') return { jenis: 'celengan' };
   if (o.jenis === 'amplop') {
     const amplopId = teks(o, 'amplopId', konteks);
-    if (!periode.amplop.some((a) => a.id === amplopId)) tolak(`${konteks}: amplop "${amplopId}" tidak ada di periodenya.`);
+    // Catatan yang sudah dihapus diabaikan mesin hitung; amplopnya boleh sudah dihapus dari periode.
+    if (!dihapus && !periode.amplop.some((a) => a.id === amplopId)) {
+      tolak(`${konteks}: amplop "${amplopId}" tidak ada di periodenya.`);
+    }
     return { jenis: 'amplop', amplopId };
   }
   return tolak(`${konteks}: pos tidak dikenal.`);
 }
 
-function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<string, Periode>): Transaksi {
+function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<string, Periode>, versi: number): Transaksi {
   const konteks = `Transaksi ke-${i + 1}`;
   const o = objek(nilai, konteks);
   const periodeId = teks(o, 'periodeId', konteks);
@@ -176,29 +200,38 @@ function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<strin
     ...teksOpsional(o, 'dihapusPada', konteks),
     ...teksOpsional(o, 'catatan', konteks),
   };
-  if (o.jenis !== 'transfer-bank' && (dasar.tanggal < periode.mulai || dasar.tanggal > akhirPeriode(periode))) {
+  const dihapus = dasar.dihapusPada !== undefined;
+  if (
+    !dihapus &&
+    o.jenis !== 'transfer-bank' &&
+    (dasar.tanggal < periode.mulai || dasar.tanggal > akhirPeriode(periode))
+  ) {
     tolak(`${konteks}: tanggal ${dasar.tanggal} di luar periodenya.`);
   }
 
   switch (o.jenis) {
     case 'pengeluaran':
-      return { ...dasar, jenis: 'pengeluaran', nominal: nominal(o, 'nominal', konteks), pos: bacaPos(o.pos, periode, konteks) };
+      return {
+        ...dasar,
+        jenis: 'pengeluaran',
+        nominal: nominal(o, 'nominal', konteks),
+        pos: bacaPos(o.pos, periode, konteks, dihapus),
+      };
     case 'uang-masuk': {
       const tujuan = o.tujuan;
       if (tujuan !== 'harian' && tujuan !== 'celengan') tolak(`${konteks}: tujuan uang masuk tidak dikenal.`);
-      return { ...dasar, jenis: 'uang-masuk', nominal: nominal(o, 'nominal', konteks), tujuan };
+      const n = nominalTurunan(o, 'nominal', konteks);
+      if (n === 0) tolak(`${konteks}: kolom "nominal" harus lebih dari 0.`);
+      return { ...dasar, jenis: 'uang-masuk', nominal: n, tujuan };
     }
     case 'tutup-hari': {
       const pilihan = o.pilihan;
       if (pilihan !== 'celengin' && pilihan !== 'tambahan' && pilihan !== 'konfirmasi') {
         tolak(`${konteks}: pilihan tutup hari tidak dikenal.`);
       }
-      return {
-        ...dasar,
-        jenis: 'tutup-hari',
-        pilihan,
-        nominalDicelengin: nominal(o, 'nominalDicelengin', konteks, true),
-      };
+      const nominalDicelengin = nominalTurunan(o, 'nominalDicelengin', konteks);
+      if (pilihan !== 'celengin' && nominalDicelengin !== 0) tolak(`${konteks}: hanya pilihan celengin yang memindah uang.`);
+      return { ...dasar, jenis: 'tutup-hari', pilihan, nominalDicelengin };
     }
     case 'transfer-bank':
       return { ...dasar, jenis: 'transfer-bank', nominal: nominal(o, 'nominal', konteks) };
@@ -208,15 +241,28 @@ function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<strin
         const oa = objek(a, k);
         const amplopId = teks(oa, 'amplopId', k);
         if (!periode.amplop.some((x) => x.id === amplopId)) tolak(`${k}: amplop "${amplopId}" tidak ada di periodenya.`);
-        return { amplopId, dicelengin: nominal(oa, 'dicelengin', k, true), dibawa: nominal(oa, 'dibawa', k, true) };
+        return { amplopId, dicelengin: nominalTurunan(oa, 'dicelengin', k), dibawa: nominalTurunan(oa, 'dibawa', k) };
       });
       return {
         ...dasar,
         jenis: 'tutup-periode',
-        harianDicelengin: nominal(o, 'harianDicelengin', konteks, true),
-        harianDibawa: nominal(o, 'harianDibawa', konteks, true),
+        harianDicelengin: nominalTurunan(o, 'harianDicelengin', konteks),
+        harianDibawa: nominalTurunan(o, 'harianDibawa', konteks),
         amplop,
+        ...nominalTurunanOpsional(o, 'diambil', konteks),
+        ...nominalTurunanOpsional(o, 'kurangDibawa', konteks),
       };
+    }
+    case 'bawaan-periode': {
+      if (versi < 2) return tolak(`${konteks}: jenis transaksi tidak dikenal.`);
+      const amplop = daftar(o, 'amplop', konteks).map((a, j) => {
+        const k = `${konteks}, amplop ke-${j + 1}`;
+        const oa = objek(a, k);
+        const amplopId = teks(oa, 'amplopId', k);
+        if (!dihapus && !periode.amplop.some((x) => x.id === amplopId)) tolak(`${k}: amplop "${amplopId}" tidak ada di periodenya.`);
+        return { amplopId, nominal: nominalTurunan(oa, 'nominal', k) };
+      });
+      return { ...dasar, jenis: 'bawaan-periode', kurangHarian: nominalTurunan(o, 'kurangHarian', konteks), amplop };
     }
     default:
       return tolak(`${konteks}: jenis transaksi tidak dikenal.`);
@@ -245,15 +291,16 @@ function bacaPengaturan(nilai: unknown): PengaturanBackup {
 
 /** Validasi isi file backup. Tidak pernah throw; data rusak menghasilkan `ok: false` dengan pesan jelas. */
 export function parseBackup(teksFile: string): Hasil<FileBackup> {
+  if (teksFile.length > UKURAN_MAKS_BACKUP) return gagal('BACKUP_TIDAK_VALID', 'File terlalu besar untuk file backup.');
   if (!teksFile.trim()) return gagal('BACKUP_TIDAK_VALID', 'File backup kosong.');
   let mentah: unknown;
   try {
     mentah = JSON.parse(teksFile);
   } catch {
-    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan JSON yang valid, jadi bukan file backup Jatah Harian.');
+    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan JSON yang valid, jadi bukan file backup Uang Harian.');
   }
   if (!apakahObjek(mentah) || mentah.app !== APP_BACKUP) {
-    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan backup dari Jatah Harian.');
+    return gagal('BACKUP_TIDAK_VALID', 'File ini bukan backup dari Uang Harian.');
   }
   const versi = mentah.versiSkema;
   if (typeof versi !== 'number' || !Number.isInteger(versi) || versi < 1) {
@@ -270,12 +317,17 @@ export function parseBackup(teksFile: string): Hasil<FileBackup> {
     const periode = daftar(mentah, 'periode', 'File backup').map(bacaPeriode);
     pastikanUnik(periode.map((p) => p.id), 'Periode');
     if (periode.filter((p) => p.status === 'aktif').length > 1) tolak('Ada lebih dari satu periode aktif.');
+    const urut = [...periode].sort((a, b) => (a.mulai < b.mulai ? -1 : a.mulai > b.mulai ? 1 : 0));
+    for (let i = 1; i < urut.length; i++) {
+      if (urut[i]!.mulai <= akhirPeriode(urut[i - 1]!)) tolak('Ada periode yang tanggalnya bertumpuk.');
+    }
 
     const periodeById = new Map(periode.map((p) => [p.id, p]));
-    const transaksi = daftar(mentah, 'transaksi', 'File backup').map((t, i) => bacaTransaksi(t, i, periodeById));
+    const transaksi = daftar(mentah, 'transaksi', 'File backup').map((t, i) => bacaTransaksi(t, i, periodeById, versi));
     pastikanUnik(transaksi.map((t) => t.id), 'Transaksi');
     pastikanSatuPerKunci(transaksi, 'tutup-hari', (t) => `${t.periodeId}|${t.tanggal}`, 'Ada hari yang ditutup dua kali.');
     pastikanSatuPerKunci(transaksi, 'tutup-periode', (t) => t.periodeId, 'Ada periode yang ditutup dua kali.');
+    pastikanSatuPerKunci(transaksi, 'bawaan-periode', (t) => t.periodeId, 'Ada periode yang sisanya dibawa dua kali.');
 
     return berhasil({
       app: APP_BACKUP,
@@ -291,13 +343,22 @@ export function parseBackup(teksFile: string): Hasil<FileBackup> {
   }
 }
 
-/** Ekspor seluruh data menjadi teks JSON siap diunduh, lalu catat tanggal backup terakhir. */
+/**
+ * Ekspor seluruh data menjadi teks JSON siap diunduh. Tanggal backup terakhir tidak dicatat di sini:
+ * UI memanggil `tandaiBackupSelesai` setelah file benar-benar dibagikan atau diunduh, supaya pengingat
+ * backup tidak diam padahal file gagal tersimpan.
+ */
 export async function eksporBackup(waktu: string, hariIni: Tanggal): Promise<{ teks: string; namaFile: string }> {
   const [data, pengaturan] = await Promise.all([muatData(), ambilPengaturan()]);
-  const teksBackup = buatTeksBackup(data, pengaturan, waktu);
-  await ubahPengaturan({ backupTerakhir: hariIni });
-  return { teks: teksBackup, namaFile: namaFileBackup(hariIni) };
+  return { teks: buatTeksBackup(data, pengaturan, waktu), namaFile: namaFileBackup(hariIni) };
 }
+
+export async function tandaiBackupSelesai(hariIni: Tanggal): Promise<void> {
+  await ubahPengaturan({ backupTerakhir: hariIni });
+}
+
+/** Batas ukuran file backup yang dibaca. Backup bertahun-tahun pun jauh di bawah ini. */
+export const UKURAN_MAKS_BACKUP = 20 * 1024 * 1024;
 
 /**
  * Ganti seluruh data dengan isi file backup. Validasi dilakukan penuh sebelum DB disentuh, dan

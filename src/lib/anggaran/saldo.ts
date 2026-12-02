@@ -25,21 +25,36 @@ export function efekPosHarian(t: Transaksi): number {
       return -(t.harianDicelengin + t.harianDibawa);
     case 'transfer-bank':
       return 0;
+    case 'bawaan-periode':
+      // Kekurangan periode lalu sudah dipotong dari pos harian awal (`posHarianAwal`), bukan dari saldo hari pertama.
+      return 0;
   }
 }
 
-/** Saldo pos harian di awal `tanggal`: alokasi awal + semua transaksi bertanggal sebelum `tanggal`. */
+/**
+ * Pos harian di awal periode: alokasi dikurangi kekurangan periode lalu yang dibawa (BRIEF P13).
+ * Saldo awal, jatah, dan garis rencana memakai angka ini, jadi pengurangnya tidak terhitung sebagai belanja.
+ */
+export function posHarianAwal(periode: Periode, transaksi: readonly Transaksi[]): number {
+  let kurang = 0;
+  for (const t of transaksiPeriode(transaksi, periode.id)) {
+    if (t.jenis === 'bawaan-periode') kurang += t.kurangHarian;
+  }
+  return alokasiPeriode(periode).posHarian - kurang;
+}
+
+/** Saldo pos harian di awal `tanggal`: pos harian awal + semua transaksi bertanggal sebelum `tanggal`. */
 export function saldoHarianSebelum(periode: Periode, transaksi: readonly Transaksi[], tanggal: Tanggal): number {
   return transaksiPeriode(transaksi, periode.id)
     .filter((t) => t.tanggal < tanggal)
-    .reduce((saldo, t) => saldo + efekPosHarian(t), alokasiPeriode(periode).posHarian);
+    .reduce((saldo, t) => saldo + efekPosHarian(t), posHarianAwal(periode, transaksi));
 }
 
 /** Saldo pos harian setelah semua transaksi periode, termasuk hari ini. */
 export function saldoHarian(periode: Periode, transaksi: readonly Transaksi[]): number {
   return transaksiPeriode(transaksi, periode.id).reduce(
     (saldo, t) => saldo + efekPosHarian(t),
-    alokasiPeriode(periode).posHarian,
+    posHarianAwal(periode, transaksi),
   );
 }
 
@@ -48,10 +63,12 @@ export interface SaldoAmplop {
   nama: string;
   /** Jatah amplop untuk periode ini sesuai aturannya. */
   nominal: number;
+  /** Sisa amplop yang sama dari periode lalu (BRIEF P14). */
+  sisaPeriodeLalu: number;
   terpakai: number;
   /** Sisa yang dicelengin atau dibawa ke periode baru saat periode ditutup. */
   dipindah: number;
-  /** Boleh minus bila pengeluaran amplop melebihi jatahnya. */
+  /** `nominal + sisaPeriodeLalu - terpakai - dipindah`. Boleh minus bila pengeluaran amplop melebihi isinya. */
   sisa: number;
 }
 
@@ -59,6 +76,7 @@ export function saldoAmplop(periode: Periode, transaksi: readonly Transaksi[]): 
   const alokasi = alokasiPeriode(periode);
   const milik = transaksiPeriode(transaksi, periode.id);
   return periode.amplop.map((amplop, i) => {
+    let sisaPeriodeLalu = 0;
     let terpakai = 0;
     let dipindah = 0;
     for (const t of milik) {
@@ -67,9 +85,19 @@ export function saldoAmplop(periode: Periode, transaksi: readonly Transaksi[]): 
       } else if (t.jenis === 'tutup-periode') {
         const pindah = t.amplop.find((a) => a.amplopId === amplop.id);
         if (pindah) dipindah += pindah.dicelengin + pindah.dibawa;
+      } else if (t.jenis === 'bawaan-periode') {
+        for (const a of t.amplop) if (a.amplopId === amplop.id) sisaPeriodeLalu += a.nominal;
       }
     }
     const nominal = alokasi.rincianAmplop[i]?.nominal ?? 0;
-    return { amplopId: amplop.id, nama: amplop.nama, nominal, terpakai, dipindah, sisa: nominal - terpakai - dipindah };
+    return {
+      amplopId: amplop.id,
+      nama: amplop.nama,
+      nominal,
+      sisaPeriodeLalu,
+      terpakai,
+      dipindah,
+      sisa: nominal + sisaPeriodeLalu - terpakai - dipindah,
+    };
   });
 }

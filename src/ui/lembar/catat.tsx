@@ -4,26 +4,43 @@ import { useId, useMemo, useState } from 'react';
 import {
   catatPengeluaran,
   formatRupiah,
+  hitungJatahHari,
   hapusPengeluaran,
   saldoAmplop,
   saldoCelengan,
   ubahPengeluaran,
   type Periode,
+  type Tanggal,
   type TransaksiPengeluaran,
 } from '@/lib/anggaran';
+import { formatTanggal } from '../format';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
-import { INPUT, KETERANGAN, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
+import { INPUT, KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Keypad, tanganiKeyboard } from '../komponen/keypad';
+import { IkonLebih } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
-import { kunciPos, posDariKunci } from '../label';
+import { kunciPos, posDariKunci, saranCatatan } from '../label';
 
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
-/** Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. */
-export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ubahId?: string; onTutup: () => void }) {
+/**
+ * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. `tanggal` dipakai untuk
+ * mencatat belanja hari lalu yang terlupa sebelum hari itu ditutup; bawaannya hari ini.
+ */
+export function LembarCatat({
+  periode,
+  ubahId,
+  tanggal,
+  onTutup,
+}: {
+  periode: Periode;
+  ubahId?: string;
+  tanggal?: Tanggal;
+  onTutup: () => void;
+}) {
   const d = useData();
   const lama = useMemo(
     () =>
@@ -35,13 +52,40 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
   const [teks, setTeks] = useState(() => teksDariNominal(lama?.nominal ?? 0));
   const [pos, setPos] = useState(() => (lama ? kunciPos(lama.pos) : 'harian'));
   const [catatan, setCatatan] = useState(lama?.catatan ?? '');
-  const [bukaCatatan, setBukaCatatan] = useState(Boolean(lama?.catatan));
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
   const [tanyaHapus, setTanyaHapus] = useState(false);
   const idCatatan = useId();
 
   const nominal = nominalDariTeks(teks);
+  const tanggalCatat = lama?.tanggal ?? tanggal ?? d.hariIni;
+  const hariLain = tanggalCatat !== d.hariIni;
+  const jatahHari = useMemo(() => hitungJatahHari(periode, d.data.transaksi, tanggalCatat), [periode, d.data.transaksi, tanggalCatat]);
+  const ditutup = jatahHari.ok && jatahHari.nilai.tutupHari !== null;
+  const sudahDitutup = !lama && ditutup;
+  const [tanyaLebih, setTanyaLebih] = useState(false);
+
+  /**
+   * Akibat nominal yang sedang diketik pada sisa jatah hari itu, hanya untuk uang harian di hari yang
+   * belum ditutup. Saat mengubah catatan, nominal lamanya dikembalikan dulu ke sisa jatah.
+   */
+  const dampak = useMemo(() => {
+    if (pos !== 'harian' || !jatahHari.ok || ditutup) return null;
+    const j = jatahHari.nilai;
+    const lamaHarian = lama?.pos.jenis === 'harian' ? lama.nominal : 0;
+    const sisaSebelum = j.sisaJatah + lamaHarian;
+    const sisaHariBesok = j.sisaHari - 1;
+    const saldoBesok = j.saldoAkhirHari + lamaHarian - nominal;
+    return {
+      sisaSesudah: sisaSebelum - nominal,
+      lebih: nominal - Math.max(sisaSebelum, 0),
+      // Rumus yang sama dengan `hitungJatahHari`; hanya untuk hari ini, karena untuk hari lalu jatah
+      // hari-hari sesudahnya sudah dipengaruhi catatan lain.
+      jatahBesok: !hariLain && sisaHariBesok >= 1 ? Math.max(Math.floor(saldoBesok / sisaHariBesok), 0) : null,
+    };
+  }, [pos, jatahHari, ditutup, lama, nominal, hariLain]);
+  const lewatJatah = dampak !== null && nominal > 0 && dampak.sisaSesudah < 0;
+  const hariItu = hariLain ? 'hari itu' : 'hari ini';
 
   const opsiPos = useMemo<OpsiPilihan<string>[]>(() => {
     const amplop = saldoAmplop(periode, d.data.transaksi);
@@ -61,18 +105,31 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
     ];
   }, [periode, d.data]);
 
+  const saran = useMemo(() => saranCatatan(d.data.transaksi), [d.data.transaksi]);
+
   const tekan = (t: TombolKeypad) => {
     setGalat(null);
+    setTanyaLebih(false);
     setTeks((x) => tekanKeypad(x, t));
+  };
+
+  const pilihPos = (kunci: string) => {
+    setTanyaLebih(false);
+    setPos(kunci);
   };
 
   async function simpan() {
     if (nominal <= 0 || menyimpan) return;
+    // Melebihi sisa jatah: tanya sekali dulu. Sekaligus menahan salah ketik nol, misal 500.000 untuk 50.000.
+    if (lewatJatah && !tanyaLebih) {
+      setTanyaLebih(true);
+      return;
+    }
     const meta = d.meta();
-    const isi = { nominal, pos: posDariKunci(pos), catatan: bukaCatatan ? catatan : undefined };
+    const isi = { nominal, pos: posDariKunci(pos), catatan };
     const hasil = lama
       ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
-      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: d.hariIni }, d.hariIni, meta);
+      : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
     if (!hasil.ok) {
       setGalat(hasil.pesan);
       return;
@@ -105,38 +162,75 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
   }
 
   return (
-    <Lembar judul={lama ? 'Ubah catatan' : 'Catat belanja'} onTutup={onTutup} onKeyDown={(e) => tanganiKeyboard(e, tekan)}>
+    <Lembar
+      judul={lama ? 'Ubah catatan' : 'Catat belanja'}
+      keterangan={hariLain ? `Untuk ${formatTanggal(tanggalCatat, d.hariIni)}` : undefined}
+      onTutup={onTutup}
+      onKeyDown={(e) => tanganiKeyboard(e, tekan)}
+    >
       <div>
+        {sudahDitutup && pos === 'harian' ? (
+          <p className={`mb-2 text-sm leading-snug ${KOTAK_INFO}`}>
+            {hariLain ? 'Hari itu' : 'Hari ini'} sudah ditutup. Belanja dari uang harian ini mengurangi jatah hari-hari berikutnya.
+          </p>
+        ) : null}
         <p className="py-1 text-center" aria-live="polite">
           <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
         </p>
+        {dampak !== null && nominal > 0 ? (
+          // Lebih jatah memakai lila dan ikon keranjang (arti "lebih"), bukan merah (DESIGN.md, Palet).
+          <p
+            className={`flex items-center justify-center gap-1.5 text-center text-sm ${dampak.sisaSesudah >= 0 ? 'text-redup' : 'font-semibold text-lebih-kuat'}`}
+            aria-live="polite"
+          >
+            {dampak.sisaSesudah >= 0 ? (
+              `Sisa jatah ${hariItu} jadi ${formatRupiah(dampak.sisaSesudah)}.`
+            ) : (
+              <>
+                <IkonLebih className="size-4 shrink-0" />
+                Lebih {formatRupiah(dampak.lebih)} dari sisa jatah {hariItu}.
+              </>
+            )}
+          </p>
+        ) : null}
 
         <div className="mt-4">
-          <PilihanChip nama="pos" legend="Diambil dari" legendTersembunyi opsi={opsiPos} dipilih={pos} onPilih={setPos} gulir />
+          <label htmlFor={idCatatan} className="mb-2 block font-semibold">
+            Belanja apa? <span className="font-normal text-redup">(boleh kosong)</span>
+          </label>
+          <input
+            id={idCatatan}
+            type="text"
+            value={catatan}
+            maxLength={80}
+            enterKeyHint="done"
+            autoComplete="off"
+            onChange={(e) => setCatatan(e.target.value)}
+            placeholder="Misalnya: sayur dan telur"
+            className={INPUT}
+          />
+          <div role="group" aria-label="Pilihan cepat belanja apa" className="tanpa-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
+            {saran.map((teks) => {
+              const aktif = catatan.trim().toLocaleLowerCase('id-ID') === teks.toLocaleLowerCase('id-ID');
+              return (
+                <button
+                  key={teks}
+                  type="button"
+                  aria-pressed={aktif}
+                  onClick={() => setCatatan(aktif ? '' : teks)}
+                  className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold ${
+                    aktif ? 'border-aksen bg-aksen text-di-aksen' : 'border-garis-kuat bg-permukaan text-tinta hover:bg-sorot'
+                  }`}
+                >
+                  {teks}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-2">
-          {bukaCatatan ? (
-            <div>
-              <label htmlFor={idCatatan} className="mb-1 block text-sm font-semibold">
-                Catatan (boleh kosong)
-              </label>
-              <input
-                id={idCatatan}
-                type="text"
-                value={catatan}
-                maxLength={80}
-                enterKeyHint="done"
-                onChange={(e) => setCatatan(e.target.value)}
-                placeholder="Misalnya: sayur dan telur"
-                className={INPUT}
-              />
-            </div>
-          ) : (
-            <button type="button" className={TOMBOL_TEKS} onClick={() => setBukaCatatan(true)}>
-              Tambah catatan
-            </button>
-          )}
+        <div className="mt-4">
+          <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={pilihPos} gulir />
         </div>
 
         <div className="mt-3">
@@ -144,7 +238,7 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
         </div>
 
         {galat ? (
-          <p role="alert" className="mt-3 rounded-xl bg-catatan px-3 py-2">
+          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
             {galat}
           </p>
         ) : null}
@@ -160,6 +254,27 @@ export function LembarCatat({ periode, ubahId, onTutup }: { periode: Periode; ub
                 </button>
                 <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={hapus} disabled={menyimpan}>
                   Ya, hapus
+                </button>
+              </div>
+            </div>
+          ) : tanyaLebih && dampak !== null ? (
+            <div className="rounded-xl border border-garis-kuat p-3">
+              <p className="font-semibold">
+                Lebih {formatRupiah(dampak.lebih)} dari sisa jatah {hariItu}. Yakin dicatat?
+              </p>
+              <p className={KETERANGAN}>
+                {dampak.jatahBesok !== null
+                  ? `Jatah besok jadi sekitar ${formatRupiah(dampak.jatahBesok)}, karena kelebihannya dibagi ke hari-hari berikutnya.`
+                  : hariLain
+                    ? 'Kelebihannya dibagi ke hari-hari berikutnya, jadi jatahnya ikut turun.'
+                    : 'Ini hari terakhir sebelum gajian, jadi kelebihannya tidak bisa dibagi ke hari lain.'}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaLebih(false)}>
+                  Cek lagi
+                </button>
+                <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={simpan} disabled={menyimpan}>
+                  {menyimpan ? 'Menyimpan…' : 'Ya, simpan'}
                 </button>
               </div>
             </div>

@@ -1,12 +1,30 @@
-# Jatah Harian: brief produk
+# Uang Harian: brief produk
 
-Nama kerja, belum nama final. Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tech lead.
+Project pertama Humaira Labs. Disusun 2026-12-01 dari diskusi pemilik dengan tech lead.
 
 ## Keputusan pemilik (2026-12-01)
 
 - P1 Pengguna utama: istri, yang memegang uang belanja rumah. Satu HP, satu orang yang mencatat.
-- P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok".
+- P2 Sisa jatah harian: aplikasi bertanya setiap malam, "celengin atau jadi tambahan jatah besok" (diubah di P10).
 - P3 Distribusi: dipakai sendiri di rumah dulu sebagai uji coba. Belum dibagikan ke publik, jadi belum perlu kebijakan privasi publik.
+- P4 Ubah periode (2026-12-01): susunan periode yang sedang berjalan boleh diubah, termasuk tanggal mulai. Catatan belanja tidak berubah; jatah, termasuk jatah hari ini, dihitung ulang dari susunan baru.
+- P5 Hosting (2026-12-01): dipasang di `https://uangharian.vercel.app` (rute diperbarui di P7). Kebijakan privasi publik perlu dibuat sebelum disebar luas.
+- P6 Nama produk (2026-12-01): **Uang Harian**, sama dengan domain. Pengenal internal (database IndexedDB `jatah-harian`, kode backup `app: 'jatah-harian'`, prefix cache service worker, UID acara kalender) tidak diganti supaya data, backup lama, dan pengingat yang sudah terpasang tetap jalan.
+- P7 Landing dan gaya (2026-12-01): `/` adalah landing page, aplikasi pindah ke `/app/` (`/tentang/` dialihkan ke `/`). Gaya diganti menjadi manis dan lucu (pastel pink, maskot celengan, huruf membulat) untuk pengguna perempuan pemegang uang rumah, sudah berkeluarga maupun belum.
+- P8 Kirim ke WhatsApp (2026-12-01): ringkasan belanja hari ini bisa dibuka di WhatsApp lewat tautan `wa.me`. Pengguna sendiri yang memilih kontak dan menekan kirim; aplikasi tidak mengirim apa pun otomatis.
+- P9 Sisa jatah untuk diri sendiri (2026-12-01): sisa jatah harian yang dicelengin diposisikan sebagai uang milik pemegang uang belanja (tabungan, skincare, jajan), supaya ia semangat berhemat dan tidak takut kekurangan. Landing page menyediakan pesan usulan siap kirim lewat WhatsApp untuk menyepakatinya dengan pasangan atau keluarga. Di landing page, nabung di depan disebut **tabungan keluarga** dan sisa jatah yang dicicil ke celengan tiap malam disebut **tabungan hasil hemat**, supaya jelas mana uang bersama dan mana hasil hemat pemegang uang belanja. Di aplikasi keduanya masih satu celengan.
+- P10 Sisa jatah dipisah (2026-12-01, nominalnya dibatasi P12): sisa positif hari ini hanya bisa dicelengin. Sisa tiap hari terkumpul terpisah di celengan dan jatah besok tetap angka biasa, supaya pengguna tidak merasa "jatah besok jadi nambah" lalu terpancing belanja. Pilihan "jadi tambahan" tetap ada untuk hari yang sudah lewat, karena belanja hari itu mungkin ada yang lupa dicatat.
+- P11 Konfirmasi lebih jatah (2026-12-01): belanja uang harian yang melebihi sisa jatah ditanyakan sekali sebelum disimpan, dengan jatah besok yang baru. Selama mengetik, sisa jatah sesudah belanja ikut ditampilkan.
+
+Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang ditemukan: dengan P10, sisa hari hemat masuk celengan sedangkan kelebihan hari boros disebar ke hari berikutnya. Akibatnya belanja yang naik turun (misalnya pasar seminggu sekali) menghasilkan "hasil hemat" tanpa penghematan, dan dapur kurang di akhir periode. Contoh: pos harian 1.480.000 selama 30 hari, total belanja tepat 1.480.000 dengan pola pasar 200.000 seminggu sekali. Hasilnya sekitar 298.000 masuk celengan dan pos harian akhir minus sekitar 298.000.
+
+- P12 Celengin hanya surplus nyata (2026-12-01, mengubah P10): yang dicelengin saat tutup hari = min(sisa jatah hari itu, saldo akhir hari dikurangi garis rencana sesudah hari itu), paling kecil 0. Garis rencana adalah uang harian yang seharusnya masih ada bila belanja tepat rencana. Sisa jatah yang tidak dicelengin tetap di uang harian supaya jatah pulih ke angka biasa, dan jatah besok tidak pernah melebihi jatah biasa. Tidak ada amplop khusus belanja pasar; aturan ini yang menanganinya.
+- P13 Kelebihan belanja ditanggung hasil hemat (2026-12-01): saat tutup periode, kekurangan pos harian dan kekurangan tiap amplop ditutup dari hasil hemat periode itu (sisa jatah yang dicelengin saat tutup hari), sehingga celengan turun. Bila hasil hemat tidak cukup, sisa kekurangan dibawa sebagai pengurang uang harian periode baru. Tabungan keluarga (nabung di depan, uang masuk ke celengan) tidak dipakai. Tidak ada sisa minus yang hilang diam-diam.
+- P14 Amplop dipisah secara fisik (2026-12-01): uang amplop dipegang terpisah dari uang dapur. Sisa amplop yang positif tidak dipakai menutup kekurangan uang harian. Saat tutup periode, sisa amplop yang tidak dicelengin pindah ke amplop yang sama di periode baru, bukan ke uang harian. Bila amplop itu tidak ada lagi di periode baru, sisanya masuk uang harian.
+- P15 Tutup hari ikut jam pengingat dan bisa dibatalkan (2026-12-01): pertanyaan tutup hari otomatis muncul mulai jam pengingat (bawaan 21.00), bukan 19.00. Tutup hari terakhir boleh dibatalkan selama hari sesudahnya belum ditutup. Belanja yang dicatat untuk hari terakhir yang sudah ditutup lebih dulu mengurangi celengin hari itu.
+- P16 Tanggal gajian ditentukan pengguna (2026-12-01): tanggal gajian berikutnya adalah perkiraan yang diisi pengguna. Gaji yang cair lebih awal atau telat ditangani dengan mengubah tanggal itu lewat ubah periode. Tidak ada fitur khusus gaji maju atau telat.
+- P17 Tagihan adalah perkiraan pengguna (2026-12-01): nominal tagihan diisi pengguna sebagai perkiraan dan dianggap sudah final. Aplikasi tidak mencatat nominal nyata, selisih, atau tunggakan tagihan.
+- P18 Palet arah A, satu warna satu arti (2026-12-01, merapikan P7): pink tetap jadi identitas tetapi hanya untuk aksi, pilihan aktif, dan maskot. Latar tidak lagi blush. Hijau hanya untuk uang tersisih (nabung di depan, sisa dicelengin, kartu Disisihkan), lila hanya untuk belanja yang melebihi jatah atau isi amplop, galat dibedakan lewat tepi tinta tanpa hue baru. Pastel hiasan (persik, mint, lila, mentega) dihapus. Dasarnya audit warna T-528. Maskot belum diganti; penggantinya menunggu uji pilihan.
 
 ## Masalah
 
@@ -48,17 +66,19 @@ Contoh: uang masuk 3.000.000, 30 hari. Tagihan 800.000, jajan anak 10.000 x 22 h
 ### Tutup hari (setiap malam)
 
 - Mulai pukul 19.00, bila hari itu belum ditutup, aplikasi menampilkan pertanyaan tutup hari saat dibuka. Ada juga tombol "Tutup hari" manual.
-- Bila sisa jatah hari ini positif, pilihan:
+- Bila sisa jatah hari ini positif, sisa dicelengin: dipindah dari pos harian ke celengan. Jatah besok tetap angka biasa. Tidak ada pilihan lain untuk hari ini (P10).
+- Bila sisa jatah hari yang sudah lewat positif, pilihan:
+  - Jadi tambahan hari berikutnya (pilihan utama): sisa tetap di pos harian dan dibagi rata ke sisa hari lewat rumus, jadi jatah tiap hari hanya naik sedikit. Contoh: sisa 30.000 dengan 29 hari tersisa menaikkan jatah sekitar 1.034 per hari, bukan 30.000.
   - Celengin: sisa dipindah dari pos harian ke celengan.
-  - Jadi tambahan besok: sisa tetap di pos harian, jatah besok naik lewat rumus.
 - Bila sisa nol atau minus, tutup hari cukup konfirmasi tanpa pilihan.
 - Bila aplikasi tidak dibuka di malam hari, saat dibuka berikutnya tanyakan hari-hari yang belum ditutup (paling lama 7 hari ke belakang). Hari yang lebih lama otomatis dianggap "jadi tambahan".
-- PWA tidak bisa memberi notifikasi terjadwal tanpa server. Sebagai pengingat, sediakan unduhan file kalender (.ics) acara berulang harian pukul 21.00 "Tutup hari di Jatah Harian". Jam bisa diubah.
+- PWA tidak bisa memberi notifikasi terjadwal tanpa server. Sebagai pengingat, sediakan unduhan file kalender (.ics) acara berulang harian pukul 21.00 "Tutup hari di Uang Harian". Jam bisa diubah.
 
 ### Catat pengeluaran
 
 - Target: selesai di bawah 5 detik. Layar utama punya tombol catat besar. Isi nominal dengan keypad angka, pilih pos (default pos harian), catatan opsional, simpan.
 - Pos yang bisa dipilih: pos harian, salah satu amplop, atau celengan (untuk pengeluaran darurat).
+- Untuk pos harian di hari yang belum ditutup, selama mengetik tampil sisa jatah sesudah belanja itu, atau besar kelebihannya. Bila melebihi sisa jatah, simpan ditanyakan sekali ("Yakin dicatat?") beserta jatah besok yang baru (P11).
 - Riwayat hari ini tampil di layar utama. Pengeluaran bisa diubah atau dihapus.
 
 ### Uang masuk tambahan
@@ -67,13 +87,23 @@ Tombol "Uang masuk tambahan" (bonus, THR, kiriman). Pengguna memilih: tambah ke 
 
 ### Celengan
 
-- Saldo celengan bertambah dari nabung di depan, sisa harian yang dicelengin, uang masuk tambahan, dan sisa amplop di akhir periode.
+- Saldo celengan bertambah dari nabung di depan, sisa harian yang dicelengin, uang masuk tambahan, dan sisa uang harian atau amplop yang dicelengin di akhir periode.
+- Saldo celengan berkurang oleh pengeluaran dari celengan, dan oleh hasil hemat yang diambil untuk menutup belanja lebih saat periode ditutup (P13).
 - Aplikasi tidak bisa memindahkan uang di rekening bank. Alurnya: pengguna transfer sendiri, lalu menandai "Sudah ditransfer ke bank Rp X". Aplikasi memisahkan saldo "belum ditransfer" dan "sudah ditransfer".
 - Bila saldo belum ditransfer lebih dari 0 dan transfer terakhir lebih dari 7 hari lalu, tampilkan pengingat di layar utama.
 
 ### Akhir periode
 
-Saat tanggal gajian tiba, aplikasi meminta menutup periode: sisa pos harian dan sisa amplop ditawarkan untuk dicelengin, lalu membuat periode baru.
+Saat tanggal gajian tiba, aplikasi meminta menutup periode, lalu membuat periode baru. Tidak ada sisa minus yang hilang diam-diam (P13, P14).
+
+- **Kekurangan** = minus uang harian ditambah minus tiap amplop. Sisa uang harian atau amplop yang positif tidak dipakai menutupnya.
+- Kekurangan ditutup dari **hasil hemat periode itu**, yaitu sisa jatah yang dicelengin saat tutup hari, sehingga celengan turun. Nabung di depan, uang masuk ke celengan, dan sisa yang dicelengin saat tutup periode tidak termasuk hasil hemat.
+- Yang diambil tidak boleh membuat celengan minus di titik mana pun. Contohnya bila hasil hemat sudah dipakai lewat pengeluaran dari celengan, atau sudah ditransfer ke bank di hari gajian.
+- Sisa kekurangan yang tidak tertutup mengurangi uang harian periode baru sejak hari pertama, jadi jatah per hari ikut turun. Pengurang ini bukan belanja hari pertama dan tidak memicu pertanyaan lebih jatah.
+- Sisa uang harian dan sisa amplop yang positif ditawarkan untuk dicelengin. Sisa uang harian yang tidak dicelengin masuk uang harian periode baru. Sisa amplop yang tidak dicelengin pindah ke amplop bernama sama di periode baru; bila amplop itu tidak ada lagi, sisanya masuk uang harian.
+- Layar tutup periode menyebut semua angka ini sebelum disimpan, termasuk jatah per hari periode baru dengan dan tanpa kekurangan.
+
+Contoh: uang harian minus 169.333 dan hasil hemat periode itu 29.333. Hasil hemat diambil semua sehingga celengan turun 29.333, lalu 140.000 mengurangi uang harian periode baru. Dengan uang harian 1.680.000 untuk 31 hari, jatah hari pertama turun dari 54.193 menjadi (1.680.000 - 140.000) / 31 = 49.677.
 
 ## Data dan privasi
 
@@ -87,6 +117,4 @@ Sinkron suami-istri, akun, grafik, kategori detail, scan struk, push notificatio
 
 ## Pertanyaan terbuka (untuk setelah uji coba)
 
-- Gajian yang cair lebih awal karena tanggalnya jatuh di akhir pekan.
 - Apakah perlu batas mingguan selain harian.
-- Nama produk final.

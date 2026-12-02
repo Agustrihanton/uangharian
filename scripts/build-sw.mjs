@@ -19,6 +19,8 @@ async function daftarFile(dir) {
 const file = (await daftarFile(OUT))
   .map((lengkap) => path.relative(OUT, lengkap).split(path.sep).join('/'))
   .filter((relatif) => relatif !== 'sw.js')
+  // Halaman 404 tidak perlu offline; bila server membalasnya dengan status non-2xx, addAll gagal total.
+  .filter((relatif) => !/^(404\.html|404\/|_not-found\/)/.test(relatif))
   .sort();
 
 const hash = createHash('sha256');
@@ -35,7 +37,11 @@ const ASET = ${JSON.stringify(aset)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASET)).then(() => self.skipWaiting()),
+    caches
+      .open(CACHE)
+      // cache: 'reload' melewati HTTP cache browser supaya yang tersimpan pasti versi build ini.
+      .then((cache) => cache.addAll(ASET.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -69,7 +75,9 @@ self.addEventListener('fetch', (event) => {
         try {
           return await fetch(req);
         } catch {
-          return (await cache.match('/index.html')) || Response.error();
+          // Offline dan halaman belum tersimpan: aplikasi untuk alamat di /app/, selain itu landing page.
+          const cadangan = url.pathname.startsWith('/app') ? '/app/index.html' : '/index.html';
+          return (await cache.match(cadangan)) || Response.error();
         }
       }),
     );

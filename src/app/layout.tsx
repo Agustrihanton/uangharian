@@ -1,17 +1,43 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { DaftarSw } from './daftar-sw';
 import './globals.css';
+import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from './seo';
+
+// Huruf membulat yang ramah (DESIGN.md). File woff2 (subset latin, variable) ada di repo: build tidak butuh
+// internet, tidak ada request ke Google, aman untuk CSP, dan ikut tersimpan untuk offline. Lisensi: fonts/LISENSI.md.
+const nunito = localFont({
+  src: './fonts/nunito-latin.woff2',
+  weight: '200 1000',
+  display: 'swap',
+  variable: '--font-nunito',
+});
+const fredoka = localFont({
+  src: './fonts/fredoka-latin.woff2',
+  weight: '300 700',
+  display: 'swap',
+  variable: '--font-fredoka',
+});
 
 export const metadata: Metadata = {
-  title: 'Jatah Harian',
-  description: 'Atur uang belanja rumah sampai gajian berikutnya.',
+  metadataBase: new URL(ALAMAT_SITUS),
+  applicationName: NAMA_PRODUK,
+  title: { default: `${NAMA_PRODUK}: atur uang belanja sampai gajian`, template: `%s · ${NAMA_PRODUK}` },
+  description: DESKRIPSI,
+  alternates: { canonical: '/' },
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: [{ url: '/ikon.svg', type: 'image/svg+xml' }],
+    icon: [
+      { url: '/ikon.svg', type: 'image/svg+xml' },
+      { url: '/ikon-192.png', type: 'image/png', sizes: '192x192' },
+    ],
     apple: '/apple-touch-icon.png',
   },
-  appleWebApp: { capable: true, title: 'Jatah Harian', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: NAMA_PRODUK, statusBarStyle: 'default' },
+  // iOS jangan mengubah nominal seperti 3.000.000 menjadi tautan nomor telepon.
+  formatDetection: { telephone: false, email: false, address: false },
+  ...metaBerbagi(`${NAMA_PRODUK}: atur uang belanja sampai gajian`, DESKRIPSI, '/'),
 };
 
 export const viewport: Viewport = {
@@ -19,14 +45,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F6F1E7' },
-    { media: '(prefers-color-scheme: dark)', color: '#1E1B2E' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF7F5' },
+    { media: '(prefers-color-scheme: dark)', color: '#1E1A1E' },
   ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={`${nunito.variable} ${fredoka.variable}`}>
       <body className="bg-latar text-tinta antialiased">
         {children}
         <DaftarSw />

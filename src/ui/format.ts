@@ -72,14 +72,20 @@ export function bulanDepan(t: Tanggal): Tanggal {
   return `${tahunBaru}-${String(bulanBaru).padStart(2, '0')}-${String(hariBaru).padStart(2, '0')}`;
 }
 
-export type Layar = 'hari-ini' | 'amplop' | 'celengan' | 'atur' | 'periode-baru' | 'tutup-periode';
+export type Layar = 'hari-ini' | 'amplop' | 'celengan' | 'atur' | 'periode-baru' | 'ubah-periode' | 'tutup-periode';
 
-const SEMUA_LAYAR: readonly Layar[] = ['hari-ini', 'amplop', 'celengan', 'atur', 'periode-baru', 'tutup-periode'];
+const SEMUA_LAYAR: readonly Layar[] = ['hari-ini', 'amplop', 'celengan', 'atur', 'periode-baru', 'ubah-periode', 'tutup-periode'];
 
-/** `#celengan` menjadi `celengan`; hash kosong atau tidak dikenal menjadi `hari-ini`. */
+/** `#celengan` menjadi `celengan`; hash kosong atau tidak dikenal menjadi `hari-ini`. `#ubah-periode/cek` menjadi `ubah-periode`. */
 export function layarDariHash(hash: string): Layar {
-  const nama = hash.replace(/^#/, '');
+  const nama = hash.replace(/^#/, '').split('/')[0] ?? '';
   return (SEMUA_LAYAR as readonly string[]).includes(nama) ? (nama as Layar) : 'hari-ini';
+}
+
+/** Langkah wizard di belakang garis miring: `#tutup-periode/cek` menjadi `cek`, tanpa langkah menjadi `null`. */
+export function langkahDariHash(hash: string): string | null {
+  const bagian = hash.replace(/^#/, '').split('/');
+  return bagian.length > 1 && bagian[1] ? bagian[1] : null;
 }
 
 export function hashUntuk(layar: Layar): string {
