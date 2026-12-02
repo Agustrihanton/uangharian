@@ -86,8 +86,14 @@ export default function HalamanPrivasi() {
           Catatan ini dikelola Vercel sesuai kebijakan privasi Vercel dan tidak berisi catatan keuangan Anda.
         </p>
         <p>
-          Kami tidak memasang iklan, analitik pihak ketiga, pelacak, atau cookie. Bila hal ini berubah, halaman ini akan
-          diperbarui lebih dulu.
+          Untuk menghitung jumlah kunjungan, situs ini memakai Cloudflare Web Analytics. Layanan ini tidak memakai cookie
+          dan tidak menyimpan apa pun di perangkat Anda. Yang tercatat hanya data kunjungan umum, misalnya halaman yang
+          dibuka, situs asal, negara, jenis browser, dan kecepatan muat halaman. Catatan keuangan Anda tidak ikut terkirim.
+          Data ini dikelola Cloudflare sesuai kebijakan privasi Cloudflare.
+        </p>
+        <p>
+          Kami tidak memasang iklan, pelacak lain, atau cookie. Bila hal ini berubah, halaman ini akan diperbarui lebih
+          dulu.
         </p>
       </Bagian>
 

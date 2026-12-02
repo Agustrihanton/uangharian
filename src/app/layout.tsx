@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { DaftarSw } from './daftar-sw';
 import './globals.css';
 import { ALAMAT_SITUS, DESKRIPSI, metaBerbagi, NAMA_PRODUK } from './seo';
+
+// Cloudflare Web Analytics (BRIEF P24): hitung kunjungan tanpa cookie. Token ini memang publik (terlihat di HTML).
+// Hanya di build production supaya kunjungan localhost tidak ikut terhitung. Domainnya juga terdaftar di CSP
+// vercel.json (script-src dan connect-src); ubah keduanya bersamaan.
+const TOKEN_CF_ANALYTICS = '3a7092e43b4148bd83a0179a541dd24b';
+const PAKAI_ANALITIK = process.env.NODE_ENV === 'production';
 
 // Huruf membulat yang ramah (DESIGN.md). File woff2 (subset latin, variable) ada di repo: build tidak butuh
 // internet, tidak ada request ke Google, aman untuk CSP, dan ikut tersimpan untuk offline. Lisensi: fonts/LISENSI.md.
@@ -56,6 +63,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="bg-latar text-tinta antialiased">
         {children}
         <DaftarSw />
+        {PAKAI_ANALITIK ? (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: TOKEN_CF_ANALYTICS })}
+          />
+        ) : null}
       </body>
     </html>
   );
