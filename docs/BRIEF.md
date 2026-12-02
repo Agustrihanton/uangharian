@@ -87,13 +87,23 @@ Tombol "Uang masuk tambahan" (bonus, THR, kiriman). Pengguna memilih: tambah ke 
 
 ### Celengan
 
-- Saldo celengan bertambah dari nabung di depan, sisa harian yang dicelengin, uang masuk tambahan, dan sisa amplop di akhir periode.
+- Saldo celengan bertambah dari nabung di depan, sisa harian yang dicelengin, uang masuk tambahan, dan sisa uang harian atau amplop yang dicelengin di akhir periode.
+- Saldo celengan berkurang oleh pengeluaran dari celengan, dan oleh hasil hemat yang diambil untuk menutup belanja lebih saat periode ditutup (P13).
 - Aplikasi tidak bisa memindahkan uang di rekening bank. Alurnya: pengguna transfer sendiri, lalu menandai "Sudah ditransfer ke bank Rp X". Aplikasi memisahkan saldo "belum ditransfer" dan "sudah ditransfer".
 - Bila saldo belum ditransfer lebih dari 0 dan transfer terakhir lebih dari 7 hari lalu, tampilkan pengingat di layar utama.
 
 ### Akhir periode
 
-Saat tanggal gajian tiba, aplikasi meminta menutup periode: sisa pos harian dan sisa amplop ditawarkan untuk dicelengin, lalu membuat periode baru.
+Saat tanggal gajian tiba, aplikasi meminta menutup periode, lalu membuat periode baru. Tidak ada sisa minus yang hilang diam-diam (P13, P14).
+
+- **Kekurangan** = minus uang harian ditambah minus tiap amplop. Sisa uang harian atau amplop yang positif tidak dipakai menutupnya.
+- Kekurangan ditutup dari **hasil hemat periode itu**, yaitu sisa jatah yang dicelengin saat tutup hari, sehingga celengan turun. Nabung di depan, uang masuk ke celengan, dan sisa yang dicelengin saat tutup periode tidak termasuk hasil hemat.
+- Yang diambil tidak boleh membuat celengan minus di titik mana pun. Contohnya bila hasil hemat sudah dipakai lewat pengeluaran dari celengan, atau sudah ditransfer ke bank di hari gajian.
+- Sisa kekurangan yang tidak tertutup mengurangi uang harian periode baru sejak hari pertama, jadi jatah per hari ikut turun. Pengurang ini bukan belanja hari pertama dan tidak memicu pertanyaan lebih jatah.
+- Sisa uang harian dan sisa amplop yang positif ditawarkan untuk dicelengin. Sisa uang harian yang tidak dicelengin masuk uang harian periode baru. Sisa amplop yang tidak dicelengin pindah ke amplop bernama sama di periode baru; bila amplop itu tidak ada lagi, sisanya masuk uang harian.
+- Layar tutup periode menyebut semua angka ini sebelum disimpan, termasuk jatah per hari periode baru dengan dan tanpa kekurangan.
+
+Contoh: uang harian minus 169.333 dan hasil hemat periode itu 29.333. Hasil hemat diambil semua sehingga celengan turun 29.333, lalu 140.000 mengurangi uang harian periode baru. Dengan uang harian 1.680.000 untuk 31 hari, jatah hari pertama turun dari 54.193 menjadi (1.680.000 - 140.000) / 31 = 49.677.
 
 ## Data dan privasi
 
