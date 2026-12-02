@@ -1,5 +1,5 @@
-// Daftar pustaka gaya APA, urut abjad di tiap kelompok. Dipakai halaman /sumber (dua kelompok) dan
-// daftar pustaka di bagian bawah landing page (satu daftar).
+// Daftar pustaka gaya APA, urut abjad di tiap kelompok, untuk halaman /sumber. Landing page hanya
+// menautkan halaman itu dari footer (P22 di BRIEF).
 
 export const DI_INDONESIA: readonly string[] = [
   'Ajija, S. R., & Siddiqui, A. I. (2021). Impact of joining rotating savings and credit associations (ROSCAs) on household assets in Indonesia. The Journal of Developing Areas, 55(3), 205–216.',
@@ -18,6 +18,3 @@ export const NEGARA_LAIN: readonly string[] = [
   'Stephens, M. (2003). “3rd of tha month”: Do Social Security recipients smooth consumption between checks? American Economic Review, 93(1), 406–422.',
   'Thaler, R. H. (1999). Mental accounting matters. Journal of Behavioral Decision Making, 12(3), 183–206.',
 ];
-
-/** Semua sumber dalam satu daftar urut abjad, untuk daftar pustaka di landing page. */
-export const PUSTAKA: readonly string[] = [...DI_INDONESIA, ...NEGARA_LAIN].sort((a, b) => a.localeCompare(b, 'id'));
