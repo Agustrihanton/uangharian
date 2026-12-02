@@ -24,7 +24,8 @@ src/
     aplikasi.tsx        Kerangka: layar berbasis hash, antrean tutup hari otomatis, lembar bawah
     data/               PenyediaData (context data + simpan + muat ulang), waktu (hariIni/jam, buatId, meta)
     layar/              Beranda, amplop, celengan, pengaturan, form periode (per langkah), ubah periode, tutup periode, keadaan (memuat/galat/kosong)
-    lembar/             Lembar bawah: catat, uang masuk, tutup hari, transfer
+    lembar/             Lembar bawah: catat, uang masuk, tutup hari, transfer, terima kasih + traktir cendol
+    dukungan.ts         URL Trakteer dan kapan pesan traktir cendol muncul (BRIEF P23)
     komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, menu utama, batang sisa, stepper, kerangka wizard
     format.ts           Teks tanggal Indonesia, sisa hari, hari berlaku, peta hash ke layar
     isi-periode.ts      Isian form periode ke InputPeriode, dan galat per langkah wizard (langkah mana yang boleh dibuka)
@@ -160,6 +161,7 @@ interface Pengaturan {
   mulaiPakai: Tanggal | null;
   persistDiminta: boolean;
   sembunyikanNominal: boolean;   // bawaan false; mode sembunyikan angka (BRIEF P20), tidak ikut file backup
+  sudahAjakDukungan: boolean;    // bawaan false; pesan traktir cendol sesudah tutup hari ke-3 sudah tampil (BRIEF P23), tidak ikut file backup
 }
 ```
 

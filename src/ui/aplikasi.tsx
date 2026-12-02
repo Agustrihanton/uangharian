@@ -14,9 +14,11 @@ import { LayarPeriodeBaru } from './layar/periode-baru';
 import { LayarTutupPeriode } from './layar/tutup-periode';
 import { LayarUbahPeriode } from './layar/ubah-periode';
 import { LembarCatat } from './lembar/catat';
+import { LembarDukungan } from './lembar/dukungan';
 import { LembarTransfer } from './lembar/transfer';
 import { LembarTutupHari } from './lembar/tutup-hari';
 import { LembarUangMasuk } from './lembar/uang-masuk';
+import { perluAjakanDukungan } from './dukungan';
 import { gantiLayar, useLayar } from './navigasi';
 
 // Satu route `/` dengan layar berbasis hash (lihat navigasi.ts): offline cukup satu index.html.
@@ -71,6 +73,7 @@ function Isi() {
   const d = useData();
   const layar = useLayar();
   const [lembar, setLembar] = useState<BukaLembar | null>(null);
+  const [ajakDukung, setAjakDukung] = useState(false);
   const [tundaPada, setTundaPada] = useState<string | null>(bacaTunda);
   const periode = d.periode;
 
@@ -99,6 +102,15 @@ function Isi() {
   }, [periode, layar]);
 
   const tutupLembar = useCallback(() => setLembar(null), []);
+  const tutupAjakan = useCallback(() => setAjakDukung(false), []);
+
+  // Antrean tutup hari habis: sesudah tutup hari ke-3, pesan traktir cendol muncul sekali (BRIEF P23).
+  const transaksi = d.data.transaksi;
+  const sudahAjak = d.pengaturan.sudahAjakDukungan;
+  const selesaiTutupHari = useCallback(() => {
+    setLembar(null);
+    if (perluAjakanDukungan(transaksi, sudahAjak)) setAjakDukung(true);
+  }, [transaksi, sudahAjak]);
 
   // "Nanti saja": tidak ditanya otomatis lagi hari ini selama sesi browser ini.
   const tunda = useCallback(() => {
@@ -173,10 +185,11 @@ function Isi() {
           periode={periode}
           manual={lembar.manual}
           onCatat={(tanggal) => setLembar({ jenis: 'catat', tanggal })}
-          onSelesai={tutupLembar}
+          onSelesai={selesaiTutupHari}
           onTunda={lembar.manual ? tutupLembar : tunda}
         />
       ) : null}
+      {periode && ajakDukung ? <LembarDukungan onTutup={tutupAjakan} /> : null}
     </>
   );
 }

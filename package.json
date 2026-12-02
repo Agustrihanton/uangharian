@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/build-sw.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --maxWorkers=2"
+    "test": "vitest run --maxWorkers=2",
+    "carousel": "node marketing/jalankan.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

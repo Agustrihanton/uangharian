@@ -14,6 +14,7 @@ import {
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
 import { umumkanPerubahan, useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
+import { URL_DUKUNGAN } from '../dukungan';
 import { formatTanggal, hashUntuk } from '../format';
 import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, KOTAK_INFO, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Ilustrasi, type NamaIlustrasi } from '../komponen/ilustrasi';
@@ -350,6 +351,15 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
                 Ganti jam lalu unduh dan buka lagi untuk memperbarui acara yang sama. Langkahnya bisa sedikit berbeda di tiap HP.
               </p>
             </details>
+          </Bagian>
+
+          <Bagian id={`${id}-dukung`} judul="Traktir cendol" ilustrasi="kado">
+            <p className={`mt-1 ${KETERANGAN}`}>
+              Uang Harian gratis dan tanpa iklan. Kalau bermanfaat, boleh traktir cendol untuk pembuatnya lewat Trakteer.
+            </p>
+            <a href={URL_DUKUNGAN} target="_blank" rel="noopener noreferrer" className={`${TOMBOL_KEDUA} mt-3 w-full`}>
+              Traktir cendol di Trakteer
+            </a>
           </Bagian>
 
           <Bagian id={`${id}-hapus`} judul="Hapus semua data" ilustrasi="tempat-sampah">

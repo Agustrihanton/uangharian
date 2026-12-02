@@ -4,6 +4,7 @@ import { Ilustrasi, type NamaIlustrasi } from '@/ui/komponen/ilustrasi';
 import { KoinTerbang } from '@/ui/komponen/koin-terbang';
 import { MaskotCelengan } from '@/ui/komponen/maskot';
 import { MeterSisa } from '@/ui/komponen/meter';
+import { URL_DUKUNGAN } from '@/ui/dukungan';
 import { AjakanMelekat } from './_landing/ajakan-melekat';
 import { AlihkanTerpasang } from './_landing/alihkan-terpasang';
 import { CeritaSehari } from './_landing/cerita-sehari';
@@ -186,6 +187,15 @@ function KartuUbin({ ubin, className = '' }: { ubin: Ubin; className?: string })
   );
 }
 
+/** Hati kecil untuk tautan traktir cendol (Trakteer); warna aksen karena ia tautan (aksi). */
+function IkonHati() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-aksen" fill="currentColor">
+      <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.1 3.5 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.5 3.6 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" />
+    </svg>
+  );
+}
+
 export default function HalamanUtama() {
   return (
     <div className="overflow-x-clip pb-16">
@@ -197,9 +207,21 @@ export default function HalamanUtama() {
           <MaskotCelengan className="w-10" koin={false} />
           Uang Harian
         </a>
-        <a href={APP} className="transisi-tekan inline-flex min-h-11 items-center rounded-full bg-catatan px-4 font-extrabold hover:bg-sorot">
-          Buka aplikasi
-        </a>
+        <div className="flex items-center gap-2">
+          {/* Di HP header tidak muat tiga isi; tautan traktir cendol pindah ke bawah tombol hero. */}
+          <a
+            href={URL_DUKUNGAN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transisi-tekan hidden min-h-11 items-center gap-1.5 rounded-full px-3 font-extrabold hover:bg-sorot sm:inline-flex"
+          >
+            <IkonHati />
+            Traktir cendol
+          </a>
+          <a href={APP} className="transisi-tekan inline-flex min-h-11 items-center rounded-full bg-catatan px-4 font-extrabold hover:bg-sorot">
+            Buka aplikasi
+          </a>
+        </div>
       </header>
 
       <main>
@@ -221,6 +243,15 @@ export default function HalamanUtama() {
               </a>
             </div>
             <p className="mt-4 text-sm text-redup">Gratis · tanpa akun · bisa tanpa internet</p>
+            <a
+              href={URL_DUKUNGAN}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold sm:hidden ${TAUTAN}`}
+            >
+              <IkonHati />
+              Bermanfaat? Traktir cendol untuk pembuatnya
+            </a>
           </div>
           <ContohLayar />
         </section>
@@ -386,6 +417,9 @@ export default function HalamanUtama() {
           </a>
           <a href={APP} className={`inline-flex min-h-11 items-center ${TAUTAN}`}>
             Buka aplikasi
+          </a>
+          <a href={URL_DUKUNGAN} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center ${TAUTAN}`}>
+            Traktir cendol di Trakteer
           </a>
           <a href="/ilustrasi/LISENSI.txt" className={`inline-flex min-h-11 items-center ${TAUTAN}`}>
             Ilustrasi: Fluent Emoji (MIT)

@@ -14,6 +14,8 @@ export interface Pengaturan {
    * dan tetap berlaku saat aplikasi dibuka lagi.
    */
   sembunyikanNominal: boolean;
+  /** Pesan traktir cendol sesudah tutup hari ke-3 sudah pernah tampil (BRIEF P23). Per HP, tidak ikut file backup. */
+  sudahAjakDukungan: boolean;
 }
 
 export const PENGATURAN_BAWAAN: Readonly<Pengaturan> = {
@@ -22,6 +24,7 @@ export const PENGATURAN_BAWAAN: Readonly<Pengaturan> = {
   mulaiPakai: null,
   persistDiminta: false,
   sembunyikanNominal: false,
+  sudahAjakDukungan: false,
 };
 
 type KunciPengaturan = keyof Pengaturan;

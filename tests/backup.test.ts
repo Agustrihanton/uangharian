@@ -251,6 +251,17 @@ describe('ekspor dan impor', () => {
     expect((await ambilPengaturan()).sembunyikanNominal).toBe(true);
   });
 
+  it('tanda pesan traktir cendol mati di awal, tersimpan, dan tidak ikut file backup', async () => {
+    expect((await ambilPengaturan()).sudahAjakDukungan).toBe(false);
+    await ubahPengaturan({ sudahAjakDukungan: true });
+
+    await simpanData(dataContoh());
+    const { teks } = await eksporBackup('2026-12-02T10:00:00.000Z', '2026-12-02');
+    expect(teks).not.toContain('sudahAjakDukungan');
+    await imporBackup(teks);
+    expect((await ambilPengaturan()).sudahAjakDukungan).toBe(true);
+  });
+
   it('ekspor lalu impor data tutup periode tanggung menghasilkan saldo yang sama', async () => {
     const data = dataTutupTanggung();
     await simpanData(data);
