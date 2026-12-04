@@ -1,0 +1,30 @@
+# Catatan rilis
+
+Format versi: `MAJOR.MINOR.PATCH`. Selama masih 0.x, versi minor naik untuk fitur baru dan versi patch untuk perbaikan.
+Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
+
+## 0.1.0 (2026-12-05)
+
+Rilis pertama Uang Harian di https://uangharian.vercel.app.
+
+### Mengatur uang sampai gajian
+- Isi uang masuk dan tanggal gajian berikutnya. Tagihan, amplop per orang, dan nabung di depan disisihkan dulu, sisanya dibagi rata menjadi jatah harian.
+- Catat belanja dengan keypad dan pilihan cepat. Selama mengetik terlihat sisa jatah hari ini, dan belanja yang melebihi jatah ditanyakan sekali.
+- Tutup hari setiap malam: sisa jatah yang benar-benar lebih bisa dicelengin, atau jadi tambahan hari berikutnya. Tutup hari terakhir bisa dibuka lagi.
+- Uang masuk tambahan ke uang harian atau langsung ke celengan.
+- Celengan memisahkan uang yang masih di rumah dan yang sudah ditransfer ke bank, dengan pengingat transfer.
+- Tutup periode saat gajian: sisa uang dan amplop bisa dicelengin atau dibawa, dan kekurangan ditutup dari hasil hemat dulu.
+- Periode yang sedang berjalan bisa diubah tanpa menghapus catatan.
+
+### Melihat catatan
+- Layar Catatan periode ini: total belanja dan rinciannya, lalu catatan per hari dari hari ini sampai hari pertama, lengkap dengan jatah tiap hari.
+- Arsip periode lama: catatan bulan-bulan sebelumnya tidak pernah dihapus dan bisa dibuka lagi.
+- Kirim catatan hari ini ke WhatsApp.
+- Coretan (beta) untuk merinci belanja di luar uang rumah.
+
+### Data dan privasi
+- Semua catatan hanya di HP ini, tanpa akun dan tanpa server. Bisa dipakai offline dan dipasang ke layar utama.
+- Backup ke file dan pulihkan dari file, dengan pengingat backup.
+- Info penyimpanan di Atur dan pengingat saat memori HP hampir penuh.
+- Mode sembunyikan angka untuk membuka aplikasi di depan orang lain.
+- Popup saat versi baru siap, dengan pilihan muat ulang sekarang atau nanti.
