@@ -2,7 +2,7 @@ import { rumusJatah } from './jatah';
 import { akhirPeriode } from './periode';
 import { efekPosHarian, posHarianAwal, transaksiPeriode } from './saldo';
 import { daftarTanggal, selisihHari } from './tanggal';
-import type { Periode, Tanggal, Transaksi, TransaksiPengeluaran, TransaksiUangMasuk } from './tipe';
+import type { DataAnggaran, Periode, Tanggal, Transaksi, TransaksiPengeluaran, TransaksiUangMasuk } from './tipe';
 
 export type CatatanRekap = TransaksiPengeluaran | TransaksiUangMasuk;
 
@@ -122,4 +122,31 @@ export function rekapPeriode(periode: Periode, transaksi: readonly Transaksi[], 
   }
   hari.reverse();
   return { hari, belanja, uangMasuk };
+}
+
+export interface ArsipPeriode {
+  periode: Periode;
+  /** Semua pengeluaran periode itu, dari pos mana pun. */
+  belanja: number;
+  /** Jumlah pengeluaran dan uang masuk tambahan yang tidak dihapus. */
+  jumlahCatatan: number;
+}
+
+/**
+ * Periode yang sudah ditutup, terbaru di atas. Catatannya tidak pernah dihapus saat periode ditutup,
+ * jadi tetap bisa dilihat lewat `rekapPeriode`.
+ */
+export function arsipPeriode(data: DataAnggaran): ArsipPeriode[] {
+  const per = new Map<string, { belanja: number; jumlahCatatan: number }>();
+  for (const t of data.transaksi) {
+    if (t.dihapusPada || (t.jenis !== 'pengeluaran' && t.jenis !== 'uang-masuk')) continue;
+    const isi = per.get(t.periodeId) ?? { belanja: 0, jumlahCatatan: 0 };
+    if (t.jenis === 'pengeluaran') isi.belanja += t.nominal;
+    isi.jumlahCatatan += 1;
+    per.set(t.periodeId, isi);
+  }
+  return data.periode
+    .filter((p) => p.status === 'ditutup')
+    .sort((a, b) => (a.mulai < b.mulai ? 1 : a.mulai > b.mulai ? -1 : 0))
+    .map((periode) => ({ periode, belanja: per.get(periode.id)?.belanja ?? 0, jumlahCatatan: per.get(periode.id)?.jumlahCatatan ?? 0 }));
 }

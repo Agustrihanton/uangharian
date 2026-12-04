@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  arsipPeriode,
   catatPengeluaran,
   catatUangMasuk,
   hapusPengeluaran,
   hitungJatahHari,
   rekapPeriode,
+  salinSusunan,
   tutupHari,
+  tutupPeriode,
   type Pos,
 } from '@/lib/anggaran';
 import { buatMeta, pastikan, simpan, skenarioContoh, type Skenario } from '../helpers/anggaran';
@@ -131,5 +134,54 @@ describe('rekapPeriode', () => {
     const r = rekapPeriode(s.periode, s.data.transaksi, '2026-12-01');
     expect(r.belanja.total).toBe(10_000);
     expect(r.hari[0]!.catatan).toHaveLength(1);
+  });
+});
+
+describe('arsipPeriode', () => {
+  it('periode yang ditutup tetap menyimpan catatannya dan bisa direkap', () => {
+    const s = skenarioContoh();
+    const catat = (tanggal: string, nominal: number, pos: Pos = HARIAN) =>
+      simpan(s.data, catatPengeluaran(s.data, { periodeId: s.periode.id, tanggal, nominal, pos }, '2026-12-30', s.meta));
+    catat('2026-12-01', 70_000);
+    catat('2026-12-15', 30_000, { jenis: 'amplop', amplopId: s.periode.amplop[0]!.id });
+    const salah = catat('2026-12-16', 5_000);
+    simpan(s.data, hapusPengeluaran(s.data, salah.id, '2026-12-16T09:00:00.000Z'));
+
+    const hasil = pastikan(
+      tutupPeriode(
+        s.data,
+        s.periode.id,
+        { harianDicelengin: 0, amplopDicelengin: {} },
+        { ...salinSusunan(s.periode), mulai: '2026-12-31', gajianBerikutnya: '2027-01-31', uangMasuk: 3_000_000 },
+        '2026-12-31',
+        s.meta,
+      ),
+    );
+    s.data.periode = [hasil.periodeLama, hasil.periodeBaru];
+    s.data.transaksi.push(...hasil.transaksi);
+    simpan(
+      s.data,
+      catatPengeluaran(s.data, { periodeId: hasil.periodeBaru.id, tanggal: '2026-12-31', nominal: 1_000, pos: HARIAN }, '2026-12-31', s.meta),
+    );
+
+    const arsip = arsipPeriode(s.data);
+    expect(arsip).toHaveLength(1);
+    expect(arsip[0]).toMatchObject({ periode: { id: s.periode.id, status: 'ditutup' }, belanja: 100_000, jumlahCatatan: 2 });
+
+    const r = rekapPeriode(hasil.periodeLama, s.data.transaksi, '2027-01-05');
+    expect(r.hari).toHaveLength(30);
+    expect(r.hari[0]!.tanggal).toBe('2026-12-30');
+    expect(r.belanja.total).toBe(100_000);
+    expect(r.hari.at(-1)!.catatan).toHaveLength(1);
+  });
+
+  it('mengurutkan periode lama dari yang terbaru dan mengabaikan periode aktif', () => {
+    const s = skenarioContoh();
+    const lama = (id: string, mulai: string) => ({ ...s.periode, id, mulai, status: 'ditutup' as const });
+    s.data.periode = [lama('a', '2026-10-01'), s.periode, lama('b', '2026-11-01')];
+    expect(arsipPeriode(s.data).map((x) => [x.periode.id, x.belanja, x.jumlahCatatan])).toEqual([
+      ['b', 0, 0],
+      ['a', 0, 0],
+    ]);
   });
 });

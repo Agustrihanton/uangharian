@@ -16,6 +16,7 @@ import {
   type Periode,
 } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
+import { usePenyimpanan } from '../data/penyimpanan';
 import { useSamar } from '../data/samar';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
@@ -28,6 +29,7 @@ import { MeterSisa } from '../komponen/meter';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
+import { hampirPenuh } from '../penyimpanan';
 
 export type BukaLembar =
   | { jenis: 'catat'; ubahId?: string; tanggal?: string }
@@ -114,13 +116,19 @@ export function LayarBeranda({
   const [tundaTransfer, tundaTransferSekarang] = useTunda('jh-tunda-transfer', d.hariIni);
   const [tundaBackup, tundaBackupSekarang] = useTunda('jh-tunda-backup', d.hariIni);
   const ingatTransfer = !tundaTransfer && perluPengingatTransfer(celengan, d.hariIni);
-  const ingatBackup = !tundaBackup && perluPengingatBackup(d.pengaturan.backupTerakhir, d.pengaturan.mulaiPakai, d.hariIni);
+  const ruang = usePenyimpanan();
+  const [tundaRuang, tundaRuangSekarang] = useTunda('jh-tunda-penyimpanan', d.hariIni);
+  const ingatRuang = !tundaRuang && hampirPenuh(ruang);
+  // Pengingat memori penuh sudah mengajak backup, jadi pengingat backup biasa tidak ikut tampil.
+  const ingatBackup =
+    !ingatRuang && !tundaBackup && perluPengingatBackup(d.pengaturan.backupTerakhir, d.pengaturan.mulaiPakai, d.hariIni);
 
   const riwayat = transaksiPeriode(d.data.transaksi, periode.id)
     .filter((t): t is CatatanRekap => t.tanggal === d.hariIni && (t.jenis === 'pengeluaran' || t.jenis === 'uang-masuk'))
     .sort((a, b) => (a.dibuatPada < b.dibuatPada ? 1 : -1));
-  // Catatan hari-hari sebelumnya tidak hilang: semuanya ada di layar Catatan periode ini.
+  // Catatan hari-hari sebelumnya dan periode lama tidak hilang: semuanya ada di layar Catatan periode ini.
   const adaHariLalu = d.hariIni > periode.mulai;
+  const adaArsip = d.data.periode.some((p) => p.status === 'ditutup');
 
   const j = r.jatahHariIni;
   // Sesudah hari ditutup tidak ada sisa jatah yang bisa dibelanjakan: yang tidak dicelengin sudah jadi
@@ -172,8 +180,24 @@ export function LayarBeranda({
         <TombolSamar className="-mt-2 -mr-3" />
       </header>
 
-      {ingatTransfer || ingatBackup ? (
+      {ingatRuang || ingatTransfer || ingatBackup ? (
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
+          {ingatRuang ? (
+            <Banner
+              aksi={
+                <>
+                  <a href={hashUntuk('atur')} className={TOMBOL_TEKS}>
+                    Simpan backup
+                  </a>
+                  <button type="button" className={TOMBOL_TEKS} onClick={tundaRuangSekarang}>
+                    Nanti
+                  </button>
+                </>
+              }
+            >
+              Memori HP hampir penuh, jadi catatan baru bisa gagal tersimpan. Simpan file backup, lalu kosongkan memori HP.
+            </Banner>
+          ) : null}
           {ingatTransfer ? (
             <Banner
               aksi={
@@ -342,9 +366,9 @@ export function LayarBeranda({
                   Kirim catatan hari ini ke WhatsApp
                 </a>
               ) : null}
-              {adaHariLalu ? (
+              {adaHariLalu || adaArsip ? (
                 <a href={hashUntuk('catatan')} className={`${TOMBOL_TEKS} mt-2 -ml-1`}>
-                  Lihat catatan hari-hari sebelumnya
+                  {adaHariLalu ? 'Lihat catatan hari-hari sebelumnya' : 'Lihat catatan periode sebelumnya'}
                 </a>
               ) : null}
             </section>

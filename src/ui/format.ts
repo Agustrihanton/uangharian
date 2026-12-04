@@ -43,6 +43,15 @@ export function formatTanggalPendek(t: Tanggal): string {
   return `${hari} ${NAMA_BULAN[bulan - 1]!.slice(0, 3)}`;
 }
 
+/** Rentang periode `1 Des sampai 30 Des`; tahun ditulis di tanggal yang tahunnya beda dari `acuan`. */
+export function formatRentang(mulai: Tanggal, akhir: Tanggal, acuan: Tanggal): string {
+  const tulis = (t: Tanggal) =>
+    apakahTanggal(t) && apakahTanggal(acuan) && bagian(t).tahun !== bagian(acuan).tahun
+      ? `${formatTanggalPendek(t)} ${bagian(t).tahun}`
+      : formatTanggalPendek(t);
+  return `${tulis(mulai)} sampai ${tulis(akhir)}`;
+}
+
 /** Teks sisa hari di layar utama; `sisaHari` sudah termasuk hari ini. */
 export function teksSisaHari(sisaHari: number): string {
   if (sisaHari <= 1) return 'Hari terakhir sebelum gajian';

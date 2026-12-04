@@ -36,6 +36,8 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 
 - P27 Catatan periode ini (2026-12-05): pemilik melaporkan catatan belanja hari pertama seperti hilang setelah seminggu mencatat, karena layar utama hanya memuat catatan hari ini. Datanya tetap tersimpan. Layar baru Catatan periode ini (`#catatan`) dibuka lewat tautan "Lihat catatan hari-hari sebelumnya" di bawah Catatan hari ini, dan lewat "Lihat catatan periode ini" saat hari gajian tiba. Isinya total belanja sejak hari pertama dengan rincian per pos (uang harian, amplop, celengan) dan uang masuk tambahan, lalu satu kartu per hari: tanggal, total belanja, jatah hari itu dengan sisa, lebih, atau yang dicelengin, dan catatannya. Hari tanpa catatan tetap tampil. Menu utama tidak bertambah; layar ini menandai Hari ini.
 
+- P28 Arsip periode dan info penyimpanan (2026-12-05): pemilik minta catatan bulan lama tidak hilang dan bisa dilihat sebagai arsip, dan pengguna tahu bila penyimpanan HP hampir habis. Tutup periode memang tidak pernah menghapus catatan; periode lama hanya ditandai ditutup. Layar Catatan periode ini kini memuat daftar Periode sebelumnya (tiga terbaru, sisanya lewat tombol), dan satu periode lama dibuka di `#catatan/<id>` dengan rekap yang sama, hanya untuk dilihat. Layar Atur punya bagian Penyimpanan: jumlah periode dan catatan, ukuran file backup, dan ruang browser yang terpakai dari kuotanya (`navigator.storage.estimate()`, hanya dibaca di HP, tidak dikirim ke mana pun). Bila ruang terpakai 80% kuota atau sisanya di bawah 50 MB, Atur dan layar Hari ini mengajak simpan file backup lalu mengosongkan memori HP; pengingat di Hari ini bisa ditunda sampai besok.
+
 ## Masalah
 
 Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.
@@ -124,6 +126,8 @@ Contoh: uang harian minus 169.333 dan hasil hemat periode itu 29.333. Hasil hema
 - Semua data hanya di perangkat (IndexedDB). Tidak ada akun, server, atau login bank.
 - Minta penyimpanan persisten (`navigator.storage.persist()`).
 - Backup: ekspor ke file JSON dan impor kembali. Pengingat backup bila backup terakhir lebih dari 14 hari lalu.
+- Catatan tidak pernah terhapus otomatis, termasuk catatan periode yang sudah ditutup (P28). Data hilang hanya lewat Hapus semua data, Pulihkan dari file backup (mengganti semua data), atau bila browser membersihkan data situs.
+- Pengingat memori hampir penuh di Atur dan Hari ini (P28).
 
 ## Di luar lingkup MVP
 

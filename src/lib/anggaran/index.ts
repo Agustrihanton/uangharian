@@ -40,7 +40,15 @@ export {
 } from './saldo';
 export { hitungJatahHari, type JatahHari } from './jatah';
 export { ringkasanPeriode, type RingkasanPeriode } from './ringkasan';
-export { rekapPeriode, type CatatanRekap, type JatahRekap, type RekapHari, type RekapPeriode } from './rekap';
+export {
+  arsipPeriode,
+  rekapPeriode,
+  type ArsipPeriode,
+  type CatatanRekap,
+  type JatahRekap,
+  type RekapHari,
+  type RekapPeriode,
+} from './rekap';
 export { MIN_HARI_PERKIRAAN, sisihanPeriode, type SisihanPeriode } from './sisihan';
 export {
   catatPengeluaran,

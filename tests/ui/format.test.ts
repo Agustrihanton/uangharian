@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bulanDepan,
+  formatRentang,
   formatTanggal,
   formatTanggalPendek,
   hashUntuk,
@@ -18,6 +19,11 @@ describe('format tanggal', () => {
 
   it('menambahkan tahun hanya bila beda dari tahun acuan', () => {
     expect(formatTanggal('2027-01-04', '2026-12-30')).toBe('Senin, 4 Januari 2027');
+  });
+
+  it('rentang periode menulis tahun hanya bila beda dari tahun acuan', () => {
+    expect(formatRentang('2026-12-01', '2026-12-30', '2026-12-07')).toBe('1 Des sampai 30 Des');
+    expect(formatRentang('2026-12-15', '2027-01-14', '2027-01-03')).toBe('15 Des 2026 sampai 14 Jan');
   });
 
   it('mengembalikan teks apa adanya bila bukan tanggal', () => {

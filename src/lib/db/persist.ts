@@ -26,3 +26,26 @@ async function mintaPenyimpananPersisten(sudahDiminta: boolean): Promise<boolean
     return false;
   }
 }
+
+export interface PerkiraanPenyimpanan {
+  /** Byte yang dipakai situs ini (database, file offline service worker, dan lainnya). */
+  dipakai: number;
+  /** Batas byte untuk situs ini menurut browser; mengecil saat memori HP hampir penuh. */
+  kuota: number;
+}
+
+/**
+ * Perkiraan ruang penyimpanan dari `navigator.storage.estimate()`, atau `null` bila browser tidak
+ * mendukungnya atau menolak (misalnya mode privat). Angkanya perkiraan, bukan ukuran pasti.
+ */
+export async function perkiraanPenyimpanan(): Promise<PerkiraanPenyimpanan | null> {
+  const storage = typeof navigator === 'undefined' ? undefined : navigator.storage;
+  if (!storage || typeof storage.estimate !== 'function') return null;
+  try {
+    const { usage, quota } = await storage.estimate();
+    if (typeof usage !== 'number' || typeof quota !== 'number' || !(quota > 0)) return null;
+    return { dipakai: usage, kuota: quota };
+  } catch {
+    return null;
+  }
+}

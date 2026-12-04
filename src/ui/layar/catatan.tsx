@@ -1,15 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { akhirPeriode, rekapPeriode, type JatahRekap, type Periode } from '@/lib/anggaran';
+import { useEffect, useMemo, useState } from 'react';
+import { akhirPeriode, arsipPeriode, rekapPeriode, type JatahRekap, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
-import { formatTanggal, formatTanggalPendek } from '../format';
+import { formatRentang, formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { DaftarCatatan } from '../komponen/daftar-catatan';
 import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA } from '../komponen/gaya';
 import { IkonLebih, IkonSisih } from '../komponen/kotak-status';
 import { TombolSamar } from '../komponen/tombol-samar';
+import { gantiLayar, useBagianHash } from '../navigasi';
 import type { BukaLembar } from './beranda';
 import { TautanKembali } from './keadaan';
 
@@ -18,6 +19,9 @@ import { TautanKembali } from './keadaan';
  * layar tersendat di HP, jadi hari yang lebih lama dimuat per 31 hari lewat tombol.
  */
 const HARI_PER_MUAT = 31;
+
+/** Periode lama yang langsung tampil di daftar; sisanya dibuka lewat tombol supaya daftar hari tidak terdorong jauh. */
+const ARSIP_AWAL = 3;
 
 /**
  * Keadaan jatah satu hari dalam satu kalimat pendek. Lebih belanja dan sisa yang dicelengin diberi ikon
@@ -52,16 +56,46 @@ function KeadaanHari({ j, rp }: { j: JatahRekap; rp: (nilai: number) => string }
 /**
  * Semua catatan periode yang sedang berjalan, dikelompokkan per hari dari hari ini sampai hari pertama.
  * Layar Hari ini hanya memuat catatan hari ini; catatan hari-hari sebelumnya dilihat dan diubah di sini.
+ * Periode yang sudah ditutup tetap tersimpan sebagai arsip dan dibuka di `#catatan/<id periode>`, hanya untuk dilihat.
  */
 export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l: BukaLembar) => void }) {
+  const d = useData();
+  const bagian = useBagianHash();
+  const lama = bagian === null ? null : (d.data.periode.find((p) => p.id === bagian && p.status === 'ditutup') ?? null);
+
+  // Tautan ke periode yang tidak ada lagi (misalnya sesudah memulihkan backup lain) kembali ke periode ini.
+  useEffect(() => {
+    if (bagian !== null && !lama) gantiLayar('catatan');
+  }, [bagian, lama]);
+
+  // Pindah antara periode ini dan arsip tidak mengganti layar, jadi gulir dan judul tab diatur di sini.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [bagian]);
+  useEffect(() => {
+    document.title = `${lama ? 'Catatan periode lalu' : 'Catatan periode ini'} · Uang Harian`;
+  }, [lama]);
+
+  return lama ? (
+    <IsiCatatan key={lama.id} periode={lama} arsip onBuka={onBuka} />
+  ) : (
+    <IsiCatatan key={periode.id} periode={periode} arsip={false} onBuka={onBuka} />
+  );
+}
+
+function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boolean; onBuka: (l: BukaLembar) => void }) {
   const { samar, rp } = useSamar();
   const d = useData();
   // Dihitung ulang hanya saat data atau tanggal berubah, bukan saat mode sembunyikan angka diganti.
   const r = useMemo(() => rekapPeriode(periode, d.data.transaksi, d.hariIni), [periode, d.data.transaksi, d.hariIni]);
+  const daftarArsip = useMemo(() => (arsip ? [] : arsipPeriode(d.data)), [arsip, d.data]);
   const [batas, setBatas] = useState(HARI_PER_MUAT);
+  const [semuaArsip, setSemuaArsip] = useState(false);
   const sisaTersembunyi = r.hari.length - batas;
   const akhir = akhirPeriode(periode);
-  const ubah = (id: string) => onBuka({ jenis: 'catat', ubahId: id });
+  // Periode yang sudah ditutup tidak bisa diubah (mesin hitung menolaknya), jadi barisnya hanya ditampilkan.
+  const ubah = arsip ? undefined : (id: string) => onBuka({ jenis: 'catat', ubahId: id });
+  const arsipTampil = semuaArsip ? daftarArsip : daftarArsip.slice(0, ARSIP_AWAL);
   const rincian = [
     { label: 'Dari uang harian', nilai: r.belanja.harian },
     { label: 'Dari amplop', nilai: r.belanja.amplop },
@@ -71,13 +105,14 @@ export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l
   return (
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12 lg:pt-10 lg:pb-16`}>
       <div className="lg:sticky lg:top-10">
-        <TautanKembali label="Hari ini" />
+        {arsip ? <TautanKembali ke="catatan" label="Periode ini" /> : <TautanKembali label="Hari ini" />}
         <div className="mt-2 flex items-start justify-between gap-3">
-          <h1 className={JUDUL_LAYAR}>Catatan periode ini</h1>
+          <h1 className={JUDUL_LAYAR}>{arsip ? 'Catatan periode lalu' : 'Catatan periode ini'}</h1>
           <TombolSamar className="-mt-2.5 -mr-3" />
         </div>
         <p className="mt-1 text-redup">
-          {formatTanggalPendek(periode.mulai)} sampai {formatTanggalPendek(akhir)}
+          {formatRentang(periode.mulai, akhir, d.hariIni)}
+          {arsip ? ', sudah ditutup' : ''}
         </p>
 
         <section className="mt-6" aria-labelledby="judul-total-belanja">
@@ -103,8 +138,45 @@ export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l
               ) : null}
             </dl>
           ) : null}
-          <p className={`mt-3 ${KETERANGAN}`}>Tekan satu belanja untuk mengubah atau menghapusnya.</p>
+          <p className={`mt-3 ${KETERANGAN}`}>
+            {arsip
+              ? 'Periode itu sudah ditutup. Catatannya tetap disimpan sebagai arsip dan hanya bisa dilihat.'
+              : 'Tekan satu belanja untuk mengubah atau menghapusnya.'}
+          </p>
         </section>
+
+        {daftarArsip.length > 0 ? (
+          <section className="mt-8" aria-labelledby="judul-arsip">
+            <h2 id="judul-arsip" className={JUDUL_BAGIAN}>
+              Periode sebelumnya
+            </h2>
+            <p className={`mt-1 ${KETERANGAN}`}>Catatan periode yang sudah ditutup tidak dihapus. Semuanya tersimpan di sini.</p>
+            <ul className="garis-nota kartu mt-2 rounded-2xl px-4">
+              {arsipTampil.map((a) => (
+                <li key={a.periode.id}>
+                  <a
+                    href={`#catatan/${a.periode.id}`}
+                    className="transisi-tekan -mx-2 flex min-h-14 items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-sorot"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{formatRentang(a.periode.mulai, akhirPeriode(a.periode), d.hariIni)}</span>
+                      <span className="block text-sm text-redup">{a.jumlahCatatan} catatan</span>
+                    </span>
+                    <span className="angka shrink-0 font-semibold">
+                      <span className="sr-only">Belanja </span>
+                      {rp(a.belanja)}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {!semuaArsip && daftarArsip.length > ARSIP_AWAL ? (
+              <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={() => setSemuaArsip(true)}>
+                Tampilkan semua ({daftarArsip.length} periode)
+              </button>
+            ) : null}
+          </section>
+        ) : null}
       </div>
 
       <section className="mt-10 lg:mt-0" aria-labelledby="judul-per-hari">
@@ -127,7 +199,7 @@ export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l
                   </p>
                 </div>
                 <p className="mt-0.5 text-sm text-redup">
-                  {h.tanggal === d.hariIni ? 'Hari ini' : `Hari ke-${h.hariKe}`}
+                  {!arsip && h.tanggal === d.hariIni ? 'Hari ini' : `Hari ke-${h.hariKe}`}
                   <span aria-hidden="true"> · </span>
                   <span className="sr-only">, </span>
                   <KeadaanHari j={h.jatah} rp={rp} />

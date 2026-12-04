@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
 import { akhirPeriode, apakahJam } from '@/lib/anggaran';
 import {
+  buatTeksBackup,
   eksporBackup,
   hapusSemuaData,
   imporBackup,
@@ -13,11 +14,13 @@ import {
 } from '@/lib/db';
 import { buatIcsTutupHari, NAMA_FILE_ICS } from '@/lib/pengingat/ics';
 import { umumkanPerubahan, useData } from '../data/penyedia-data';
+import { usePenyimpanan } from '../data/penyimpanan';
 import { useSamar } from '../data/samar';
 import { URL_DUKUNGAN } from '../dukungan';
 import { formatTanggal, hashUntuk } from '../format';
 import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, KOTAK_INFO, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Ilustrasi, type NamaIlustrasi } from '../komponen/ilustrasi';
+import { formatUkuran, hampirPenuh } from '../penyimpanan';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -94,6 +97,16 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
   const [sibukSamar, setSibukSamar] = useState(false);
   const [pesanSamar, setPesanSamar] = useState<Pesan>(null);
   const adaData = d.data.periode.length > 0;
+  const ruang = usePenyimpanan();
+  const isi = useMemo(
+    () => ({
+      periode: d.data.periode.length,
+      catatan: d.data.transaksi.filter((t) => !t.dihapusPada && (t.jenis === 'pengeluaran' || t.jenis === 'uang-masuk')).length,
+      // Ukuran file yang dibuat tombol Simpan file backup (UTF-8), supaya terlihat seberapa kecil datanya.
+      ukuranBackup: new Blob([buatTeksBackup(d.data, d.pengaturan, '')]).size,
+    }),
+    [d.data, d.pengaturan],
+  );
 
   async function gantiSamar(nilai: boolean) {
     setSibukSamar(true);
@@ -245,6 +258,48 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               </a>
             </Bagian>
           ) : null}
+
+          <Bagian id={`${id}-penyimpanan`} judul="Penyimpanan" ilustrasi="hp">
+            <p className={`mt-2 ${KETERANGAN}`}>
+              Semua catatan tersimpan di HP ini, termasuk periode yang sudah ditutup. Tidak ada catatan yang terhapus otomatis.
+            </p>
+            <dl className="garis-nota mt-2">
+              <div className="flex items-baseline justify-between gap-3 py-2.5">
+                <dt>Catatan tersimpan</dt>
+                <dd className="angka text-right font-semibold">
+                  {isi.periode} periode, {isi.catatan} catatan
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 py-2.5">
+                <dt>Ukuran file backup</dt>
+                <dd className="angka shrink-0 font-semibold">{formatUkuran(isi.ukuranBackup)}</dd>
+              </div>
+              {ruang ? (
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="min-w-0">
+                    Ruang browser terpakai
+                    <span className={`block ${KETERANGAN}`}>Termasuk file aplikasi untuk dipakai offline</span>
+                  </dt>
+                  <dd className="angka shrink-0 text-right font-semibold">
+                    {formatUkuran(ruang.dipakai)}
+                    <span className={`block font-normal ${KETERANGAN}`}>dari {formatUkuran(ruang.kuota)}</span>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {hampirPenuh(ruang) ? (
+              <p role="status" className={`mt-3 ${KOTAK_INFO}`}>
+                <strong>Memori HP hampir penuh.</strong> Catatan baru bisa gagal tersimpan dan browser bisa membersihkan data
+                aplikasi. Simpan file backup di bawah, lalu kosongkan memori HP, misalnya foto, video, atau aplikasi yang jarang
+                dipakai.
+              </p>
+            ) : null}
+            {d.periode ? (
+              <a href={hashUntuk('catatan')} className={`${TOMBOL_TEKS} mt-2 -ml-1`}>
+                Lihat catatan periode ini dan sebelumnya
+              </a>
+            ) : null}
+          </Bagian>
 
           <Bagian id={`${id}-backup`} judul="Backup catatan" ilustrasi="map">
             <p className={`mt-2 ${KETERANGAN}`}>
