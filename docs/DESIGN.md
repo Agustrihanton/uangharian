@@ -142,6 +142,7 @@ Satu kode untuk HP dan komputer. Batasnya `lg` (1024px): di bawah itu tampilan H
   - Amplop: tagihan di kiri, amplop di kanan, masing-masing di kartu dengan ilustrasi di judulnya. Celengan: saldo di kiri, riwayat di kanan. Atur: periode, penyimpanan, backup, dan pulihkan di kiri; sembunyikan angka, pengingat, dan hapus di kanan. Setiap topik Atur ada di kartunya sendiri dengan ilustrasi kecil, dan langkah pasang kalender dilipat.
   - Coretan (beta, BRIEF P25): daftar seperti Celengan, pengantar dan tombol Coretan baru di kiri, coretan tersimpan di kanan. Satu coretan dibuka tanpa menu seperti wizard: isian di kiri, total dan tombol WhatsApp serta Selesai di kartu kanan; di HP bilah total menempel di bawah supaya total selalu terlihat saat mengetik. Tiap barang dua baris: nama dengan tombol hapus, lalu harga dengan tombol kurang dan tambah jumlah (pil `catatan` 44px). Subtotal `jumlah × harga` muncul bila jumlah lebih dari 1. Label Beta berupa pil `catatan` dengan teks `redup`, tanpa warna baru.
 - **Lembar bawah** di komputer muncul sebagai kotak di tengah layar, bukan dari bawah.
+- **Popup versi baru** (BRIEF P29, `src/app/daftar-sw.tsx`): kartu `kartu` di atas layar dengan ilustrasi kado, judul, satu kalimat, tombol pil `aksen` "Muat ulang", dan tautan "Nanti". Di atas, bukan di bawah, supaya tidak menutupi menu bawah dan bilah "Coba gratis" di landing. Tidak memakai tirai dan tidak memindah fokus, karena pengguna bisa sedang mengetik nominal.
 
 ### Form periode bertahap (stepper)
 

@@ -11,6 +11,17 @@ Pegangan untuk membangun layar di atas fondasi ini. Aturan bisnis lengkap ada di
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | `vitest run --maxWorkers=2` |
 
+## Versi dan rilis
+
+Nomor versi ada di `version` pada `package.json` dan ditanam ke bundle lewat `env.VERSI_APLIKASI` di `next.config.ts` (`src/ui/versi.ts`, tampil di bawah layar Atur). Selama 0.x, minor naik untuk fitur baru dan patch untuk perbaikan. Langkah rilis:
+
+1. Naikkan versi tanpa membuat tag: `npm version minor --no-git-tag-version` (atau `patch`).
+2. Tulis perubahannya di `CHANGELOG.md` dengan bahasa pengguna.
+3. Commit `chore(rilis): x.y.z`, lalu buat tag `git tag -a vx.y.z -m "Uang Harian x.y.z"` dan push `main` beserta tagnya.
+4. Di GitHub, buat Release dari tag itu dengan isi bagian versi tersebut di `CHANGELOG.md`.
+
+Vercel membangun ulang dari `main`. Setiap build menghasilkan `sw.js` dengan nama cache baru, jadi aplikasi yang sedang terbuka menerima service worker baru (`skipWaiting` dan `clients.claim`) lalu menampilkan popup versi baru. Halaman tidak dimuat ulang otomatis karena pengguna bisa sedang mengetik; "Nanti" menutup popup dan versi baru dipakai saat aplikasi dibuka lagi.
+
 ## Struktur folder
 
 ```
@@ -18,7 +29,7 @@ src/
   app/                  Next.js App Router (static export)
     layout.tsx          <html lang="id">, metadata, manifest, registrasi service worker
     page.tsx            Merender <Aplikasi /> (client component)
-    daftar-sw.tsx       Mendaftarkan /sw.js hanya di production
+    daftar-sw.tsx       Mendaftarkan /sw.js hanya di production; popup "Versi baru sudah siap" saat service worker baru mengambil alih
     globals.css         Token warna/tipografi (lihat docs/DESIGN.md), fokus, reduced-motion
   ui/                   Lapisan tampilan (client): hanya memanggil lib, tidak menghitung uang
     aplikasi.tsx        Kerangka: layar berbasis hash, antrean tutup hari otomatis, lembar bawah

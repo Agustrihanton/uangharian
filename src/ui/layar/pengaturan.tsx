@@ -21,6 +21,7 @@ import { formatTanggal, hashUntuk } from '../format';
 import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, KOTAK_INFO, LABEL, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { Ilustrasi, type NamaIlustrasi } from '../komponen/ilustrasi';
 import { formatUkuran, hampirPenuh } from '../penyimpanan';
+import { VERSI_APLIKASI } from '../versi';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -449,6 +450,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               Kebijakan privasi
             </a>
           </nav>
+          <p className={`mt-2 ${KETERANGAN}`}>Uang Harian versi {VERSI_APLIKASI}</p>
         </div>
       </div>
     </main>

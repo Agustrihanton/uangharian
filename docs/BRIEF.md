@@ -38,6 +38,8 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 
 - P28 Arsip periode dan info penyimpanan (2026-12-05): pemilik minta catatan bulan lama tidak hilang dan bisa dilihat sebagai arsip, dan pengguna tahu bila penyimpanan HP hampir habis. Tutup periode memang tidak pernah menghapus catatan; periode lama hanya ditandai ditutup. Layar Catatan periode ini kini memuat daftar Periode sebelumnya (tiga terbaru, sisanya lewat tombol), dan satu periode lama dibuka di `#catatan/<id>` dengan rekap yang sama, hanya untuk dilihat. Layar Atur punya bagian Penyimpanan: jumlah periode dan catatan, ukuran file backup, dan ruang browser yang terpakai dari kuotanya (`navigator.storage.estimate()`, hanya dibaca di HP, tidak dikirim ke mana pun). Bila ruang terpakai 80% kuota atau sisanya di bawah 50 MB, Atur dan layar Hari ini mengajak simpan file backup lalu mengosongkan memori HP; pengingat di Hari ini bisa ditunda sampai besok.
 
+- P29 Versi dan popup versi baru (2026-12-05): rilis memakai nomor versi mulai 0.x, dimulai dari 0.1.0, dan dicatat di `CHANGELOG.md` serta tag git `vX.Y.Z`. Nomor versi tampil di bawah layar Atur. Saat versi baru siap, aplikasi menampilkan popup kartu di atas layar dengan tombol Muat ulang dan Nanti, menggantikan bilah tipis sebelumnya yang mudah terlewat. Popup tidak merebut fokus dan tidak memuat ulang sendiri.
+
 ## Masalah
 
 Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.
