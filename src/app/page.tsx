@@ -5,6 +5,7 @@ import { KoinTerbang } from '@/ui/komponen/koin-terbang';
 import { MaskotCelengan } from '@/ui/komponen/maskot';
 import { MeterSisa } from '@/ui/komponen/meter';
 import { URL_DUKUNGAN } from '@/ui/dukungan';
+import { SKRIP_ALIHKAN } from '@/ui/penanda-data';
 import { AjakanMelekat } from './_landing/ajakan-melekat';
 import { AlihkanTerpasang } from './_landing/alihkan-terpasang';
 import { CeritaSehari } from './_landing/cerita-sehari';
@@ -199,6 +200,8 @@ function IkonHati() {
 export default function HalamanUtama() {
   return (
     <div className="overflow-x-clip pb-16">
+      {/* Paling atas supaya pengguna yang sudah punya catatan pindah ke aplikasi sebelum landing tergambar. */}
+      <script dangerouslySetInnerHTML={{ __html: SKRIP_ALIHKAN }} />
       <AlihkanTerpasang />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: dataTerstruktur() }} />
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /** Tanggal berlaku kebijakan; ubah setiap kali isinya berubah. */
-const BERLAKU = '2 Desember 2026';
+const BERLAKU = '4 Desember 2026';
 
 function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
@@ -45,6 +45,10 @@ export default function HalamanPrivasi() {
         <p>
           Semua yang Anda isi di aplikasi disimpan di penyimpanan browser (IndexedDB) di HP Anda sendiri. Data itu tidak
           dikirim ke server kami atau pihak lain. Tidak ada akun, login, atau sambungan ke rekening bank.
+        </p>
+        <p>
+          Aplikasi juga menyimpan satu tanda di penyimpanan browser (localStorage) bahwa HP ini sudah punya catatan, supaya
+          halaman depan langsung membuka aplikasi. Tanda itu tidak berisi catatan apa pun dan tidak dikirim ke mana pun.
         </p>
         <p>
           Karena data hanya ada di HP Anda, kami tidak bisa memulihkannya bila HP hilang, rusak, data browser dihapus,
@@ -108,6 +112,10 @@ export default function HalamanPrivasi() {
         <p>
           Anda bisa menghapus semua catatan kapan saja lewat menu Atur, lalu Hapus semua data. Menghapus data situs dari
           pengaturan browser juga menghapus semua catatan.
+        </p>
+        <p>
+          Coretan disimpan terpisah dari catatan belanja dan tidak ikut terhapus lewat Hapus semua data. Hapus coretan satu
+          per satu dari menu Coretan, atau hapus data situs dari pengaturan browser.
         </p>
       </Bagian>
 

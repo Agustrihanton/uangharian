@@ -8,6 +8,7 @@ import { NavUtama } from './komponen/nav-utama';
 import { LayarAmplop } from './layar/amplop';
 import { LayarBeranda, type BukaLembar } from './layar/beranda';
 import { LayarCelengan } from './layar/celengan';
+import { LayarCoretan } from './layar/coretan';
 import { LayarGalat, LayarKosong, LayarMemuat } from './layar/keadaan';
 import { LayarPengaturan } from './layar/pengaturan';
 import { LayarPeriodeBaru } from './layar/periode-baru';
@@ -19,7 +20,8 @@ import { LembarTransfer } from './lembar/transfer';
 import { LembarTutupHari } from './lembar/tutup-hari';
 import { LembarUangMasuk } from './lembar/uang-masuk';
 import { perluAjakanDukungan } from './dukungan';
-import { gantiLayar, useLayar } from './navigasi';
+import { gantiLayar, useBagianHash, useLayar } from './navigasi';
+import { tandaiAdaData } from './penanda-data';
 
 // Satu route `/` dengan layar berbasis hash (lihat navigasi.ts): offline cukup satu index.html.
 
@@ -27,6 +29,7 @@ const JUDUL_HALAMAN: Record<Layar, string> = {
   'hari-ini': 'Hari ini',
   amplop: 'Tagihan dan amplop',
   celengan: 'Celengan',
+  coretan: 'Coretan',
   atur: 'Atur',
   'periode-baru': 'Atur uang sampai gajian',
   'ubah-periode': 'Ubah periode',
@@ -72,6 +75,7 @@ export function Aplikasi() {
 function Isi() {
   const d = useData();
   const layar = useLayar();
+  const bagianHash = useBagianHash();
   const [lembar, setLembar] = useState<BukaLembar | null>(null);
   const [ajakDukung, setAjakDukung] = useState(false);
   const [tundaPada, setTundaPada] = useState<string | null>(bacaTunda);
@@ -95,6 +99,12 @@ function Isi() {
     judul.tabIndex = -1;
     judul.focus({ preventScroll: true });
   }, [hash]);
+
+  // Landing page langsung membuka aplikasi selama HP ini punya catatan (BRIEF P26); hapus semua data mencabutnya.
+  const adaData = d.data.periode.length > 0;
+  useEffect(() => {
+    tandaiAdaData(adaData);
+  }, [adaData]);
 
   // Wizard yang sudah selesai tidak boleh terbuka lagi lewat tombol kembali.
   useEffect(() => {
@@ -143,6 +153,8 @@ function Isi() {
         <LayarPeriodeBaru />
       ) : layar === 'atur' ? (
         <LayarPengaturan adaPeriode={false} />
+      ) : layar === 'coretan' ? (
+        <LayarCoretan adaMenu={false} />
       ) : (
         <LayarKosong />
       );
@@ -153,6 +165,9 @@ function Isi() {
         break;
       case 'celengan':
         isi = <LayarCelengan onTransfer={() => setLembar({ jenis: 'transfer' })} />;
+        break;
+      case 'coretan':
+        isi = <LayarCoretan adaMenu />;
         break;
       case 'atur':
         isi = <LayarPengaturan adaPeriode />;
@@ -168,8 +183,12 @@ function Isi() {
     }
   }
 
-  // Wizard (ubah dan tutup periode) tampil tanpa menu supaya fokus pada isian.
-  const adaMenu = periode !== null && layar !== 'tutup-periode' && layar !== 'ubah-periode';
+  // Wizard (ubah dan tutup periode) dan coretan yang sedang dibuka tampil tanpa menu supaya fokus pada isian.
+  const adaMenu =
+    periode !== null &&
+    layar !== 'tutup-periode' &&
+    layar !== 'ubah-periode' &&
+    !(layar === 'coretan' && bagianHash !== null);
 
   return (
     <>

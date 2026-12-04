@@ -72,9 +72,26 @@ export function bulanDepan(t: Tanggal): Tanggal {
   return `${tahunBaru}-${String(bulanBaru).padStart(2, '0')}-${String(hariBaru).padStart(2, '0')}`;
 }
 
-export type Layar = 'hari-ini' | 'amplop' | 'celengan' | 'atur' | 'periode-baru' | 'ubah-periode' | 'tutup-periode';
+export type Layar =
+  | 'hari-ini'
+  | 'amplop'
+  | 'celengan'
+  | 'coretan'
+  | 'atur'
+  | 'periode-baru'
+  | 'ubah-periode'
+  | 'tutup-periode';
 
-const SEMUA_LAYAR: readonly Layar[] = ['hari-ini', 'amplop', 'celengan', 'atur', 'periode-baru', 'ubah-periode', 'tutup-periode'];
+const SEMUA_LAYAR: readonly Layar[] = [
+  'hari-ini',
+  'amplop',
+  'celengan',
+  'coretan',
+  'atur',
+  'periode-baru',
+  'ubah-periode',
+  'tutup-periode',
+];
 
 /** `#celengan` menjadi `celengan`; hash kosong atau tidak dikenal menjadi `hari-ini`. `#ubah-periode/cek` menjadi `ubah-periode`. */
 export function layarDariHash(hash: string): Layar {

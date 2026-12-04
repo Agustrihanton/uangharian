@@ -3,7 +3,7 @@ import { hashUntuk, type Layar } from '../format';
 import { MaskotCelengan } from './maskot';
 
 /** Ikon garis sederhana 24x24 untuk menu. Ilustrasi berwarna sengaja tidak dipakai di sini supaya menu tetap rapi. */
-const IKON: Record<'hari-ini' | 'amplop' | 'celengan' | 'atur', ReactNode> = {
+const IKON: Record<'hari-ini' | 'amplop' | 'celengan' | 'coretan' | 'atur', ReactNode> = {
   'hari-ini': (
     <>
       <circle cx="12" cy="12" r="4.2" />
@@ -23,6 +23,12 @@ const IKON: Record<'hari-ini' | 'amplop' | 'celengan' | 'atur', ReactNode> = {
       <circle cx="15.6" cy="10.6" r="0.6" fill="currentColor" />
     </>
   ),
+  coretan: (
+    <>
+      <path d="M4.5 19.5h4.2L19 9.2a2.3 2.3 0 0 0-3.2-3.2L5.5 16.3z" />
+      <path d="M14.3 7.5l3.2 3.2M13 19.5h6.5" />
+    </>
+  ),
   atur: (
     <>
       <path d="M4 7.5h9M17.5 7.5H20M4 16.5h3M11.5 16.5H20" />
@@ -36,11 +42,12 @@ const TUJUAN: { layar: keyof typeof IKON; label: string }[] = [
   { layar: 'hari-ini', label: 'Hari ini' },
   { layar: 'amplop', label: 'Amplop' },
   { layar: 'celengan', label: 'Celengan' },
+  { layar: 'coretan', label: 'Coretan' },
   { layar: 'atur', label: 'Atur' },
 ];
 
 /**
- * Empat tujuan nyata, ikon dengan label teks. Yang aktif diberi pil `sorot` dan ikon `aksen`. Di HP
+ * Lima tujuan nyata, ikon dengan label teks. Yang aktif diberi pil `sorot` dan ikon `aksen`. Di HP
  * menempel di bawah (jangkauan jempol); di layar komputer (lg) menjadi kolom kiri dengan nama aplikasi,
  * dan isi layar bergeser `lg:pl-64`.
  */
@@ -54,7 +61,7 @@ export function NavUtama({ aktif }: { aktif: Layar }) {
         <MaskotCelengan className="w-12 shrink-0" />
         <span className="font-judul text-[1.375rem] leading-tight font-bold">Uang Harian</span>
       </div>
-      <ul className="mx-auto grid max-w-[30rem] grid-cols-4 lg:mx-0 lg:mt-10 lg:max-w-none lg:grid-cols-1 lg:gap-1">
+      <ul className="mx-auto grid max-w-[30rem] grid-cols-5 lg:mx-0 lg:mt-10 lg:max-w-none lg:grid-cols-1 lg:gap-1">
         {TUJUAN.map((t) => {
           const sekarang = t.layar === aktif;
           return (
