@@ -47,6 +47,10 @@ export default function HalamanPrivasi() {
           dikirim ke server kami atau pihak lain. Tidak ada akun, login, atau sambungan ke rekening bank.
         </p>
         <p>
+          Aplikasi juga menyimpan satu tanda di penyimpanan browser (localStorage) bahwa HP ini sudah punya catatan, supaya
+          halaman depan langsung membuka aplikasi. Tanda itu tidak berisi catatan apa pun dan tidak dikirim ke mana pun.
+        </p>
+        <p>
           Karena data hanya ada di HP Anda, kami tidak bisa memulihkannya bila HP hilang, rusak, data browser dihapus,
           atau aplikasi dihapus dari HP. Simpan file backup secara berkala lewat menu Atur.
         </p>

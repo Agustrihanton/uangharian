@@ -32,6 +32,7 @@ src/
     keypad-nilai.ts     Logika keypad angka
     label.ts            Nama pos dan riwayat celengan untuk ditampilkan
     pratinjau.ts        Pratinjau alokasi + jatah lewat buatPeriode/tutupPeriode/ubahPeriode dengan meta sementara
+    penanda-data.ts     Tanda ada-catatan di localStorage dan skrip sebaris landing yang mengalihkan ke /app/ (BRIEF P26)
   lib/
     anggaran/           Mesin hitung: fungsi murni, tanpa DOM/IndexedDB/Date.now
       tipe.ts           Tipe data (Periode, Transaksi, DataAnggaran, Meta)
@@ -72,6 +73,8 @@ ui   ->  lib/db  ->  lib/coretan  ->  lib/anggaran (hanya helper nominal dan tan
 ### Navigasi
 
 Landing page publik ada di `/` (`src/app/page.tsx`, statis; komponen kliennya di `src/app/_landing/`). Hitungan simulasi sebulan di landing (`src/app/_landing/simulasi-bulan.ts`) murni tanpa DOM dan diuji terhadap mesin hitung asli di `tests/ui/simulasi-bulan.test.ts`, supaya angkanya tidak menyimpang dari aplikasi. Aplikasinya satu route `/app/` (satu `app/index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#coretan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Satu coretan dibuka di `#coretan/<id>` (tanpa menu, seperti wizard), jadi tombol kembali HP menutupnya dan kembali ke daftar. Tombol kembali Android berpindah antar hash. Langkah wizard (periode baru, ubah periode, tutup periode) ikut tercatat sebagai `#layar/langkah` lewat `src/ui/navigasi.ts` (`uang`, `tagihan`, `amplop`, `nabung`, `cek`, dan `sisa` di depan untuk tutup periode), jadi tombol kembali mundur satu langkah tanpa membuang isian. Setiap entri riwayat menyimpan langkah-langkah di belakangnya, supaya stepper bisa melompat mundur lewat riwayat. Langkah di hash yang isian sebelumnya belum lengkap (misalnya setelah halaman dimuat ulang) dikembalikan ke langkah pertama yang belum lengkap; setelah disimpan, hash diganti (bukan ditambah) ke `#hari-ini`. Tab atau jendela lain yang terbuka dimuat ulang lewat `BroadcastChannel` setiap kali data disimpan, dipulihkan, atau dihapus. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
+
+Landing page mengalihkan ke `/app/` sebelum tergambar bila aplikasi terpasang atau localStorage `uang-harian-ada-data` bernilai `1` (`SKRIP_ALIHKAN` di `src/ui/penanda-data.ts`, dipasang oleh `src/ui/aplikasi.tsx` selama ada periode). Pengguna yang belum punya tanda dicek sekali lewat `indexedDB.databases()` dan `semuaPeriode()` (`src/app/_landing/alihkan-terpasang.tsx`), tanpa membuat database baru. Halaman yang dibuka dari tautan di situs sendiri (referrer satu origin) tidak dialihkan.
 
 Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam HP (lihat `src/ui/data/waktu.ts`) untuk mencoba hari kedua, jam pengingat tutup hari (bawaan 21.00), atau hari gajian.
 

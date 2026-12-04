@@ -21,6 +21,7 @@ import { LembarTutupHari } from './lembar/tutup-hari';
 import { LembarUangMasuk } from './lembar/uang-masuk';
 import { perluAjakanDukungan } from './dukungan';
 import { gantiLayar, useBagianHash, useLayar } from './navigasi';
+import { tandaiAdaData } from './penanda-data';
 
 // Satu route `/` dengan layar berbasis hash (lihat navigasi.ts): offline cukup satu index.html.
 
@@ -98,6 +99,12 @@ function Isi() {
     judul.tabIndex = -1;
     judul.focus({ preventScroll: true });
   }, [hash]);
+
+  // Landing page langsung membuka aplikasi selama HP ini punya catatan (BRIEF P26); hapus semua data mencabutnya.
+  const adaData = d.data.periode.length > 0;
+  useEffect(() => {
+    tandaiAdaData(adaData);
+  }, [adaData]);
 
   // Wizard yang sudah selesai tidak boleh terbuka lagi lewat tombol kembali.
   useEffect(() => {
