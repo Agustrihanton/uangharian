@@ -12,14 +12,15 @@ import {
   transaksiPeriode,
   tutupHariTerakhir,
   type JatahHari,
+  type CatatanRekap,
   type Periode,
-  type Transaksi,
 } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { formatTanggal, hashUntuk, teksSisaHari } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { Banner } from '../komponen/banner';
+import { DaftarCatatan } from '../komponen/daftar-catatan';
 import { Ilustrasi } from '../komponen/ilustrasi';
 import { IkonSisih, KotakStatus } from '../komponen/kotak-status';
 import { MaskotCelengan } from '../komponen/maskot';
@@ -27,7 +28,6 @@ import { MeterSisa } from '../komponen/meter';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../komponen/gaya';
 import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
-import { jamDari, labelPos } from '../label';
 
 export type BukaLembar =
   | { jenis: 'catat'; ubahId?: string; tanggal?: string }
@@ -117,8 +117,10 @@ export function LayarBeranda({
   const ingatBackup = !tundaBackup && perluPengingatBackup(d.pengaturan.backupTerakhir, d.pengaturan.mulaiPakai, d.hariIni);
 
   const riwayat = transaksiPeriode(d.data.transaksi, periode.id)
-    .filter((t): t is Extract<Transaksi, { jenis: 'pengeluaran' | 'uang-masuk' }> => t.tanggal === d.hariIni && (t.jenis === 'pengeluaran' || t.jenis === 'uang-masuk'))
+    .filter((t): t is CatatanRekap => t.tanggal === d.hariIni && (t.jenis === 'pengeluaran' || t.jenis === 'uang-masuk'))
     .sort((a, b) => (a.dibuatPada < b.dibuatPada ? 1 : -1));
+  // Catatan hari-hari sebelumnya tidak hilang: semuanya ada di layar Catatan periode ini.
+  const adaHariLalu = d.hariIni > periode.mulai;
 
   const j = r.jatahHariIni;
   // Sesudah hari ditutup tidak ada sisa jatah yang bisa dibelanjakan: yang tidak dicelengin sudah jadi
@@ -224,6 +226,9 @@ export function LayarBeranda({
           <a href={hashUntuk('tutup-periode')} className={`${TOMBOL_UTAMA} mt-6`}>
             Tutup periode dan mulai baru
           </a>
+          <a href={hashUntuk('catatan')} className={`${TOMBOL_TEKS} mt-3 -ml-1`}>
+            Lihat catatan periode ini
+          </a>
         </section>
       ) : j ? (
         // Di komputer: jatah dan tombol di kartu kiri, catatan dan ringkasan di kanan.
@@ -321,39 +326,7 @@ export function LayarBeranda({
                   <p className="text-redup">Belum ada catatan hari ini.</p>
                 </div>
               ) : (
-                <ul className="garis-nota mt-2">
-                  {riwayat.map((t) =>
-                    t.jenis === 'pengeluaran' ? (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          onClick={() => onBuka({ jenis: 'catat', ubahId: t.id })}
-                          className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-sorot"
-                          aria-label={`Ubah catatan ${t.catatan ?? labelPos(periode, t.pos)} ${rp(t.nominal)}`}
-                        >
-                          <span className="min-w-0">
-                            <span className="block break-words">{t.catatan ?? labelPos(periode, t.pos)}</span>
-                            <span className="block text-sm text-redup">
-                              {jamDari(t.dibuatPada)}
-                              {t.catatan ? `, ${labelPos(periode, t.pos)}` : ''}
-                            </span>
-                          </span>
-                          <span className="angka shrink-0 font-semibold">{rp(t.nominal)}</span>
-                        </button>
-                      </li>
-                    ) : (
-                      <li key={t.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
-                        <span className="min-w-0">
-                          <span className="block break-words">{t.catatan ?? 'Uang masuk'}</span>
-                          <span className="block text-sm text-redup">
-                            {jamDari(t.dibuatPada)}, {t.tujuan === 'harian' ? 'ke uang harian' : 'ke celengan'}
-                          </span>
-                        </span>
-                        <span className="angka shrink-0 font-semibold">+{rp(t.nominal)}</span>
-                      </li>
-                    ),
-                  )}
-                </ul>
+                <DaftarCatatan periode={periode} catatan={riwayat} onUbah={(id) => onBuka({ jenis: 'catat', ubahId: id })} />
               )}
               {riwayat.some((t) => t.jenis === 'pengeluaran') ? (
                 <a
@@ -367,6 +340,11 @@ export function LayarBeranda({
                     <path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" />
                   </svg>
                   Kirim catatan hari ini ke WhatsApp
+                </a>
+              ) : null}
+              {adaHariLalu ? (
+                <a href={hashUntuk('catatan')} className={`${TOMBOL_TEKS} mt-2 -ml-1`}>
+                  Lihat catatan hari-hari sebelumnya
                 </a>
               ) : null}
             </section>

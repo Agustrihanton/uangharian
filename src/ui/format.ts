@@ -74,6 +74,7 @@ export function bulanDepan(t: Tanggal): Tanggal {
 
 export type Layar =
   | 'hari-ini'
+  | 'catatan'
   | 'amplop'
   | 'celengan'
   | 'coretan'
@@ -84,6 +85,7 @@ export type Layar =
 
 const SEMUA_LAYAR: readonly Layar[] = [
   'hari-ini',
+  'catatan',
   'amplop',
   'celengan',
   'coretan',

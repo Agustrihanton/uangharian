@@ -23,10 +23,10 @@ src/
   ui/                   Lapisan tampilan (client): hanya memanggil lib, tidak menghitung uang
     aplikasi.tsx        Kerangka: layar berbasis hash, antrean tutup hari otomatis, lembar bawah
     data/               PenyediaData (context data + simpan + muat ulang), waktu (hariIni/jam, buatId, meta), coretan (daftar coretan + simpan otomatis)
-    layar/              Beranda, amplop, celengan, pengaturan, form periode (per langkah), ubah periode, tutup periode, coretan (daftar + isian, beta), keadaan (memuat/galat/kosong)
+    layar/              Beranda, catatan periode ini (rekap per hari), amplop, celengan, pengaturan, form periode (per langkah), ubah periode, tutup periode, coretan (daftar + isian, beta), keadaan (memuat/galat/kosong)
     lembar/             Lembar bawah: catat, uang masuk, tutup hari, transfer, terima kasih + traktir cendol
     dukungan.ts         URL Trakteer dan kapan pesan traktir cendol muncul (BRIEF P23)
-    komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, menu utama, batang sisa, stepper, kerangka wizard
+    komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, menu utama, batang sisa, stepper, kerangka wizard, daftar catatan satu hari
     format.ts           Teks tanggal Indonesia, sisa hari, hari berlaku, peta hash ke layar
     isi-periode.ts      Isian form periode ke InputPeriode, dan galat per langkah wizard (langkah mana yang boleh dibuka)
     keypad-nilai.ts     Logika keypad angka
@@ -43,6 +43,7 @@ src/
       saldo.ts          Fold transaksi menjadi saldo pos harian dan amplop
       jatah.ts          Jatah hari ini
       ringkasan.ts      Data layar beranda per periode
+      rekap.ts          Rekap catatan per hari satu periode (layar Catatan periode ini)
       transaksi.ts      Catat/ubah/hapus pengeluaran, uang masuk tambahan
       tutup-hari.ts     Tutup hari, daftar hari belum ditutup
       celengan.ts       Saldo celengan, transfer ke bank, pengingat transfer
@@ -72,7 +73,7 @@ ui   ->  lib/db  ->  lib/coretan  ->  lib/anggaran (hanya helper nominal dan tan
 
 ### Navigasi
 
-Landing page publik ada di `/` (`src/app/page.tsx`, statis; komponen kliennya di `src/app/_landing/`). Hitungan simulasi sebulan di landing (`src/app/_landing/simulasi-bulan.ts`) murni tanpa DOM dan diuji terhadap mesin hitung asli di `tests/ui/simulasi-bulan.test.ts`, supaya angkanya tidak menyimpang dari aplikasi. Aplikasinya satu route `/app/` (satu `app/index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#coretan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Satu coretan dibuka di `#coretan/<id>` (tanpa menu, seperti wizard), jadi tombol kembali HP menutupnya dan kembali ke daftar. Tombol kembali Android berpindah antar hash. Langkah wizard (periode baru, ubah periode, tutup periode) ikut tercatat sebagai `#layar/langkah` lewat `src/ui/navigasi.ts` (`uang`, `tagihan`, `amplop`, `nabung`, `cek`, dan `sisa` di depan untuk tutup periode), jadi tombol kembali mundur satu langkah tanpa membuang isian. Setiap entri riwayat menyimpan langkah-langkah di belakangnya, supaya stepper bisa melompat mundur lewat riwayat. Langkah di hash yang isian sebelumnya belum lengkap (misalnya setelah halaman dimuat ulang) dikembalikan ke langkah pertama yang belum lengkap; setelah disimpan, hash diganti (bukan ditambah) ke `#hari-ini`. Tab atau jendela lain yang terbuka dimuat ulang lewat `BroadcastChannel` setiap kali data disimpan, dipulihkan, atau dihapus. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
+Landing page publik ada di `/` (`src/app/page.tsx`, statis; komponen kliennya di `src/app/_landing/`). Hitungan simulasi sebulan di landing (`src/app/_landing/simulasi-bulan.ts`) murni tanpa DOM dan diuji terhadap mesin hitung asli di `tests/ui/simulasi-bulan.test.ts`, supaya angkanya tidak menyimpang dari aplikasi. Aplikasinya satu route `/app/` (satu `app/index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#catatan`, `#amplop`, `#celengan`, `#coretan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Satu coretan dibuka di `#coretan/<id>` (tanpa menu, seperti wizard), jadi tombol kembali HP menutupnya dan kembali ke daftar. Tombol kembali Android berpindah antar hash. Langkah wizard (periode baru, ubah periode, tutup periode) ikut tercatat sebagai `#layar/langkah` lewat `src/ui/navigasi.ts` (`uang`, `tagihan`, `amplop`, `nabung`, `cek`, dan `sisa` di depan untuk tutup periode), jadi tombol kembali mundur satu langkah tanpa membuang isian. Setiap entri riwayat menyimpan langkah-langkah di belakangnya, supaya stepper bisa melompat mundur lewat riwayat. Langkah di hash yang isian sebelumnya belum lengkap (misalnya setelah halaman dimuat ulang) dikembalikan ke langkah pertama yang belum lengkap; setelah disimpan, hash diganti (bukan ditambah) ke `#hari-ini`. Tab atau jendela lain yang terbuka dimuat ulang lewat `BroadcastChannel` setiap kali data disimpan, dipulihkan, atau dihapus. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
 
 Landing page mengalihkan ke `/app/` sebelum tergambar bila aplikasi terpasang atau localStorage `uang-harian-ada-data` bernilai `1` (`SKRIP_ALIHKAN` di `src/ui/penanda-data.ts`, dipasang oleh `src/ui/aplikasi.tsx` selama ada periode). Pengguna yang belum punya tanda dicek sekali lewat `indexedDB.databases()` dan `semuaPeriode()` (`src/app/_landing/alihkan-terpasang.tsx`), tanpa membuat database baru. Halaman yang dibuka dari tautan di situs sendiri (referrer satu origin) tidak dialihkan.
 
