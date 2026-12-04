@@ -13,6 +13,7 @@ export {
 } from './repo-anggaran';
 export { PENGATURAN_BAWAAN, ambilPengaturan, ubahPengaturan, type Pengaturan } from './repo-pengaturan';
 export { siapkanPenyimpanan } from './persist';
+export { NAMA_DB_CORETAN, hapusCoretan, semuaCoretan, simpanCoretan, tutupDbCoretan } from './coretan';
 export {
   APP_BACKUP,
   VERSI_SKEMA,

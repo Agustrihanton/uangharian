@@ -26,6 +26,15 @@ export function useLayar(): Layar {
   );
 }
 
+/** Bagian hash sesudah garis miring (`#coretan/abc` menjadi `abc`), atau `null` bila tidak ada. */
+export function useBagianHash(): string | null {
+  return useSyncExternalStore(
+    langgan,
+    () => langkahDariHash(window.location.hash),
+    () => null,
+  );
+}
+
 /** Ganti layar tanpa menambah riwayat, misalnya setelah wizard selesai disimpan. */
 export function gantiLayar(layar: Layar): void {
   window.history.replaceState(null, '', hashUntuk(layar));

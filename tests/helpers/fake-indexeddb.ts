@@ -58,6 +58,14 @@ class FakeObjectStore {
     return this.tx.minta(() => this.urut());
   }
 
+  delete(kunci: string) {
+    this.tx.pastikanBisaTulis();
+    return this.tx.minta(() => {
+      this.data.delete(kunci);
+      return undefined;
+    });
+  }
+
   clear() {
     this.tx.pastikanBisaTulis();
     return this.tx.minta(() => {

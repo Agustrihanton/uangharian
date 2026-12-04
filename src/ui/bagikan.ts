@@ -8,6 +8,7 @@ import {
   type Tanggal,
   type Transaksi,
 } from '@/lib/anggaran';
+import { barisTerhitung, hitungCoretan, subtotalBaris, type Coretan } from '@/lib/coretan';
 import { formatTanggal } from './format';
 import { labelPos } from './label';
 
@@ -58,4 +59,26 @@ export function teksRingkasanHari(periode: Periode, transaksi: readonly Transaks
 /** Tautan wa.me: WhatsApp terbuka dengan teks terisi, pengguna memilih kontak dan menekan kirim sendiri. */
 export function tautanWhatsApp(teks: string): string {
   return `https://wa.me/?text=${encodeURIComponent(teks)}`;
+}
+
+/**
+ * Teks coretan (BRIEF P25): judul, tanggal, rincian barang yang harganya sudah diisi, dan total.
+ * Baris tanpa harga tidak ikut, supaya total sama dengan jumlah rinciannya.
+ */
+export function teksCoretan(c: Coretan, hariIni: Tanggal): string {
+  const h = hitungCoretan(c);
+  const baris: string[] = [`*${c.judul.trim() || 'Coretan belanja'}*`, formatTanggal(c.tanggal, hariIni), ''];
+  const terhitung = barisTerhitung(c);
+  if (terhitung.length === 0) {
+    baris.push('Belum ada rincian.');
+  } else {
+    for (const b of terhitung) {
+      const nama = b.nama.trim() || 'Tanpa nama';
+      const kali = b.jumlah > 1 && b.harga !== null ? ` (${b.jumlah} × ${formatRupiah(b.harga)})` : '';
+      baris.push(`• ${nama}${kali}: ${formatRupiah(subtotalBaris(b))}`);
+    }
+    baris.push(`*Total: ${formatRupiah(h.total)}*`);
+  }
+  baris.push('', 'Dihitung di Uang Harian', ALAMAT_APLIKASI);
+  return baris.join('\n');
 }

@@ -22,8 +22,8 @@ src/
     globals.css         Token warna/tipografi (lihat docs/DESIGN.md), fokus, reduced-motion
   ui/                   Lapisan tampilan (client): hanya memanggil lib, tidak menghitung uang
     aplikasi.tsx        Kerangka: layar berbasis hash, antrean tutup hari otomatis, lembar bawah
-    data/               PenyediaData (context data + simpan + muat ulang), waktu (hariIni/jam, buatId, meta)
-    layar/              Beranda, amplop, celengan, pengaturan, form periode (per langkah), ubah periode, tutup periode, keadaan (memuat/galat/kosong)
+    data/               PenyediaData (context data + simpan + muat ulang), waktu (hariIni/jam, buatId, meta), coretan (daftar coretan + simpan otomatis)
+    layar/              Beranda, amplop, celengan, pengaturan, form periode (per langkah), ubah periode, tutup periode, coretan (daftar + isian, beta), keadaan (memuat/galat/kosong)
     lembar/             Lembar bawah: catat, uang masuk, tutup hari, transfer, terima kasih + traktir cendol
     dukungan.ts         URL Trakteer dan kapan pesan traktir cendol muncul (BRIEF P23)
     komponen/           Lembar (<dialog>), keypad, angka rupiah, input rupiah, chip pilihan, banner, menu utama, batang sisa, stepper, kerangka wizard
@@ -49,7 +49,8 @@ src/
       pengingat.ts      Pengingat backup 14 hari
       validasi.ts       Helper internal (tidak diekspor dari index)
       index.ts          Satu-satunya pintu impor: `@/lib/anggaran`
-    db/                 IndexedDB: koneksi, repository, persist, backup
+    coretan/            Coretan (BRIEF P25): model, hitungan subtotal dan total, validasi record. Murni, terpisah dari anggaran
+    db/                 IndexedDB: koneksi, repository, persist, backup, coretan (database sendiri)
       index.ts          Pintu impor: `@/lib/db`
     pengingat/
       ics.ts            Generator file .ics pengingat tutup hari
@@ -65,11 +66,12 @@ app  ->  ui
 ui   ->  lib/db  ->  lib/anggaran
 ui   ->  lib/anggaran
 ui   ->  lib/pengingat  ->  lib/anggaran
+ui   ->  lib/db  ->  lib/coretan  ->  lib/anggaran (hanya helper nominal dan tanggal)
 ```
 
 ### Navigasi
 
-Landing page publik ada di `/` (`src/app/page.tsx`, statis; komponen kliennya di `src/app/_landing/`). Hitungan simulasi sebulan di landing (`src/app/_landing/simulasi-bulan.ts`) murni tanpa DOM dan diuji terhadap mesin hitung asli di `tests/ui/simulasi-bulan.test.ts`, supaya angkanya tidak menyimpang dari aplikasi. Aplikasinya satu route `/app/` (satu `app/index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Tombol kembali Android berpindah antar hash. Langkah wizard (periode baru, ubah periode, tutup periode) ikut tercatat sebagai `#layar/langkah` lewat `src/ui/navigasi.ts` (`uang`, `tagihan`, `amplop`, `nabung`, `cek`, dan `sisa` di depan untuk tutup periode), jadi tombol kembali mundur satu langkah tanpa membuang isian. Setiap entri riwayat menyimpan langkah-langkah di belakangnya, supaya stepper bisa melompat mundur lewat riwayat. Langkah di hash yang isian sebelumnya belum lengkap (misalnya setelah halaman dimuat ulang) dikembalikan ke langkah pertama yang belum lengkap; setelah disimpan, hash diganti (bukan ditambah) ke `#hari-ini`. Tab atau jendela lain yang terbuka dimuat ulang lewat `BroadcastChannel` setiap kali data disimpan, dipulihkan, atau dihapus. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
+Landing page publik ada di `/` (`src/app/page.tsx`, statis; komponen kliennya di `src/app/_landing/`). Hitungan simulasi sebulan di landing (`src/app/_landing/simulasi-bulan.ts`) murni tanpa DOM dan diuji terhadap mesin hitung asli di `tests/ui/simulasi-bulan.test.ts`, supaya angkanya tidak menyimpang dari aplikasi. Aplikasinya satu route `/app/` (satu `app/index.html` yang pasti ada di cache service worker). Layar dipilih dari hash: `#hari-ini`, `#amplop`, `#celengan`, `#coretan`, `#atur`, `#periode-baru`, `#ubah-periode`, `#tutup-periode`. Satu coretan dibuka di `#coretan/<id>` (tanpa menu, seperti wizard), jadi tombol kembali HP menutupnya dan kembali ke daftar. Tombol kembali Android berpindah antar hash. Langkah wizard (periode baru, ubah periode, tutup periode) ikut tercatat sebagai `#layar/langkah` lewat `src/ui/navigasi.ts` (`uang`, `tagihan`, `amplop`, `nabung`, `cek`, dan `sisa` di depan untuk tutup periode), jadi tombol kembali mundur satu langkah tanpa membuang isian. Setiap entri riwayat menyimpan langkah-langkah di belakangnya, supaya stepper bisa melompat mundur lewat riwayat. Langkah di hash yang isian sebelumnya belum lengkap (misalnya setelah halaman dimuat ulang) dikembalikan ke langkah pertama yang belum lengkap; setelah disimpan, hash diganti (bukan ditambah) ke `#hari-ini`. Tab atau jendela lain yang terbuka dimuat ulang lewat `BroadcastChannel` setiap kali data disimpan, dipulihkan, atau dihapus. Catat, uang masuk, tutup hari, dan transfer adalah `<dialog>` di atas layar yang sedang terbuka.
 
 Hanya di `npm run dev`: `?tanggal=YYYY-MM-DD&jam=HH:MM` di URL menggantikan jam HP (lihat `src/ui/data/waktu.ts`) untuk mencoba hari kedua, jam pengingat tutup hari (bawaan 21.00), atau hari gajian.
 
@@ -164,6 +166,27 @@ interface Pengaturan {
   sudahAjakDukungan: boolean;    // bawaan false; pesan traktir cendol sesudah tutup hari ke-3 sudah tampil (BRIEF P23), tidak ikut file backup
 }
 ```
+
+### IndexedDB coretan (`jatah-harian-coretan`, versi 1)
+
+Coretan (BRIEF P25) memakai database sendiri dengan koneksi sendiri (`src/lib/db/coretan.ts`), supaya database utama tidak perlu dinaikkan versinya dan gangguan di salah satu database tidak menahan yang lain. Coretan tidak ikut file backup dan tidak terhapus lewat `hapusSemuaData`.
+
+| Store | keyPath | Index | Isi |
+|---|---|---|---|
+| `coretan` | `id` | - | `Coretan` |
+
+```ts
+interface Coretan {
+  id: string;
+  judul: string;                 // boleh kosong
+  tanggal: Tanggal;              // tanggal lokal saat dibuat
+  baris: { id: string; nama: string; harga: number | null; jumlah: number }[]; // jumlah 1..999, harga x jumlah <= NOMINAL_MAKS
+  dibuatPada: string;
+  diubahPada: string;
+}
+```
+
+Total = jumlah `harga x jumlah` dari baris yang harganya lebih dari 0 (`hitungCoretan` di `@/lib/coretan`). Layar menyimpan otomatis 400 ms sesudah berhenti mengetik dan segera saat coretan ditutup atau aplikasi disembunyikan; coretan yang masih kosong tidak disimpan. Record yang tidak lolos `apakahCoretan` dilewati saat dimuat.
 
 UI membaca mode sembunyikan angka lewat `useSamar()` (`src/ui/data/samar.ts`). Formatnya ada di `src/ui/rupiah.ts` (`rupiahTampil`, `RUPIAH_SAMAR`); mesin hitung dan `formatRupiah` tidak tahu soal mode ini.
 
@@ -277,6 +300,7 @@ Semua fungsi async dan hanya berjalan di browser (client component).
 | `parseBackup(teks): Hasil<FileBackup>` | Validasi saja (murni), untuk pratinjau sebelum impor |
 | `hapusSemuaData()` | Kosongkan periode, transaksi, dan pengaturan dalam satu transaksi DB. UI wajib konfirmasi dulu |
 | `tutupDb()` | Menutup koneksi (dipakai test) |
+| `semuaCoretan()`, `simpanCoretan(c)`, `hapusCoretan(id)` | Coretan di database `jatah-harian-coretan`, terbaru diubah di atas. `tutupDbCoretan()` untuk test |
 
 Format file backup: `{ app: 'jatah-harian', versiSkema: 2, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`. `parseBackup` menerima skema 1 dan 2. File skema 1 dibaca apa adanya (tidak punya `bawaan-periode` maupun kolom `diambil`/`kurangDibawa`); `bawaan-periode` di file skema 1 ditolak. Hasil baca selalu berlabel skema 2. File skema 3 ke atas ditolak dengan pesan "perbarui aplikasi". Satu periode hanya boleh punya satu `bawaan-periode` aktif, dan `amplopId`-nya harus ada di periodenya. Setiap kolom teks (id, nama, catatan, waktu) paling panjang `TEKS_MAKS_BACKUP` (200 karakter); isian aplikasi paling panjang 80.
 

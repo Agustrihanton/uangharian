@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /** Tanggal berlaku kebijakan; ubah setiap kali isinya berubah. */
-const BERLAKU = '2 Desember 2026';
+const BERLAKU = '4 Desember 2026';
 
 function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
@@ -108,6 +108,10 @@ export default function HalamanPrivasi() {
         <p>
           Anda bisa menghapus semua catatan kapan saja lewat menu Atur, lalu Hapus semua data. Menghapus data situs dari
           pengaturan browser juga menghapus semua catatan.
+        </p>
+        <p>
+          Coretan disimpan terpisah dari catatan belanja dan tidak ikut terhapus lewat Hapus semua data. Hapus coretan satu
+          per satu dari menu Coretan, atau hapus data situs dari pengaturan browser.
         </p>
       </Bagian>
 
