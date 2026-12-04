@@ -31,6 +31,22 @@ export interface JatahHari {
 }
 
 /**
+ * Rumus jatah satu hari, satu-satunya tempat rumus ini ditulis: dipakai `hitungJatahHari` dan
+ * `rekapPeriode` (yang menghitung saldo awal hari secara bertahap untuk banyak hari sekaligus).
+ */
+export function rumusJatah(
+  saldoAwalHari: number,
+  uangMasuk: number,
+  terpakai: number,
+  sisaHari: number,
+): { jatah: number; saldoHabis: boolean; sisaJatah: number; saldoAkhirHari: number } {
+  const dasar = saldoAwalHari + uangMasuk;
+  const saldoHabis = dasar <= 0;
+  const jatah = saldoHabis ? 0 : Math.floor(dasar / sisaHari);
+  return { jatah, saldoHabis, sisaJatah: jatah - terpakai, saldoAkhirHari: dasar - terpakai };
+}
+
+/**
  * Jatah harian = floor((saldo awal hari + uang masuk pos harian hari itu) / sisa hari termasuk hari itu).
  * Pengeluaran hari itu hanya mengurangi `sisaJatah`.
  */
@@ -53,11 +69,7 @@ export function hitungJatahHari(periode: Periode, transaksi: readonly Transaksi[
   }
 
   const sisaHari = selisihHari(tanggal, akhir) + 1;
-  const dasar = saldoAwalHari + uangMasukHariIni;
-  const saldoHabis = dasar <= 0;
-  const jatah = saldoHabis ? 0 : Math.floor(dasar / sisaHari);
-  const sisaJatah = jatah - terpakai;
-  const saldoAkhirHari = dasar - terpakai;
+  const { jatah, saldoHabis, sisaJatah, saldoAkhirHari } = rumusJatah(saldoAwalHari, uangMasukHariIni, terpakai, sisaHari);
   return berhasil({
     tanggal,
     sisaHari,

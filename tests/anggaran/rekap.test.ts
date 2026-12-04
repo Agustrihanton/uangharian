@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { catatPengeluaran, catatUangMasuk, hapusPengeluaran, rekapPeriode, type Pos } from '@/lib/anggaran';
-import { buatMeta, simpan, skenarioContoh, type Skenario } from '../helpers/anggaran';
+import {
+  catatPengeluaran,
+  catatUangMasuk,
+  hapusPengeluaran,
+  hitungJatahHari,
+  rekapPeriode,
+  tutupHari,
+  type Pos,
+} from '@/lib/anggaran';
+import { buatMeta, pastikan, simpan, skenarioContoh, type Skenario } from '../helpers/anggaran';
 
 const HARIAN: Pos = { jenis: 'harian' };
 let nomor = 0;
@@ -33,8 +41,8 @@ describe('rekapPeriode', () => {
     expect(pertama.belanja).toBe(70_000);
     expect(pertama.catatan).toHaveLength(1);
     // Jatah hari pertama tetap angka yang dikunci saat itu (contoh brief).
-    expect(pertama.jatah?.jatah).toBe(49_333);
-    expect(pertama.jatah?.sisaJatah).toBe(-20_667);
+    expect(pertama.jatah.jatah).toBe(49_333);
+    expect(pertama.jatah.sisaJatah).toBe(-20_667);
     expect(r.hari.find((h) => h.tanggal === '2026-12-02')!.catatan).toEqual([]);
   });
 
@@ -73,6 +81,47 @@ describe('rekapPeriode', () => {
     expect(rekapPeriode(s.periode, s.data.transaksi, '2027-01-05').hari).toHaveLength(30);
     expect(rekapPeriode(s.periode, s.data.transaksi, '2026-12-30').hari[0]!.tanggal).toBe('2026-12-30');
     expect(rekapPeriode(s.periode, s.data.transaksi, '2026-11-28').hari).toEqual([]);
+  });
+
+  it('jatah tiap hari sama dengan hitungJatahHari', () => {
+    const s = skenarioContoh();
+    const amplop: Pos = { jenis: 'amplop', amplopId: s.periode.amplop[0]!.id };
+    // Kekurangan periode lalu mengurangi pos harian awal (BRIEF P13).
+    s.data.transaksi.push({
+      id: 'bawaan',
+      jenis: 'bawaan-periode',
+      periodeId: s.periode.id,
+      tanggal: s.periode.mulai,
+      dibuatPada: '2026-12-01T00:00:00.000Z',
+      kurangHarian: 40_000,
+      amplop: [],
+    });
+    belanja(s, '2026-12-01', 20_000);
+    simpan(s.data, tutupHari(s.data, { periodeId: s.periode.id, tanggal: '2026-12-01', pilihan: 'celengin' }, '2026-12-01', s.meta));
+    belanja(s, '2026-12-02', 90_000);
+    belanja(s, '2026-12-02', 15_000, amplop);
+    simpan(
+      s.data,
+      catatUangMasuk(s.data, { periodeId: s.periode.id, tanggal: '2026-12-03', nominal: 75_000, tujuan: 'harian' }, '2026-12-03', s.meta),
+    );
+    belanja(s, '2026-12-03', 30_000, { jenis: 'celengan' });
+    belanja(s, '2026-12-05', 1_500_000);
+    belanja(s, '2026-12-06', 5_000);
+
+    const r = rekapPeriode(s.periode, s.data.transaksi, '2026-12-06');
+    expect(r.hari).toHaveLength(6);
+    for (const h of r.hari) {
+      const j = pastikan(hitungJatahHari(s.periode, s.data.transaksi, h.tanggal));
+      expect(h.jatah, h.tanggal).toEqual({
+        jatah: j.jatah,
+        sisaJatah: j.sisaJatah,
+        saldoHabis: j.saldoHabis,
+        ditutup: j.tutupHari !== null,
+        dicelengin: j.tutupHari?.nominalDicelengin ?? 0,
+      });
+    }
+    expect(r.hari[0]!.jatah.saldoHabis).toBe(true);
+    expect(r.hari.at(-1)!.jatah.dicelengin).toBeGreaterThan(0);
   });
 
   it('hanya memuat catatan periode itu', () => {

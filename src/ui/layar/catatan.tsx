@@ -1,26 +1,31 @@
 'use client';
 
-import { akhirPeriode, rekapPeriode, type Periode, type RekapHari } from '@/lib/anggaran';
+import { useMemo, useState } from 'react';
+import { akhirPeriode, rekapPeriode, type JatahRekap, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { formatTanggal, formatTanggalPendek } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { DaftarCatatan } from '../komponen/daftar-catatan';
-import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR } from '../komponen/gaya';
+import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA } from '../komponen/gaya';
 import { IkonLebih, IkonSisih } from '../komponen/kotak-status';
 import { TombolSamar } from '../komponen/tombol-samar';
 import type { BukaLembar } from './beranda';
 import { TautanKembali } from './keadaan';
 
 /**
+ * Kartu hari yang digambar sekaligus. Periode boleh sampai 366 hari; menggambar semuanya sekaligus membuat
+ * layar tersendat di HP, jadi hari yang lebih lama dimuat per 31 hari lewat tombol.
+ */
+const HARI_PER_MUAT = 31;
+
+/**
  * Keadaan jatah satu hari dalam satu kalimat pendek. Lebih belanja dan sisa yang dicelengin diberi ikon
  * dengan warna artinya, teksnya tetap `redup` (DESIGN.md, Palet).
  */
-function KeadaanHari({ h, rp }: { h: RekapHari; rp: (nilai: number) => string }) {
-  const j = h.jatah;
-  if (!j) return null;
+function KeadaanHari({ j, rp }: { j: JatahRekap; rp: (nilai: number) => string }) {
   if (j.saldoHabis) return <span>uang harian habis</span>;
-  const dicelengin = j.tutupHari?.nominalDicelengin ?? 0;
+  const dicelengin = j.dicelengin;
   if (j.sisaJatah < 0) {
     return (
       <span>
@@ -51,7 +56,10 @@ function KeadaanHari({ h, rp }: { h: RekapHari; rp: (nilai: number) => string })
 export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l: BukaLembar) => void }) {
   const { samar, rp } = useSamar();
   const d = useData();
-  const r = rekapPeriode(periode, d.data.transaksi, d.hariIni);
+  // Dihitung ulang hanya saat data atau tanggal berubah, bukan saat mode sembunyikan angka diganti.
+  const r = useMemo(() => rekapPeriode(periode, d.data.transaksi, d.hariIni), [periode, d.data.transaksi, d.hariIni]);
+  const [batas, setBatas] = useState(HARI_PER_MUAT);
+  const sisaTersembunyi = r.hari.length - batas;
   const akhir = akhirPeriode(periode);
   const ubah = (id: string) => onBuka({ jenis: 'catat', ubahId: id });
   const rincian = [
@@ -109,7 +117,7 @@ export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l
           </p>
         ) : (
           <ol className="mt-3 grid gap-3">
-            {r.hari.map((h) => (
+            {r.hari.slice(0, batas).map((h) => (
               <li key={h.tanggal} className="kartu rounded-2xl px-4 pt-3 pb-1">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="min-w-0 font-bold">{formatTanggal(h.tanggal, d.hariIni)}</h3>
@@ -120,13 +128,9 @@ export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l
                 </div>
                 <p className="mt-0.5 text-sm text-redup">
                   {h.tanggal === d.hariIni ? 'Hari ini' : `Hari ke-${h.hariKe}`}
-                  {h.jatah ? (
-                    <>
-                      <span aria-hidden="true"> · </span>
-                      <span className="sr-only">, </span>
-                    </>
-                  ) : null}
-                  <KeadaanHari h={h} rp={rp} />
+                  <span aria-hidden="true"> · </span>
+                  <span className="sr-only">, </span>
+                  <KeadaanHari j={h.jatah} rp={rp} />
                 </p>
                 {h.catatan.length > 0 ? (
                   <DaftarCatatan periode={periode} catatan={h.catatan} onUbah={ubah} className="mt-1" />
@@ -137,6 +141,11 @@ export function LayarCatatan({ periode, onBuka }: { periode: Periode; onBuka: (l
             ))}
           </ol>
         )}
+        {sisaTersembunyi > 0 ? (
+          <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={() => setBatas((b) => b + HARI_PER_MUAT)}>
+            Tampilkan {Math.min(sisaTersembunyi, HARI_PER_MUAT)} hari sebelumnya
+          </button>
+        ) : null}
       </section>
     </main>
   );
