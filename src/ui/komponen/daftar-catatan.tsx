@@ -1,6 +1,7 @@
 'use client';
 
-import type { CatatanRekap, Periode } from '@/lib/anggaran';
+import { namaMetode, type CatatanRekap, type Periode } from '@/lib/anggaran';
+import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { jamDari, labelPos } from '../label';
 
@@ -23,6 +24,7 @@ export function DaftarCatatan({
   className?: string;
 }) {
   const { rp } = useSamar();
+  const metode = useData().pengaturan.metodeBayar;
   return (
     <ul className={`garis-nota ${className}`}>
       {catatan.map((t) => {
@@ -40,6 +42,8 @@ export function DaftarCatatan({
           );
         }
         const nama = t.catatan ?? labelPos(periode, t.pos);
+        // Tunai tidak ditulis supaya baris tetap pendek; metode lain ditulis sesudah pos.
+        const bayar = t.metodeBayar ? `, ${namaMetode(metode, t.metodeBayar)}` : '';
         const isi = (
           <>
             <span className="min-w-0">
@@ -47,6 +51,7 @@ export function DaftarCatatan({
               <span className="block text-sm text-redup">
                 {jamDari(t.dibuatPada)}
                 {t.catatan ? `, ${labelPos(periode, t.pos)}` : ''}
+                {bayar}
               </span>
             </span>
             <span className="angka shrink-0 font-semibold">{rp(t.nominal)}</span>

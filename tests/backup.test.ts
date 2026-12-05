@@ -73,10 +73,47 @@ describe('parseBackup', () => {
     const hasil = parseBackup(buatTeksBackup(data, PENGATURAN, '2026-12-01T10:00:00.000Z'));
     expect(hasil.ok).toBe(true);
     if (!hasil.ok) return;
-    expect(hasil.nilai.versiSkema).toBe(2);
+    expect(hasil.nilai.versiSkema).toBe(3);
     expect(hasil.nilai.periode).toEqual(data.periode);
     expect(hasil.nilai.transaksi).toEqual(data.transaksi);
     expect(hasil.nilai.pengaturan).toEqual(PENGATURAN);
+  });
+
+  it('membaca daftar metode bayar dan metode di pengeluaran', () => {
+    const metodeBayar = [
+      { id: 'tunai', nama: 'Tunai' },
+      { id: 'dana', nama: 'DANA' },
+      { id: 'lama', nama: 'Jenius', dihapus: true },
+    ];
+    const teks = backupDiubah((j) => {
+      j.pengaturan.metodeBayar = metodeBayar;
+      j.transaksi[0].metodeBayar = 'dana';
+      j.transaksi[1].metodeBayar = 'lama';
+    });
+    const hasil = parseBackup(teks);
+    if (!hasil.ok) throw new Error(hasil.pesan);
+    expect(hasil.nilai.pengaturan.metodeBayar).toEqual(metodeBayar);
+    expect(hasil.nilai.transaksi.filter((t) => t.jenis === 'pengeluaran').map((t) => t.metodeBayar)).toEqual(['dana', 'lama']);
+  });
+
+  it('menolak metode bayar yang tidak ada di daftar dan daftar metode yang rusak', () => {
+    expect(
+      pesanGagal(
+        backupDiubah((j) => {
+          j.pengaturan.metodeBayar = [{ id: 'tunai', nama: 'Tunai' }];
+          j.transaksi[0].metodeBayar = 'dana';
+        }),
+      ),
+    ).toContain('metode bayar "dana" tidak ada di daftar');
+    // File tanpa daftar (skema lama) hanya boleh merujuk metode bawaan.
+    expect(parseBackup(backupDiubah((j) => (j.transaksi[0].metodeBayar = 'dana'))).ok).toBe(true);
+    expect(pesanGagal(backupDiubah((j) => (j.transaksi[0].metodeBayar = 'jenius')))).toContain('tidak ada di daftar');
+    expect(pesanGagal(backupDiubah((j) => (j.pengaturan.metodeBayar = 'dana')))).toContain('harus daftar');
+    expect(
+      pesanGagal(
+        backupDiubah((j) => (j.pengaturan.metodeBayar = [{ id: 'dana', nama: 'DANA' }, { id: 'dana', nama: 'DANA 2' }])),
+      ),
+    ).toContain('dipakai lebih dari sekali');
   });
 
   it('menolak file kosong, bukan JSON, dan bukan backup Uang Harian', () => {
@@ -87,7 +124,7 @@ describe('parseBackup', () => {
   });
 
   it('menolak versi skema yang lebih baru', () => {
-    expect(pesanGagal(backupDiubah((j) => (j.versiSkema = 3)))).toContain('versi aplikasi yang lebih baru');
+    expect(pesanGagal(backupDiubah((j) => (j.versiSkema = 4)))).toContain('versi aplikasi yang lebih baru');
   });
 
   it('menolak nominal pecahan', () => {
@@ -189,7 +226,7 @@ describe('backup sesudah tutup periode tanggung (skema 2)', () => {
     }
     const hasil = parseBackup(JSON.stringify(json));
     if (!hasil.ok) throw new Error(hasil.pesan);
-    expect(hasil.nilai.versiSkema).toBe(2);
+    expect(hasil.nilai.versiSkema).toBe(3);
     expect(hasil.nilai.transaksi).toEqual(json.transaksi);
     const tutup = hasil.nilai.transaksi.find((t) => t.jenis === 'tutup-periode');
     expect(tutup && 'diambil' in tutup).toBe(false);
@@ -237,6 +274,27 @@ describe('ekspor dan impor', () => {
     expect(hasil).toEqual({ ok: true, nilai: { jumlahPeriode: 1, jumlahTransaksi: 3 } });
     expect(await muatData()).toEqual(data);
     expect((await ambilPengaturan()).jamPengingat).toBe('20:00');
+  });
+
+  it('daftar metode bayar ikut file backup; file tanpa daftar tidak mengganti daftar di HP', async () => {
+    expect((await ambilPengaturan()).metodeBayar.map((m) => m.id)).toEqual(['tunai', 'transfer', 'dana', 'shopeepay', 'gopay', 'ovo']);
+    const daftarFile = [
+      { id: 'tunai', nama: 'Tunai' },
+      { id: 'jago', nama: 'Jago' },
+    ];
+    await ubahPengaturan({ metodeBayar: daftarFile });
+    await simpanData(dataContoh());
+    const { teks } = await eksporBackup('2026-12-02T10:00:00.000Z', '2026-12-02');
+
+    await ubahPengaturan({ metodeBayar: [{ id: 'tunai', nama: 'Cash' }] });
+    expect((await imporBackup(teks)).ok).toBe(true);
+    expect((await ambilPengaturan()).metodeBayar).toEqual(daftarFile);
+
+    const tanpaDaftar = JSON.parse(teks);
+    delete tanpaDaftar.pengaturan.metodeBayar;
+    await ubahPengaturan({ metodeBayar: [{ id: 'tunai', nama: 'Cash' }] });
+    expect((await imporBackup(JSON.stringify(tanpaDaftar))).ok).toBe(true);
+    expect((await ambilPengaturan()).metodeBayar).toEqual([{ id: 'tunai', nama: 'Cash' }]);
   });
 
   it('mode sembunyikan angka mati di awal, tersimpan, dan tidak ikut file backup', async () => {

@@ -64,11 +64,31 @@ describe('rekapPeriode', () => {
 
     const r = rekapPeriode(s.periode, s.data.transaksi, '2026-12-02');
     expect(r.belanja).toEqual({ total: 45_000, harian: 30_000, amplop: 10_000, celengan: 5_000 });
+    expect(r.perMetode).toEqual([{ metodeBayar: 'tunai', total: 45_000 }]);
     expect(r.uangMasuk).toBe(50_000);
     const hari2 = r.hari[0]!;
     expect(hari2.belanja).toBe(15_000);
     expect(hari2.uangMasuk).toBe(50_000);
     expect(hari2.catatan.map((t) => t.id)).not.toContain(salah.id);
+  });
+
+  it('menjumlah belanja per metode bayar, catatan tanpa metode dihitung tunai', () => {
+    const s = skenarioContoh();
+    belanja(s, '2026-12-01', 30_000);
+    simpan(
+      s.data,
+      catatPengeluaran(
+        s.data,
+        { periodeId: s.periode.id, tanggal: '2026-12-02', nominal: 45_000, pos: HARIAN, metodeBayar: 'dana' },
+        '2026-12-07',
+        buatMeta('2026-12-02T01:00:00.000Z', `b${++nomor}`),
+      ),
+    );
+    const r = rekapPeriode(s.periode, s.data.transaksi, '2026-12-02');
+    expect(r.perMetode).toEqual([
+      { metodeBayar: 'dana', total: 45_000 },
+      { metodeBayar: 'tunai', total: 30_000 },
+    ]);
   });
 
   it('mengurutkan catatan satu hari dari yang terbaru', () => {

@@ -1,5 +1,6 @@
 import { rumusJatah } from './jatah';
 import { akhirPeriode } from './periode';
+import { belanjaPerMetode, type TotalMetode } from './metode-bayar';
 import { efekPosHarian, posHarianAwal, transaksiPeriode } from './saldo';
 import { daftarTanggal, selisihHari } from './tanggal';
 import type { DataAnggaran, Periode, Tanggal, Transaksi, TransaksiPengeluaran, TransaksiUangMasuk } from './tipe';
@@ -33,6 +34,8 @@ export interface RekapPeriode {
   /** Setiap hari dari hari pertama sampai hari ini (atau akhir periode), terbaru di atas. Hari tanpa catatan ikut. */
   hari: RekapHari[];
   belanja: { total: number; harian: number; amplop: number; celengan: number };
+  /** Belanja periode per metode bayar, terbesar dulu; catatan tanpa metode masuk tunai. */
+  perMetode: TotalMetode[];
   uangMasuk: number;
 }
 
@@ -121,7 +124,9 @@ export function rekapPeriode(periode: Periode, transaksi: readonly Transaksi[], 
     }
   }
   hari.reverse();
-  return { hari, belanja, uangMasuk };
+  // Sama dengan `belanja.total`: catatan bertanggal sebelum mulai periode tidak ikut.
+  const perMetode = belanjaPerMetode(milik.filter((t) => t.tanggal >= periode.mulai));
+  return { hari, belanja, perMetode, uangMasuk };
 }
 
 export interface ArsipPeriode {

@@ -22,6 +22,7 @@ import { INPUT, JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, KOTAK_GALAT,
 import { Ilustrasi, type NamaIlustrasi } from '../komponen/ilustrasi';
 import { formatUkuran, hampirPenuh } from '../penyimpanan';
 import { VERSI_APLIKASI } from '../versi';
+import { AturMetodeBayar } from './atur-metode-bayar';
 import { TautanKembali } from './keadaan';
 
 /** Uid acara kalender tetap, supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. */
@@ -259,6 +260,10 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               </a>
             </Bagian>
           ) : null}
+
+          <Bagian id={`${id}-metode`} judul="Metode bayar" ilustrasi="kantong-uang">
+            <AturMetodeBayar />
+          </Bagian>
 
           <Bagian id={`${id}-penyimpanan`} judul="Penyimpanan" ilustrasi="hp">
             <p className={`mt-2 ${KETERANGAN}`}>

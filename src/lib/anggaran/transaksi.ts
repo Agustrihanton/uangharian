@@ -1,4 +1,5 @@
 import { kekuranganCelengan, saldoCelengan } from './celengan';
+import { METODE_TUNAI } from './metode-bayar';
 import { berhasil, gagal, type Gagal, type Hasil } from './hasil';
 import { apakahNominal, formatRupiah } from './nominal';
 import type { DataAnggaran, Meta, Periode, Pos, Tanggal, TransaksiPengeluaran, TransaksiUangMasuk } from './tipe';
@@ -10,6 +11,8 @@ export interface InputPengeluaran {
   nominal: number;
   pos: Pos;
   catatan?: string;
+  /** Id metode bayar; kosong atau `METODE_TUNAI` disimpan tanpa kolom ini (berarti tunai). */
+  metodeBayar?: string;
 }
 
 export type PerubahanPengeluaran = Omit<InputPengeluaran, 'periodeId'>;
@@ -20,6 +23,11 @@ export interface InputUangMasuk {
   nominal: number;
   tujuan: 'harian' | 'celengan';
   catatan?: string;
+}
+
+function rapikanMetode(metodeBayar: string | undefined): { metodeBayar?: string } {
+  const id = metodeBayar?.trim();
+  return id && id !== METODE_TUNAI ? { metodeBayar: id } : {};
 }
 
 function salinPos(pos: Pos): Pos {
@@ -85,6 +93,7 @@ export function catatPengeluaran(
     pos: salinPos(input.pos),
     dibuatPada: meta.waktu,
     ...rapikanCatatan(input.catatan),
+    ...rapikanMetode(input.metodeBayar),
   });
 }
 
@@ -110,7 +119,7 @@ export function ubahPengeluaran(
   if (!cek.ok) return cek;
   const galat = validasiPengeluaran(data, cek.nilai, perubahan.nominal, perubahan.pos, id);
   if (galat) return galat;
-  const { catatan: _catatanLama, ...tanpaCatatan } = lama.nilai;
+  const { catatan: _catatanLama, metodeBayar: _metodeLama, ...tanpaCatatan } = lama.nilai;
   return cekLinimasaCelengan(data, {
     ...tanpaCatatan,
     tanggal: perubahan.tanggal,
@@ -118,6 +127,7 @@ export function ubahPengeluaran(
     pos: salinPos(perubahan.pos),
     diubahPada: waktu,
     ...rapikanCatatan(perubahan.catatan),
+    ...rapikanMetode(perubahan.metodeBayar),
   });
 }
 

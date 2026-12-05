@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  berhasil,
   catatPengeluaran,
   hapusPengeluaran,
   hitungJatahHari,
@@ -73,6 +74,40 @@ describe('catatPengeluaran', () => {
     simpan(s.data, belanja(s, 80_000, { jenis: 'celengan' }));
     expect(saldoCelengan(s.data.periode, s.data.transaksi).total).toBe(120_000);
     expect(pastikan(hitungJatahHari(s.periode, s.data.transaksi, '2026-12-01')).terpakai).toBe(0);
+  });
+});
+
+describe('metode bayar pada pengeluaran', () => {
+  function catatDengan(s: Skenario, metodeBayar?: string) {
+    return pastikan(
+      catatPengeluaran(
+        s.data,
+        { periodeId: s.periode.id, tanggal: '2026-12-01', nominal: 25_000, pos: HARIAN, metodeBayar },
+        '2026-12-01',
+        s.meta,
+      ),
+    );
+  }
+
+  it('menyimpan id metode bayar, dan tunai disimpan tanpa kolom metode', () => {
+    const s = skenarioContoh();
+    expect(catatDengan(s, 'dana').metodeBayar).toBe('dana');
+    expect('metodeBayar' in catatDengan(s, 'tunai')).toBe(false);
+    expect('metodeBayar' in catatDengan(s, undefined)).toBe(false);
+  });
+
+  it('mengubah catatan bisa mengganti metode atau mengembalikannya ke tunai, tanpa memengaruhi jatah', () => {
+    const s = skenarioContoh();
+    const t = simpan(s.data, berhasil(catatDengan(s, 'dana')));
+    const jatahSebelum = pastikan(hitungJatahHari(s.periode, s.data.transaksi, '2026-12-01'));
+    const ovo = pastikan(
+      ubahPengeluaran(s.data, t.id, { tanggal: '2026-12-01', nominal: 25_000, pos: HARIAN, metodeBayar: 'ovo' }, '2026-12-01', 'w'),
+    );
+    expect(ovo.metodeBayar).toBe('ovo');
+    const tunai = pastikan(ubahPengeluaran(s.data, t.id, { tanggal: '2026-12-01', nominal: 25_000, pos: HARIAN }, '2026-12-01', 'w'));
+    expect('metodeBayar' in tunai).toBe(false);
+    simpan(s.data, berhasil(tunai));
+    expect(pastikan(hitungJatahHari(s.periode, s.data.transaksi, '2026-12-01'))).toEqual(jatahSebelum);
   });
 });
 

@@ -6,7 +6,11 @@ import {
   berhasil,
   gagal,
   hitungAlokasi,
+  METODE_BAYAR_BAWAAN,
+  METODE_TUNAI,
+  rapikanDaftarMetode,
   type AturanAmplop,
+  type MetodeBayar,
   type DataAnggaran,
   type Hasil,
   type Periode,
@@ -22,11 +26,15 @@ import { PENGATURAN_BAWAAN, ambilPengaturan, ubahPengaturan, type Pengaturan } f
 export const APP_BACKUP = 'jatah-harian';
 /**
  * 2: record `bawaan-periode` dan kolom `diambil`/`kurangDibawa` di `tutup-periode` (BRIEF P13, P14).
- * File skema 1 dibaca apa adanya karena kolom baru opsional dan dibaca sebagai 0.
+ * 3: daftar `metodeBayar` di pengaturan dan kolom `metodeBayar` di pengeluaran.
+ * File skema lama dibaca apa adanya karena kolom baru opsional (dibaca sebagai 0 atau tunai).
  */
-export const VERSI_SKEMA = 2;
+export const VERSI_SKEMA = 3;
 
-export type PengaturanBackup = Pick<Pengaturan, 'jamPengingat' | 'mulaiPakai'>;
+export type PengaturanBackup = Pick<Pengaturan, 'jamPengingat' | 'mulaiPakai'> & {
+  /** Tidak ada di file skema 1 dan 2; daftar di HP tidak diganti saat memulihkan file seperti itu. */
+  metodeBayar?: MetodeBayar[];
+};
 
 export interface FileBackup {
   app: typeof APP_BACKUP;
@@ -45,7 +53,11 @@ export function buatTeksBackup(data: DataAnggaran, pengaturan: PengaturanBackup,
     diekspor: waktu,
     periode: data.periode,
     transaksi: data.transaksi,
-    pengaturan: { jamPengingat: pengaturan.jamPengingat, mulaiPakai: pengaturan.mulaiPakai },
+    pengaturan: {
+      jamPengingat: pengaturan.jamPengingat,
+      mulaiPakai: pengaturan.mulaiPakai,
+      ...(pengaturan.metodeBayar ? { metodeBayar: pengaturan.metodeBayar } : {}),
+    },
   };
   return JSON.stringify(backup, null, 2);
 }
@@ -194,7 +206,13 @@ function bacaPos(nilai: unknown, periode: Periode, konteks: string, dihapus: boo
   return tolak(`${konteks}: pos tidak dikenal.`);
 }
 
-function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<string, Periode>, versi: number): Transaksi {
+function bacaTransaksi(
+  nilai: unknown,
+  i: number,
+  periodeById: ReadonlyMap<string, Periode>,
+  versi: number,
+  metodeDikenal: ReadonlySet<string>,
+): Transaksi {
   const konteks = `Transaksi ke-${i + 1}`;
   const o = objek(nilai, konteks);
   const periodeId = teks(o, 'periodeId', konteks);
@@ -218,13 +236,20 @@ function bacaTransaksi(nilai: unknown, i: number, periodeById: ReadonlyMap<strin
   }
 
   switch (o.jenis) {
-    case 'pengeluaran':
+    case 'pengeluaran': {
+      const metode = teksOpsional(o, 'metodeBayar', konteks);
+      // Catatan yang sudah dihapus diabaikan; metodenya boleh sudah tidak ada di daftar.
+      if (!dihapus && metode.metodeBayar !== undefined && !metodeDikenal.has(metode.metodeBayar)) {
+        tolak(`${konteks}: metode bayar "${metode.metodeBayar}" tidak ada di daftar.`);
+      }
       return {
         ...dasar,
         jenis: 'pengeluaran',
         nominal: nominal(o, 'nominal', konteks),
         pos: bacaPos(o.pos, periode, konteks, dihapus),
+        ...metode,
       };
+    }
     case 'uang-masuk': {
       const tujuan = o.tujuan;
       if (tujuan !== 'harian' && tujuan !== 'celengan') tolak(`${konteks}: tujuan uang masuk tidak dikenal.`);
@@ -287,6 +312,18 @@ function pastikanSatuPerKunci(transaksi: readonly Transaksi[], jenis: Transaksi[
   }
 }
 
+function bacaMetodeBayar(nilai: unknown): MetodeBayar[] {
+  const daftarMetode = Array.isArray(nilai) ? nilai : tolak('Pengaturan: kolom "metodeBayar" harus daftar.');
+  const hasil = daftarMetode.map((m, i) => {
+    const k = `Metode bayar ke-${i + 1}`;
+    const om = objek(m, k);
+    if (om.dihapus !== undefined && typeof om.dihapus !== 'boolean') tolak(`${k}: kolom "dihapus" harus true/false.`);
+    return { id: teks(om, 'id', k), nama: teks(om, 'nama', k), ...(om.dihapus === true ? { dihapus: true } : {}) };
+  });
+  pastikanUnik(hasil.map((m) => m.id), 'Metode bayar');
+  return rapikanDaftarMetode(hasil);
+}
+
 function bacaPengaturan(nilai: unknown): PengaturanBackup {
   const o: Objek = apakahObjek(nilai) ? nilai : {};
   const jam = o.jamPengingat;
@@ -294,6 +331,7 @@ function bacaPengaturan(nilai: unknown): PengaturanBackup {
   return {
     jamPengingat: apakahJam(jam) ? jam : PENGATURAN_BAWAAN.jamPengingat,
     mulaiPakai: apakahTanggal(mulaiPakai) ? mulaiPakai : null,
+    ...(o.metodeBayar === undefined ? {} : { metodeBayar: bacaMetodeBayar(o.metodeBayar) }),
   };
 }
 
@@ -330,8 +368,13 @@ export function parseBackup(teksFile: string): Hasil<FileBackup> {
       if (urut[i]!.mulai <= akhirPeriode(urut[i - 1]!)) tolak('Ada periode yang tanggalnya bertumpuk.');
     }
 
+    const pengaturan = bacaPengaturan(mentah.pengaturan);
+    // File tanpa daftar metode (skema 1 dan 2) hanya bisa merujuk metode bawaan.
+    const metodeDikenal = new Set([METODE_TUNAI, ...(pengaturan.metodeBayar ?? METODE_BAYAR_BAWAAN).map((m) => m.id)]);
     const periodeById = new Map(periode.map((p) => [p.id, p]));
-    const transaksi = daftar(mentah, 'transaksi', 'File backup').map((t, i) => bacaTransaksi(t, i, periodeById, versi));
+    const transaksi = daftar(mentah, 'transaksi', 'File backup').map((t, i) =>
+      bacaTransaksi(t, i, periodeById, versi, metodeDikenal),
+    );
     pastikanUnik(transaksi.map((t) => t.id), 'Transaksi');
     pastikanSatuPerKunci(transaksi, 'tutup-hari', (t) => `${t.periodeId}|${t.tanggal}`, 'Ada hari yang ditutup dua kali.');
     pastikanSatuPerKunci(transaksi, 'tutup-periode', (t) => t.periodeId, 'Ada periode yang ditutup dua kali.');
@@ -343,7 +386,7 @@ export function parseBackup(teksFile: string): Hasil<FileBackup> {
       diekspor: typeof mentah.diekspor === 'string' ? mentah.diekspor : '',
       periode,
       transaksi,
-      pengaturan: bacaPengaturan(mentah.pengaturan),
+      pengaturan,
     });
   } catch (galat) {
     if (galat instanceof DataRusak) return gagal('BACKUP_TIDAK_VALID', `File backup rusak. ${galat.message}`);
@@ -386,6 +429,7 @@ export async function imporBackup(teksFile: string): Promise<Hasil<{ jumlahPerio
     for (const t of transaksi) storeTransaksi.put(t);
     storePengaturan.put({ kunci: 'jamPengingat', nilai: pengaturan.jamPengingat });
     if (pengaturan.mulaiPakai) storePengaturan.put({ kunci: 'mulaiPakai', nilai: pengaturan.mulaiPakai });
+    if (pengaturan.metodeBayar) storePengaturan.put({ kunci: 'metodeBayar', nilai: pengaturan.metodeBayar });
     return () => undefined;
   });
   return berhasil({ jumlahPeriode: periode.length, jumlahTransaksi: transaksi.length });

@@ -40,6 +40,8 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 
 - P29 Versi dan popup versi baru (2026-12-05): rilis memakai nomor versi mulai 0.x, dimulai dari 0.1.0, dan dicatat di `CHANGELOG.md` serta tag git `vX.Y.Z`. Nomor versi tampil di bawah layar Atur. Saat versi baru siap, aplikasi menampilkan popup kartu di atas layar dengan tombol Muat ulang dan Nanti, menggantikan bilah tipis sebelumnya yang mudah terlewat. Popup tidak merebut fokus dan tidak memuat ulang sendiri.
 
+- P30 Tanggal dan metode bayar saat mencatat (2026-12-06): pemilik sering baru sempat mencatat belanja besoknya, jadi tanggal belanja bisa dipilih (hari ini, kemarin, atau tanggal lain di periode lewat kalender), juga saat mengubah catatan. Pemilik juga minta tiap belanja bisa diberi metode bayar (tunai, transfer bank, DANA, ShopeePay, dan lainnya) yang daftarnya diatur sendiri. Metode bayar hanya label dan total per metode di layar Catatan; jatah, saldo, dan celengan tidak dihitung per dompet. Daftar awal berisi contoh siap pakai yang bisa diubah atau dihapus, kecuali Tunai.
+
 ## Masalah
 
 Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.
@@ -94,6 +96,7 @@ Contoh: uang masuk 3.000.000, 30 hari. Tagihan 800.000, jajan anak 10.000 x 22 h
 
 - Target: selesai di bawah 5 detik. Layar utama punya tombol catat besar. Isi nominal dengan keypad angka, pilih pos (default pos harian), catatan opsional, simpan.
 - Pos yang bisa dipilih: pos harian, salah satu amplop, atau celengan (untuk pengeluaran darurat).
+- Metode bayar (P30) bawaannya Tunai. Pilihan "Bayar pakai apa?" muncul bila daftar metode berisi metode selain Tunai. Daftarnya diatur di layar Atur: tambah, ubah nama, dan hapus (Tunai tidak bisa dihapus). Metode yang dihapus tidak ditawarkan lagi, tetapi catatan lama tetap menulis namanya. Layar Catatan menampilkan total belanja per metode bila ada belanja yang tidak tunai.
 - Tanggal belanja bawaannya hari ini. Chip "Kemarin" dan "Tanggal lain" (kalender bawaan HP) memungkinkan memilih tanggal mana pun dari hari pertama periode sampai hari ini, untuk belanja yang baru sempat dicatat belakangan. Saat mengubah catatan, tanggalnya juga bisa dipindah dengan cara yang sama. Tanggal di masa depan atau di luar periode tidak bisa dipilih.
 - Untuk pos harian di hari yang belum ditutup, selama mengetik tampil sisa jatah sesudah belanja itu, atau besar kelebihannya. Bila melebihi sisa jatah, simpan ditanyakan sekali ("Yakin dicatat?") beserta jatah besok yang baru (P11).
 - Belanja pos harian yang dicatat (atau dinaikkan) untuk hari terakhir yang sudah ditutup lebih dulu mengurangi yang dicelengin hari itu (P15), sampai sebesar surplus yang tersisa sesudah belanja itu. Kalau masih lebih, sisanya mengurangi jatah hari-hari berikutnya. Celengin tidak pernah naik karena catatan dihapus atau diturunkan. Bila celengin hari itu sudah terpakai atau ditransfer, celengin tidak dikurangi dan seluruh kelebihannya mengurangi jatah hari-hari berikutnya. Selama mengetik, aplikasi menulis akibatnya.

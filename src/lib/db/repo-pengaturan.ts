@@ -1,4 +1,4 @@
-import type { Tanggal } from '@/lib/anggaran';
+import { METODE_BAYAR_BAWAAN, rapikanDaftarMetode, type MetodeBayar, type Tanggal } from '@/lib/anggaran';
 import { hasilDari, jalankan } from './koneksi';
 
 export interface Pengaturan {
@@ -16,6 +16,8 @@ export interface Pengaturan {
   sembunyikanNominal: boolean;
   /** Pesan traktir cendol sesudah tutup hari ke-3 sudah pernah tampil (BRIEF P23). Per HP, tidak ikut file backup. */
   sudahAjakDukungan: boolean;
+  /** Daftar metode bayar yang diatur pengguna, Tunai selalu pertama. Ikut file backup (skema 3). */
+  metodeBayar: MetodeBayar[];
 }
 
 export const PENGATURAN_BAWAAN: Readonly<Pengaturan> = {
@@ -25,6 +27,7 @@ export const PENGATURAN_BAWAAN: Readonly<Pengaturan> = {
   persistDiminta: false,
   sembunyikanNominal: false,
   sudahAjakDukungan: false,
+  metodeBayar: METODE_BAYAR_BAWAAN.map((m) => ({ ...m })),
 };
 
 type KunciPengaturan = keyof Pengaturan;
@@ -46,6 +49,7 @@ export async function ambilPengaturan(): Promise<Pengaturan> {
   for (const r of record) {
     if (apakahKunci(r.kunci)) hasil[r.kunci] = r.nilai;
   }
+  hasil.metodeBayar = rapikanDaftarMetode(hasil.metodeBayar);
   return hasil as unknown as Pengaturan;
 }
 

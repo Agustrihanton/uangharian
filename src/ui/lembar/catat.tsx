@@ -7,6 +7,9 @@ import {
   formatRupiah,
   hitungJatahHari,
   hapusPengeluaran,
+  METODE_TUNAI,
+  metodeAktif,
+  namaMetode,
   saldoAmplop,
   saldoCelengan,
   sesuaikanTutupHari,
@@ -63,6 +66,7 @@ export function LembarCatat({
   const [pos, setPos] = useState(() => (lama ? kunciPos(lama.pos) : 'harian'));
   const [catatan, setCatatan] = useState(lama?.catatan ?? '');
   const [tanggalCatat, setTanggalCatat] = useState(() => lama?.tanggal ?? tanggal ?? d.hariIni);
+  const [metode, setMetode] = useState(() => lama?.metodeBayar ?? METODE_TUNAI);
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
   const [tanyaHapus, setTanyaHapus] = useState(false);
@@ -84,7 +88,7 @@ export function LembarCatat({
 
   /** Hasil mesin hitung untuk isian sekarang; dipakai saat simpan dan untuk pratinjau peringatan. */
   const buatHasil = (meta: Meta): Hasil<TransaksiPengeluaran> => {
-    const isi = { nominal, pos: posDariKunci(pos), catatan };
+    const isi = { nominal, pos: posDariKunci(pos), catatan, metodeBayar: metode };
     return lama
       ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: tanggalCatat }, d.hariIni, meta.waktu)
       : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
@@ -152,6 +156,17 @@ export function LembarCatat({
       },
     ];
   }, [periode, d.data, rp]);
+
+  /** Metode yang masih aktif, ditambah metode catatan lama bila sudah dihapus dari daftar supaya tetap terpilih. */
+  const daftarMetode = d.pengaturan.metodeBayar;
+  const metodeLama = lama?.metodeBayar;
+  const opsiMetode = useMemo<OpsiPilihan<string>[]>(() => {
+    const aktif = metodeAktif(daftarMetode).map((m) => ({ nilai: m.id, label: m.nama }));
+    if (metodeLama && !aktif.some((m) => m.nilai === metodeLama)) {
+      aktif.push({ nilai: metodeLama, label: namaMetode(daftarMetode, metodeLama) });
+    }
+    return aktif;
+  }, [daftarMetode, metodeLama]);
 
   const opsiTanggal = useMemo(() => pilihanTanggalCatat(periode.mulai, akhirPeriode(periode), d.hariIni), [periode, d.hariIni]);
 
@@ -288,6 +303,13 @@ export function LembarCatat({
         <div className="mt-4">
           <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={pilihPos} gulir />
         </div>
+
+        {/* Hanya muncul bila ada metode selain Tunai; selama itu lembar catat tetap seperti biasa. */}
+        {opsiMetode.length > 1 ? (
+          <div className="mt-4">
+            <PilihanChip nama="metode" legend="Bayar pakai apa?" opsi={opsiMetode} dipilih={metode} onPilih={setMetode} gulir />
+          </div>
+        ) : null}
 
         {/* Disembunyikan hanya di hari pertama periode, saat tidak ada tanggal lain yang bisa dipilih. */}
         {opsiTanggal.min < opsiTanggal.max || tanggalCatat !== d.hariIni ? (

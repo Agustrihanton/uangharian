@@ -98,3 +98,17 @@ export {
   type InputUbahTagihan,
 } from './ubah-periode';
 export { BATAS_HARI_BACKUP, perluPengingatBackup } from './pengingat';
+export {
+  METODE_BAYAR_BAWAAN,
+  METODE_TUNAI,
+  NAMA_METODE_MAKS,
+  belanjaPerMetode,
+  hapusMetodeBayar,
+  metodeAktif,
+  namaMetode,
+  rapikanDaftarMetode,
+  tambahMetodeBayar,
+  ubahNamaMetodeBayar,
+  type MetodeBayar,
+  type TotalMetode,
+} from './metode-bayar';

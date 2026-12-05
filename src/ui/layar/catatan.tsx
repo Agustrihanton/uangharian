@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { akhirPeriode, arsipPeriode, rekapPeriode, type JatahRekap, type Periode } from '@/lib/anggaran';
+import { METODE_TUNAI, akhirPeriode, arsipPeriode, namaMetode, rekapPeriode, type JatahRekap, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { formatRentang, formatTanggal } from '../format';
@@ -101,6 +101,8 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
     { label: 'Dari amplop', nilai: r.belanja.amplop },
     { label: 'Dari celengan', nilai: r.belanja.celengan },
   ].filter((b) => b.nilai > 0);
+  // Rincian per metode bayar hanya berarti bila ada belanja yang tidak tunai.
+  const perMetode = r.perMetode.some((m) => m.metodeBayar !== METODE_TUNAI) ? r.perMetode : [];
 
   return (
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12 lg:pt-10 lg:pb-16`}>
@@ -137,6 +139,19 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
                 </div>
               ) : null}
             </dl>
+          ) : null}
+          {perMetode.length > 0 ? (
+            <>
+              <h3 className="mt-5 font-semibold text-redup">Dibayar pakai</h3>
+              <dl className="garis-nota kartu mt-2 rounded-2xl px-4">
+                {perMetode.map((m) => (
+                  <div key={m.metodeBayar} className="flex items-baseline justify-between gap-3 py-3">
+                    <dt className="min-w-0 break-words">{namaMetode(d.pengaturan.metodeBayar, m.metodeBayar)}</dt>
+                    <dd className="angka shrink-0 font-semibold">{rp(m.total)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
           ) : null}
           <p className={`mt-3 ${KETERANGAN}`}>
             {arsip

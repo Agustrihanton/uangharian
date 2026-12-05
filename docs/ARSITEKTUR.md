@@ -180,8 +180,11 @@ interface Pengaturan {
   persistDiminta: boolean;
   sembunyikanNominal: boolean;   // bawaan false; mode sembunyikan angka (BRIEF P20), tidak ikut file backup
   sudahAjakDukungan: boolean;    // bawaan false; pesan traktir cendol sesudah tutup hari ke-3 sudah tampil (BRIEF P23), tidak ikut file backup
+  metodeBayar: MetodeBayar[];    // bawaan METODE_BAYAR_BAWAAN (Tunai, Transfer bank, DANA, ShopeePay, GoPay, OVO); ikut file backup (skema 3)
 }
 ```
+
+`MetodeBayar` adalah `{ id, nama, dihapus? }` (`src/lib/anggaran/metode-bayar.ts`, BRIEF P30). Pengeluaran menyimpan `metodeBayar?: string` (id); tanpa kolom itu berarti `METODE_TUNAI`. Metode bayar hanya label: tidak ada fungsi hitung yang membacanya selain `belanjaPerMetode` untuk `rekapPeriode().perMetode`. Menghapus metode hanya memberi `dihapus: true`, supaya catatan lama tetap punya nama, dan menambah lagi nama yang sama memunculkan id lama. `ambilPengaturan` merapikan daftar lewat `rapikanDaftarMetode` (Tunai selalu ada di depan).
 
 ### IndexedDB coretan (`jatah-harian-coretan`, versi 1)
 
@@ -321,7 +324,7 @@ Semua fungsi async dan hanya berjalan di browser (client component).
 | `tutupDb()` | Menutup koneksi (dipakai test) |
 | `semuaCoretan()`, `simpanCoretan(c)`, `hapusCoretan(id)` | Coretan di database `jatah-harian-coretan`, terbaru diubah di atas. `tutupDbCoretan()` untuk test |
 
-Format file backup: `{ app: 'jatah-harian', versiSkema: 2, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai } }`. `parseBackup` menerima skema 1 dan 2. File skema 1 dibaca apa adanya (tidak punya `bawaan-periode` maupun kolom `diambil`/`kurangDibawa`); `bawaan-periode` di file skema 1 ditolak. Hasil baca selalu berlabel skema 2. File skema 3 ke atas ditolak dengan pesan "perbarui aplikasi". Satu periode hanya boleh punya satu `bawaan-periode` aktif, dan `amplopId`-nya harus ada di periodenya. Setiap kolom teks (id, nama, catatan, waktu) paling panjang `TEKS_MAKS_BACKUP` (200 karakter); isian aplikasi paling panjang 80.
+Format file backup: `{ app: 'jatah-harian', versiSkema: 3, diekspor, periode[], transaksi[], pengaturan: { jamPengingat, mulaiPakai, metodeBayar? } }`. `parseBackup` menerima skema 1 sampai 3. Skema 3 menambah daftar `metodeBayar` di pengaturan dan kolom `metodeBayar` di pengeluaran; id metode pada pengeluaran yang tidak dihapus harus ada di daftar file (atau di daftar bawaan bila file tidak punya daftar). File tanpa daftar tidak mengganti daftar metode di HP saat dipulihkan. Hasil baca selalu berlabel skema terbaru. File skema 1 dibaca apa adanya (tidak punya `bawaan-periode` maupun kolom `diambil`/`kurangDibawa`); `bawaan-periode` di file skema 1 ditolak. File skema 4 ke atas ditolak dengan pesan "perbarui aplikasi". Satu periode hanya boleh punya satu `bawaan-periode` aktif, dan `amplopId`-nya harus ada di periodenya. Setiap kolom teks (id, nama, catatan, waktu) paling panjang `TEKS_MAKS_BACKUP` (200 karakter); isian aplikasi paling panjang 80.
 
 ### `@/lib/pengingat/ics`
 

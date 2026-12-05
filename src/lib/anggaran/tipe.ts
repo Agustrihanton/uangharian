@@ -53,6 +53,8 @@ export interface TransaksiPengeluaran extends DasarTransaksi {
   jenis: 'pengeluaran';
   nominal: number;
   pos: Pos;
+  /** Id metode bayar dari daftar di pengaturan; tidak ada berarti tunai. Hanya label, tidak ikut hitungan. */
+  metodeBayar?: string;
 }
 
 export interface TransaksiUangMasuk extends DasarTransaksi {
