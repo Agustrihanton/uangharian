@@ -2,6 +2,8 @@
 
 import { useId, useMemo, useState } from 'react';
 import {
+  BATAS_HARI_KE_BELAKANG,
+  akhirPeriode,
   catatPengeluaran,
   formatRupiah,
   hitungJatahHari,
@@ -16,7 +18,7 @@ import {
   type Tanggal,
   type TransaksiPengeluaran,
 } from '@/lib/anggaran';
-import { formatTanggal } from '../format';
+import { formatTanggal, labelTanggalDekat, pilihanTanggalCatat } from '../format';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { AngkaRupiah } from '../komponen/angka';
@@ -33,8 +35,9 @@ import { ilustrasiCatatan, kunciPos, posDariKunci, saranCatatan } from '../label
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
 /**
- * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. `tanggal` dipakai untuk
- * mencatat belanja hari lalu yang terlupa sebelum hari itu ditutup; bawaannya hari ini.
+ * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. Tanggalnya bisa dipilih sampai
+ * 7 hari ke belakang, untuk belanja yang baru sempat dicatat besoknya. `tanggal` adalah pilihan awal,
+ * misalnya dari lembar tutup hari untuk hari lalu yang terlupa; bawaannya hari ini.
  */
 export function LembarCatat({
   periode,
@@ -59,15 +62,22 @@ export function LembarCatat({
   const [teks, setTeks] = useState(() => teksDariNominal(lama?.nominal ?? 0));
   const [pos, setPos] = useState(() => (lama ? kunciPos(lama.pos) : 'harian'));
   const [catatan, setCatatan] = useState(lama?.catatan ?? '');
+  const [tanggalCatat, setTanggalCatat] = useState(() => lama?.tanggal ?? tanggal ?? d.hariIni);
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
   const [tanyaHapus, setTanyaHapus] = useState(false);
   const idCatatan = useId();
 
   const nominal = nominalDariTeks(teks);
-  const tanggalCatat = lama?.tanggal ?? tanggal ?? d.hariIni;
   const hariLain = tanggalCatat !== d.hariIni;
-  const jatahHari = useMemo(() => hitungJatahHari(periode, d.data.transaksi, tanggalCatat), [periode, d.data.transaksi, tanggalCatat]);
+  // Jatah dihitung tanpa catatan yang sedang diubah, supaya benar juga saat tanggalnya dipindah.
+  const transaksiLain = useMemo(
+    () => (lama ? d.data.transaksi.filter((t) => t.id !== lama.id) : d.data.transaksi),
+    [d.data.transaksi, lama],
+  );
+  const jatahHari = useMemo(() => hitungJatahHari(periode, transaksiLain, tanggalCatat), [periode, transaksiLain, tanggalCatat]);
+  /** Belanja uang harian catatan lama yang sudah terhitung di tanggal terpilih; 0 bila tanggalnya dipindah. */
+  const lamaHarian = lama?.pos.jenis === 'harian' && lama.tanggal === tanggalCatat ? lama.nominal : 0;
   const tutupHariItu = jatahHari.ok ? jatahHari.nilai.tutupHari : null;
   const ditutup = tutupHariItu !== null;
   const [tanyaLebih, setTanyaLebih] = useState(false);
@@ -76,7 +86,7 @@ export function LembarCatat({
   const buatHasil = (meta: Meta): Hasil<TransaksiPengeluaran> => {
     const isi = { nominal, pos: posDariKunci(pos), catatan };
     return lama
-      ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: lama.tanggal }, d.hariIni, meta.waktu)
+      ? ubahPengeluaran(d.data, lama.id, { ...isi, tanggal: tanggalCatat }, d.hariIni, meta.waktu)
       : catatPengeluaran(d.data, { ...isi, periodeId: periode.id, tanggal: tanggalCatat }, d.hariIni, meta);
   };
 
@@ -86,7 +96,6 @@ export function LembarCatat({
    */
   const peringatanDitutup = ((): string | null => {
     if (!tutupHariItu || pos !== 'harian') return null;
-    const lamaHarian = lama?.pos.jenis === 'harian' ? lama.nominal : 0;
     if (lama && nominal <= lamaHarian) return null;
     const awal = `${hariLain ? 'Hari itu' : 'Hari ini'} sudah ditutup.`;
     const dicelengin = tutupHariItu.nominalDicelengin;
@@ -107,15 +116,14 @@ export function LembarCatat({
 
   /**
    * Akibat nominal yang sedang diketik pada sisa jatah hari itu, hanya untuk uang harian di hari yang
-   * belum ditutup. Saat mengubah catatan, nominal lamanya dikembalikan dulu ke sisa jatah.
+   * belum ditutup. Saat mengubah catatan, jatah dihitung tanpa catatan lamanya (`transaksiLain`).
    */
   const dampak = useMemo(() => {
     if (pos !== 'harian' || !jatahHari.ok || ditutup) return null;
     const j = jatahHari.nilai;
-    const lamaHarian = lama?.pos.jenis === 'harian' ? lama.nominal : 0;
-    const sisaSebelum = j.sisaJatah + lamaHarian;
+    const sisaSebelum = j.sisaJatah;
     const sisaHariBesok = j.sisaHari - 1;
-    const saldoBesok = j.saldoAkhirHari + lamaHarian - nominal;
+    const saldoBesok = j.saldoAkhirHari - nominal;
     return {
       sisaSesudah: sisaSebelum - nominal,
       lebih: nominal - Math.max(sisaSebelum, 0),
@@ -123,7 +131,7 @@ export function LembarCatat({
       // hari-hari sesudahnya sudah dipengaruhi catatan lain.
       jatahBesok: !hariLain && sisaHariBesok >= 1 ? Math.max(Math.floor(saldoBesok / sisaHariBesok), 0) : null,
     };
-  }, [pos, jatahHari, ditutup, lama, nominal, hariLain]);
+  }, [pos, jatahHari, ditutup, nominal, hariLain]);
   const lewatJatah = dampak !== null && nominal > 0 && dampak.sisaSesudah < 0;
   const hariItu = hariLain ? 'hari itu' : 'hari ini';
 
@@ -145,6 +153,16 @@ export function LembarCatat({
     ];
   }, [periode, d.data, rp]);
 
+  const tanggalAwal = lama?.tanggal ?? tanggal;
+  const opsiTanggal = useMemo<OpsiPilihan<string>[]>(
+    () =>
+      pilihanTanggalCatat(periode.mulai, akhirPeriode(periode), d.hariIni, BATAS_HARI_KE_BELAKANG, tanggalAwal).map((t) => ({
+        nilai: t,
+        label: labelTanggalDekat(t, d.hariIni),
+      })),
+    [periode, d.hariIni, tanggalAwal],
+  );
+
   const saran = useMemo(() => saranCatatan(d.data.transaksi), [d.data.transaksi]);
 
   const tekan = (t: TombolKeypad) => {
@@ -156,6 +174,12 @@ export function LembarCatat({
   const pilihPos = (kunci: string) => {
     setTanyaLebih(false);
     setPos(kunci);
+  };
+
+  const pilihTanggal = (t: string) => {
+    setGalat(null);
+    setTanyaLebih(false);
+    setTanggalCatat(t);
   };
 
   async function simpan() {
@@ -273,6 +297,19 @@ export function LembarCatat({
           <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={pilihPos} gulir />
         </div>
 
+        {opsiTanggal.length > 1 ? (
+          <div className="mt-4">
+            <PilihanChip
+              nama="tanggal"
+              legend="Kapan belanjanya?"
+              opsi={opsiTanggal}
+              dipilih={tanggalCatat}
+              onPilih={pilihTanggal}
+              gulir
+            />
+          </div>
+        ) : null}
+
         <div className="mt-3">
           <Keypad onTekan={tekan} />
         </div>
@@ -287,7 +324,9 @@ export function LembarCatat({
           {tanyaHapus ? (
             <div className="rounded-xl border border-garis-kuat p-3">
               <p className="font-semibold">Hapus catatan {formatRupiah(lama?.nominal ?? 0)} ini?</p>
-              <p className={KETERANGAN}>Jatah hari ini akan dihitung tanpa catatan ini.</p>
+              <p className={KETERANGAN}>
+                Jatah {lama?.tanggal === d.hariIni ? 'hari ini' : 'hari itu'} akan dihitung tanpa catatan ini.
+              </p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(false)}>
                   Batal

@@ -5,10 +5,51 @@ import {
   formatTanggal,
   formatTanggalPendek,
   hashUntuk,
+  labelTanggalDekat,
   layarDariHash,
+  pilihanTanggalCatat,
   teksHariBerlaku,
   teksSisaHari,
 } from '@/ui/format';
+
+describe('pilihan tanggal di lembar catat', () => {
+  it('memberi label hari ini, kemarin, lalu nama hari pendek', () => {
+    expect(labelTanggalDekat('2026-12-07', '2026-12-07')).toBe('Hari ini');
+    expect(labelTanggalDekat('2026-12-06', '2026-12-07')).toBe('Kemarin');
+    expect(labelTanggalDekat('2026-12-05', '2026-12-07')).toBe('Sab, 5 Des');
+    expect(labelTanggalDekat('2026-12-31', '2027-01-01')).toBe('Kemarin');
+  });
+
+  it('menawarkan hari ini sampai batas hari ke belakang, terbaru dulu', () => {
+    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07', 3)).toEqual([
+      '2026-12-07',
+      '2026-12-06',
+      '2026-12-05',
+      '2026-12-04',
+    ]);
+  });
+
+  it('tidak menawarkan tanggal sebelum periode dimulai', () => {
+    expect(pilihanTanggalCatat('2026-12-06', '2027-01-05', '2026-12-07', 7)).toEqual(['2026-12-07', '2026-12-06']);
+    expect(pilihanTanggalCatat('2026-12-07', '2027-01-06', '2026-12-07', 7)).toEqual(['2026-12-07']);
+  });
+
+  it('tidak menawarkan tanggal sesudah akhir periode', () => {
+    expect(pilihanTanggalCatat('2026-11-01', '2026-12-05', '2026-12-07', 3)).toEqual(['2026-12-05', '2026-12-04']);
+  });
+
+  it('selalu menyertakan tanggal catatan yang sedang diubah walau di luar jangkauan', () => {
+    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07', 1, '2026-11-28')).toEqual([
+      '2026-12-07',
+      '2026-12-06',
+      '2026-11-28',
+    ]);
+    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07', 1, '2026-12-06')).toEqual([
+      '2026-12-07',
+      '2026-12-06',
+    ]);
+  });
+});
 
 describe('format tanggal', () => {
   it('menulis nama hari dan bulan Indonesia', () => {

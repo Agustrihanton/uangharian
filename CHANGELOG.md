@@ -3,6 +3,10 @@
 Format versi: `MAJOR.MINOR.PATCH`. Selama masih 0.x, versi minor naik untuk fitur baru dan versi patch untuk perbaikan.
 Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
 
+## Belum dirilis
+
+- Tanggal belanja bisa dipilih saat mencatat (hari ini, kemarin, sampai 7 hari ke belakang) dan dipindah saat mengubah catatan, untuk belanja yang baru sempat dicatat besoknya.
+
 ## 0.1.0 (2026-12-05)
 
 Rilis pertama Uang Harian di https://uangharian.vercel.app.

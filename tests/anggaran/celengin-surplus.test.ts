@@ -286,6 +286,36 @@ describe('belanja sesudah tutup hari mengurangi celengin hari itu (P15)', () => 
     expect(sesuaikanTutupHari(s.data, lupa, WAKTU_UBAH)).toBeNull();
   });
 
+  it('belanja kemarin yang terlanjur dicatat hari ini bisa dipindah ke kemarin dan mengurangi celengin kemarin', () => {
+    const s = skenarioContoh();
+    const lama = tutupDenganCelengin(s);
+    const salahHari = belanja(s, '2026-12-02', 5_000);
+
+    const pindah = pastikan(
+      ubahPengeluaran(s.data, salahHari.id, { tanggal: '2026-12-01', nominal: 5_000, pos: { jenis: 'harian' } }, '2026-12-02', WAKTU_UBAH),
+    );
+    expect(pindah).toMatchObject({ id: salahHari.id, tanggal: '2026-12-01', dibuatPada: salahHari.dibuatPada });
+    const baru = sesuaikanTutupHari(s.data, pindah, WAKTU_UBAH);
+    expect(baru).toEqual({ ...lama, nominalDicelengin: 14_333, diubahPada: WAKTU_UBAH });
+    simpan(s.data, berhasil(pindah));
+    simpan(s.data, berhasil(baru!));
+
+    const hariIni = pastikan(hitungJatahHari(s.periode, s.data.transaksi, '2026-12-02'));
+    expect(hariIni.jatah).toBe(49_333);
+    expect(hariIni.terpakai).toBe(0);
+  });
+
+  it('memindah belanja ke tanggal di masa depan atau di luar periode ditolak', () => {
+    const s = skenarioContoh();
+    const catatan = belanja(s, '2026-12-01', 5_000);
+    const ubah = (tanggal: Tanggal) =>
+      ubahPengeluaran(s.data, catatan.id, { tanggal, nominal: 5_000, pos: { jenis: 'harian' } }, '2026-12-01', WAKTU_UBAH);
+    const besok = ubah('2026-12-02');
+    expect(besok.ok ? null : besok.kode).toBe('TANGGAL_DI_MASA_DEPAN');
+    const sebelumMulai = ubah(tambahHari(s.periode.mulai, -1));
+    expect(sebelumMulai.ok ? null : sebelumMulai.kode).toBe('TANGGAL_DI_LUAR_PERIODE');
+  });
+
   it('celengin yang sudah ditransfer tidak dikurangi, kelebihan tersebar seperti biasa', () => {
     const s = skenarioContoh();
     tutupDenganCelengin(s);

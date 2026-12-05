@@ -1,6 +1,6 @@
 // Helper tampilan murni (tanpa DOM): teks tanggal, sisa hari, hari berlaku, dan peta hash ke layar.
 // Tidak ada aturan hitung uang di sini; semua angka uang berasal dari `@/lib/anggaran`.
-import { apakahTanggal, hariDalamMinggu, type Tanggal } from '@/lib/anggaran';
+import { apakahTanggal, hariDalamMinggu, tambahHari, type Tanggal } from '@/lib/anggaran';
 
 export const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
 export const NAMA_HARI_PENDEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
@@ -56,6 +56,40 @@ export function formatRentang(mulai: Tanggal, akhir: Tanggal, acuan: Tanggal): s
 export function teksSisaHari(sisaHari: number): string {
   if (sisaHari <= 1) return 'Hari terakhir sebelum gajian';
   return `${sisaHari} hari lagi sampai gajian`;
+}
+
+/** Label chip tanggal di lembar catat: `Hari ini`, `Kemarin`, atau `Sab, 4 Des`. */
+export function labelTanggalDekat(t: Tanggal, hariIni: Tanggal): string {
+  if (t === hariIni) return 'Hari ini';
+  if (apakahTanggal(t) && apakahTanggal(hariIni) && tambahHari(t, 1) === hariIni) return 'Kemarin';
+  if (!apakahTanggal(t)) return t;
+  return `${NAMA_HARI_PENDEK[hariDalamMinggu(t)]}, ${formatTanggalPendek(t)}`;
+}
+
+/**
+ * Tanggal yang bisa dipilih saat mencatat belanja, terbaru dulu: hari ini sampai `batas` hari ke belakang,
+ * hanya yang ada di rentang `mulai..akhir` periode. `tetap` (tanggal catatan yang sedang diubah, atau
+ * tanggal yang diminta lembar tutup hari) selalu ikut walau di luar jangkauan itu.
+ */
+export function pilihanTanggalCatat(
+  mulai: Tanggal,
+  akhir: Tanggal,
+  hariIni: Tanggal,
+  batas: number,
+  tetap?: Tanggal,
+): Tanggal[] {
+  const hasil: Tanggal[] = [];
+  if (apakahTanggal(mulai) && apakahTanggal(akhir) && apakahTanggal(hariIni)) {
+    for (let i = 0; i <= batas; i++) {
+      const t = tambahHari(hariIni, -i);
+      if (t >= mulai && t <= akhir) hasil.push(t);
+    }
+  }
+  if (tetap && apakahTanggal(tetap) && !hasil.includes(tetap)) {
+    hasil.push(tetap);
+    hasil.sort((a, b) => (a < b ? 1 : -1));
+  }
+  return hasil;
 }
 
 /** `[1,2,3,4,5]` menjadi `Senin sampai Jumat`; selain itu nama pendek urut Senin dulu. */
