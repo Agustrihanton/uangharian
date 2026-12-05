@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState } from 'react';
 import {
-  BATAS_HARI_KE_BELAKANG,
   akhirPeriode,
   catatPengeluaran,
   formatRupiah,
@@ -18,7 +17,7 @@ import {
   type Tanggal,
   type TransaksiPengeluaran,
 } from '@/lib/anggaran';
-import { formatTanggal, labelTanggalDekat, pilihanTanggalCatat } from '../format';
+import { formatTanggal, pilihanTanggalCatat } from '../format';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { AngkaRupiah } from '../komponen/angka';
@@ -28,6 +27,7 @@ import { Ilustrasi } from '../komponen/ilustrasi';
 import { IkonLebih } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
+import { PilihTanggal } from '../komponen/pilih-tanggal';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
 import { ilustrasiCatatan, kunciPos, posDariKunci, saranCatatan } from '../label';
@@ -35,9 +35,9 @@ import { ilustrasiCatatan, kunciPos, posDariKunci, saranCatatan } from '../label
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
 /**
- * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. Tanggalnya bisa dipilih sampai
- * 7 hari ke belakang, untuk belanja yang baru sempat dicatat besoknya. `tanggal` adalah pilihan awal,
- * misalnya dari lembar tutup hari untuk hari lalu yang terlupa; bawaannya hari ini.
+ * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. Tanggalnya bisa dipilih: hari ini,
+ * kemarin, atau tanggal lain di periode lewat kalender, untuk belanja yang baru sempat dicatat belakangan.
+ * `tanggal` adalah pilihan awal, misalnya dari lembar tutup hari untuk hari lalu yang terlupa; bawaannya hari ini.
  */
 export function LembarCatat({
   periode,
@@ -153,15 +153,7 @@ export function LembarCatat({
     ];
   }, [periode, d.data, rp]);
 
-  const tanggalAwal = lama?.tanggal ?? tanggal;
-  const opsiTanggal = useMemo<OpsiPilihan<string>[]>(
-    () =>
-      pilihanTanggalCatat(periode.mulai, akhirPeriode(periode), d.hariIni, BATAS_HARI_KE_BELAKANG, tanggalAwal).map((t) => ({
-        nilai: t,
-        label: labelTanggalDekat(t, d.hariIni),
-      })),
-    [periode, d.hariIni, tanggalAwal],
-  );
+  const opsiTanggal = useMemo(() => pilihanTanggalCatat(periode.mulai, akhirPeriode(periode), d.hariIni), [periode, d.hariIni]);
 
   const saran = useMemo(() => saranCatatan(d.data.transaksi), [d.data.transaksi]);
 
@@ -297,15 +289,18 @@ export function LembarCatat({
           <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={pilihPos} gulir />
         </div>
 
-        {opsiTanggal.length > 1 ? (
+        {/* Disembunyikan hanya di hari pertama periode, saat tidak ada tanggal lain yang bisa dipilih. */}
+        {opsiTanggal.min < opsiTanggal.max || tanggalCatat !== d.hariIni ? (
           <div className="mt-4">
-            <PilihanChip
+            <PilihTanggal
               nama="tanggal"
               legend="Kapan belanjanya?"
-              opsi={opsiTanggal}
-              dipilih={tanggalCatat}
+              nilai={tanggalCatat}
+              cepat={opsiTanggal.cepat}
+              min={opsiTanggal.min}
+              max={opsiTanggal.max}
+              hariIni={d.hariIni}
               onPilih={pilihTanggal}
-              gulir
             />
           </div>
         ) : null}

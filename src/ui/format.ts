@@ -66,30 +66,24 @@ export function labelTanggalDekat(t: Tanggal, hariIni: Tanggal): string {
   return `${NAMA_HARI_PENDEK[hariDalamMinggu(t)]}, ${formatTanggalPendek(t)}`;
 }
 
+export interface PilihanTanggalCatat {
+  /** Tanggal paling awal yang boleh dipilih: hari pertama periode. */
+  min: Tanggal;
+  /** Tanggal paling akhir: hari ini, atau akhir periode bila sudah lewat. */
+  max: Tanggal;
+  /** Chip cepat, terbaru dulu: hari ini dan kemarin yang ada di rentang `min..max`. */
+  cepat: Tanggal[];
+}
+
 /**
- * Tanggal yang bisa dipilih saat mencatat belanja, terbaru dulu: hari ini sampai `batas` hari ke belakang,
- * hanya yang ada di rentang `mulai..akhir` periode. `tetap` (tanggal catatan yang sedang diubah, atau
- * tanggal yang diminta lembar tutup hari) selalu ikut walau di luar jangkauan itu.
+ * Tanggal yang bisa dipilih saat mencatat atau mengubah belanja. Hari ini dan kemarin tampil sebagai
+ * chip; tanggal lain di periode dipilih lewat kalender. Aturan sahnya tetap di `periodeUntukDicatat`.
  */
-export function pilihanTanggalCatat(
-  mulai: Tanggal,
-  akhir: Tanggal,
-  hariIni: Tanggal,
-  batas: number,
-  tetap?: Tanggal,
-): Tanggal[] {
-  const hasil: Tanggal[] = [];
-  if (apakahTanggal(mulai) && apakahTanggal(akhir) && apakahTanggal(hariIni)) {
-    for (let i = 0; i <= batas; i++) {
-      const t = tambahHari(hariIni, -i);
-      if (t >= mulai && t <= akhir) hasil.push(t);
-    }
-  }
-  if (tetap && apakahTanggal(tetap) && !hasil.includes(tetap)) {
-    hasil.push(tetap);
-    hasil.sort((a, b) => (a < b ? 1 : -1));
-  }
-  return hasil;
+export function pilihanTanggalCatat(mulai: Tanggal, akhir: Tanggal, hariIni: Tanggal): PilihanTanggalCatat {
+  const max = akhir < hariIni ? akhir : hariIni;
+  if (!apakahTanggal(mulai) || !apakahTanggal(max) || !apakahTanggal(hariIni)) return { min: mulai, max, cepat: [] };
+  const cepat = [hariIni, tambahHari(hariIni, -1)].filter((t) => t >= mulai && t <= max);
+  return { min: mulai, max, cepat };
 }
 
 /** `[1,2,3,4,5]` menjadi `Senin sampai Jumat`; selain itu nama pendek urut Senin dulu. */

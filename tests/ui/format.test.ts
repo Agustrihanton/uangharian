@@ -20,34 +20,29 @@ describe('pilihan tanggal di lembar catat', () => {
     expect(labelTanggalDekat('2026-12-31', '2027-01-01')).toBe('Kemarin');
   });
 
-  it('menawarkan hari ini sampai batas hari ke belakang, terbaru dulu', () => {
-    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07', 3)).toEqual([
-      '2026-12-07',
-      '2026-12-06',
-      '2026-12-05',
-      '2026-12-04',
-    ]);
+  it('bisa memilih dari hari pertama periode sampai hari ini, dengan chip hari ini dan kemarin', () => {
+    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07')).toEqual({
+      min: '2026-11-25',
+      max: '2026-12-07',
+      cepat: ['2026-12-07', '2026-12-06'],
+    });
   });
 
-  it('tidak menawarkan tanggal sebelum periode dimulai', () => {
-    expect(pilihanTanggalCatat('2026-12-06', '2027-01-05', '2026-12-07', 7)).toEqual(['2026-12-07', '2026-12-06']);
-    expect(pilihanTanggalCatat('2026-12-07', '2027-01-06', '2026-12-07', 7)).toEqual(['2026-12-07']);
+  it('tanpa chip kemarin di hari pertama periode', () => {
+    expect(pilihanTanggalCatat('2026-12-07', '2027-01-06', '2026-12-07')).toEqual({
+      min: '2026-12-07',
+      max: '2026-12-07',
+      cepat: ['2026-12-07'],
+    });
   });
 
-  it('tidak menawarkan tanggal sesudah akhir periode', () => {
-    expect(pilihanTanggalCatat('2026-11-01', '2026-12-05', '2026-12-07', 3)).toEqual(['2026-12-05', '2026-12-04']);
-  });
-
-  it('selalu menyertakan tanggal catatan yang sedang diubah walau di luar jangkauan', () => {
-    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07', 1, '2026-11-28')).toEqual([
-      '2026-12-07',
-      '2026-12-06',
-      '2026-11-28',
-    ]);
-    expect(pilihanTanggalCatat('2026-11-25', '2026-12-24', '2026-12-07', 1, '2026-12-06')).toEqual([
-      '2026-12-07',
-      '2026-12-06',
-    ]);
+  it('tidak melewati akhir periode bila gajian sudah lewat', () => {
+    expect(pilihanTanggalCatat('2026-11-01', '2026-12-05', '2026-12-07')).toEqual({
+      min: '2026-11-01',
+      max: '2026-12-05',
+      cepat: [],
+    });
+    expect(pilihanTanggalCatat('2026-11-01', '2026-12-06', '2026-12-07').cepat).toEqual(['2026-12-06']);
   });
 });
 

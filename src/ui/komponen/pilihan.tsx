@@ -8,7 +8,7 @@ export interface OpsiPilihan<T extends string> {
   keterangan?: ReactNode;
 }
 
-function Centang() {
+export function Centang() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -16,11 +16,11 @@ function Centang() {
   );
 }
 
-const CHIP_DASAR =
+export const CHIP_DASAR =
   'transisi-tekan inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-1.5 text-left font-semibold';
-const CHIP_PILIH = 'border-aksen bg-aksen text-di-aksen';
+export const CHIP_PILIH = 'border-aksen bg-aksen text-di-aksen';
 /** Chip yang belum dipilih: pil krem tanpa tepi terlihat, sama dengan tombol kedua. */
-const CHIP_BIASA = 'border-transparent bg-catatan text-tinta hover:bg-sorot';
+export const CHIP_BIASA = 'border-transparent bg-catatan text-tinta hover:bg-sorot';
 
 /**
  * Satu pilihan dari beberapa (radio), tampil sebagai chip bulat. Chip terpilih terisi rose dan

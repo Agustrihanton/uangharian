@@ -5,7 +5,7 @@ Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
 
 ## Belum dirilis
 
-- Tanggal belanja bisa dipilih saat mencatat (hari ini, kemarin, sampai 7 hari ke belakang) dan dipindah saat mengubah catatan, untuk belanja yang baru sempat dicatat besoknya.
+- Tanggal belanja bisa dipilih saat mencatat dan dipindah saat mengubah catatan: hari ini, kemarin, atau tanggal lain di periode lewat kalender. Cocok untuk belanja yang baru sempat dicatat belakangan.
 
 ## 0.1.0 (2026-12-05)
 
