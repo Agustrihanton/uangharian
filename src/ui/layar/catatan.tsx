@@ -11,7 +11,7 @@ import {
   type Periode,
   type Tanggal,
 } from '@/lib/anggaran';
-import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
+import { tautanWhatsApp, teksRekapPeriode, teksRingkasanHari } from '../bagikan';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { formatRentang, formatTanggal } from '../format';
@@ -111,6 +111,11 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
     }
     return peta;
   }, [r, batas, periode, d.data.transaksi, d.hariIni]);
+  const adaCatatan = r.belanja.total > 0 || r.uangMasuk > 0;
+  const tautanRekap = useMemo(
+    () => (adaCatatan ? tautanWhatsApp(teksRekapPeriode(periode, d.data.transaksi, d.hariIni)) : null),
+    [adaCatatan, periode, d.data.transaksi, d.hariIni],
+  );
   const akhir = akhirPeriode(periode);
   // Periode yang sudah ditutup tidak bisa diubah (mesin hitung menolaknya), jadi barisnya hanya ditampilkan.
   const ubah = arsip ? undefined : (id: string) => onBuka({ jenis: 'catat', ubahId: id });
@@ -171,6 +176,12 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
                 ))}
               </dl>
             </>
+          ) : null}
+          {tautanRekap ? (
+            <a href={tautanRekap} target="_blank" rel="noopener noreferrer" className={`${TOMBOL_KEDUA} mt-4 w-full gap-2`}>
+              <IkonWhatsApp />
+              Kirim rekap semua hari ke WhatsApp
+            </a>
           ) : null}
           <p className={`mt-3 ${KETERANGAN}`}>
             {arsip
