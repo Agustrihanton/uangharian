@@ -38,6 +38,25 @@ describe('teksRingkasanHari', () => {
     expect(teks).toContain('https://uangharian.vercel.app');
   });
 
+  it('hari yang sudah lewat memakai jatah hari itu tanpa sisa uang sampai gajian', () => {
+    const s = skenarioContoh();
+    simpan(
+      s.data,
+      catatPengeluaran(
+        s.data,
+        { periodeId: s.periode.id, tanggal: '2026-12-01', nominal: 20_000, pos: { jenis: 'harian' }, catatan: 'Sayur dan tempe' },
+        '2026-12-01',
+        s.meta,
+      ),
+    );
+    const teks = nbsp(teksRingkasanHari(s.periode, s.data.transaksi, '2026-12-01', '2026-12-03'));
+    expect(teks).toContain('*Belanja Selasa, 1 Desember*');
+    expect(teks).toContain('*Total: Rp 20.000*');
+    expect(teks).toContain('Jatah hari itu: Rp 49.333');
+    expect(teks).toContain('Sisa jatah: Rp 29.333');
+    expect(teks).not.toContain('sampai gajian');
+  });
+
   it('memberi tahu bila belum ada belanja, dan tautan WhatsApp meng-encode teks', () => {
     const s = skenarioContoh();
     const teks = teksRingkasanHari(s.periode, s.data.transaksi, '2026-12-01', '2026-12-01');

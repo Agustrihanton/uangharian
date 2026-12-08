@@ -1,13 +1,24 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { METODE_TUNAI, akhirPeriode, arsipPeriode, namaMetode, rekapPeriode, type JatahRekap, type Periode } from '@/lib/anggaran';
+import {
+  METODE_TUNAI,
+  akhirPeriode,
+  arsipPeriode,
+  namaMetode,
+  rekapPeriode,
+  type JatahRekap,
+  type Periode,
+  type Tanggal,
+} from '@/lib/anggaran';
+import { tautanWhatsApp, teksRingkasanHari } from '../bagikan';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
 import { formatRentang, formatTanggal } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { DaftarCatatan } from '../komponen/daftar-catatan';
-import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA } from '../komponen/gaya';
+import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA, TOMBOL_TEKS } from '../komponen/gaya';
+import { IkonWhatsApp } from '../komponen/ikon-whatsapp';
 import { IkonLebih, IkonSisih } from '../komponen/kotak-status';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { gantiLayar, useBagianHash } from '../navigasi';
@@ -92,6 +103,14 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
   const [batas, setBatas] = useState(HARI_PER_MUAT);
   const [semuaArsip, setSemuaArsip] = useState(false);
   const sisaTersembunyi = r.hari.length - batas;
+  // Tautan WhatsApp hanya untuk hari yang tampil dan ada belanjanya; tidak dihitung ulang saat angka disamarkan.
+  const tautanHari = useMemo(() => {
+    const peta = new Map<Tanggal, string>();
+    for (const h of r.hari.slice(0, batas)) {
+      if (h.belanja > 0) peta.set(h.tanggal, tautanWhatsApp(teksRingkasanHari(periode, d.data.transaksi, h.tanggal, d.hariIni)));
+    }
+    return peta;
+  }, [r, batas, periode, d.data.transaksi, d.hariIni]);
   const akhir = akhirPeriode(periode);
   // Periode yang sudah ditutup tidak bisa diubah (mesin hitung menolaknya), jadi barisnya hanya ditampilkan.
   const ubah = arsip ? undefined : (id: string) => onBuka({ jenis: 'catat', ubahId: id });
@@ -204,28 +223,44 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
           </p>
         ) : (
           <ol className="mt-3 grid gap-3">
-            {r.hari.slice(0, batas).map((h) => (
-              <li key={h.tanggal} className="kartu rounded-2xl px-4 pt-3 pb-1">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="min-w-0 font-bold">{formatTanggal(h.tanggal, d.hariIni)}</h3>
-                  <p className="angka shrink-0 font-semibold">
-                    <span className="sr-only">Belanja </span>
-                    {rp(h.belanja)}
+            {r.hari.slice(0, batas).map((h) => {
+              const tanggal = formatTanggal(h.tanggal, d.hariIni);
+              const tautan = tautanHari.get(h.tanggal);
+              return (
+                <li key={h.tanggal} className="kartu rounded-2xl px-4 pt-3 pb-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="min-w-0 font-bold">{tanggal}</h3>
+                    <p className="angka shrink-0 font-semibold">
+                      <span className="sr-only">Belanja </span>
+                      {rp(h.belanja)}
+                    </p>
+                  </div>
+                  <p className="mt-0.5 text-sm text-redup">
+                    {!arsip && h.tanggal === d.hariIni ? 'Hari ini' : `Hari ke-${h.hariKe}`}
+                    <span aria-hidden="true"> · </span>
+                    <span className="sr-only">, </span>
+                    <KeadaanHari j={h.jatah} rp={rp} />
                   </p>
-                </div>
-                <p className="mt-0.5 text-sm text-redup">
-                  {!arsip && h.tanggal === d.hariIni ? 'Hari ini' : `Hari ke-${h.hariKe}`}
-                  <span aria-hidden="true"> · </span>
-                  <span className="sr-only">, </span>
-                  <KeadaanHari j={h.jatah} rp={rp} />
-                </p>
-                {h.catatan.length > 0 ? (
-                  <DaftarCatatan periode={periode} catatan={h.catatan} onUbah={ubah} className="mt-1" />
-                ) : (
-                  <p className="pt-1 pb-2 text-sm text-redup">Tidak ada catatan.</p>
-                )}
-              </li>
-            ))}
+                  {h.catatan.length > 0 ? (
+                    <div className="garis-nota mt-1">
+                      <DaftarCatatan periode={periode} catatan={h.catatan} onUbah={ubah} className="" />
+                      {tautan ? (
+                        <p className="py-1">
+                          <a href={tautan} target="_blank" rel="noopener noreferrer" className={`${TOMBOL_TEKS} -ml-1 gap-2`}>
+                            <IkonWhatsApp />
+                            <span>
+                              Kirim ke WhatsApp<span className="sr-only">, catatan {tanggal}</span>
+                            </span>
+                          </a>
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="pt-1 pb-2 text-sm text-redup">Tidak ada catatan.</p>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         )}
         {sisaTersembunyi > 0 ? (

@@ -42,6 +42,8 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 
 - P30 Tanggal dan metode bayar saat mencatat (2026-12-06): pemilik sering baru sempat mencatat belanja besoknya, jadi tanggal belanja bisa dipilih (hari ini, kemarin, atau tanggal lain di periode lewat kalender), juga saat mengubah catatan. Pemilik juga minta tiap belanja bisa diberi metode bayar (tunai, transfer bank, DANA, ShopeePay, dan lainnya) yang daftarnya diatur sendiri. Metode bayar hanya label dan total per metode di layar Catatan; jatah, saldo, dan celengan tidak dihitung per dompet. Daftar awal berisi contoh siap pakai yang bisa diubah atau dihapus, kecuali Tunai.
 
+- P31 Kirim catatan per hari ke WhatsApp (2026-12-09): pemilik minta catatan hari-hari sebelumnya juga bisa dikirim ke WhatsApp, tidak hanya hari ini. Tiap kartu hari di layar Catatan (periode ini dan arsip) yang ada belanjanya punya tombol "Kirim ke WhatsApp" dengan teks ringkasan yang sama seperti P8. Untuk hari yang sudah lewat, teksnya menyebut jatah hari itu tanpa sisa uang sampai gajian. Rekap satu periode penuh sengaja belum dibuat: teksnya bisa sangat panjang untuk tautan `wa.me`.
+
 ## Masalah
 
 Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.
