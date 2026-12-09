@@ -72,15 +72,61 @@ function KotakPesan({ pesan }: { pesan: Pesan }) {
   );
 }
 
-/** Satu topik di layar Atur: kartu dengan ilustrasi kecil di samping judul. */
-function Bagian({ id, judul, ilustrasi, children }: { id: string; judul: string; ilustrasi: NamaIlustrasi; children: ReactNode }) {
+/**
+ * Satu topik di layar Atur: kartu dengan ilustrasi kecil di samping judul. `lipat` untuk topik yang jarang
+ * dipakai (pulihkan, pengingat, hapus semua): kartunya tertutup sampai judulnya ditekan, supaya layar Atur
+ * tidak panjang. `bukaAwal` membukanya sejak awal; sesudah itu pengguna yang mengatur, jadi pesan hasil
+ * di dalamnya tidak ikut tertutup saat data berubah.
+ */
+function Bagian({
+  id,
+  judul,
+  ilustrasi,
+  children,
+  lipat = false,
+  bukaAwal = false,
+  ringkasan,
+}: {
+  id: string;
+  judul: string;
+  ilustrasi: NamaIlustrasi;
+  children: ReactNode;
+  lipat?: boolean;
+  bukaAwal?: boolean;
+  /** Satu baris kecil di bawah judul selama kartu tertutup, misalnya jam pengingat sekarang. */
+  ringkasan?: string;
+}) {
+  const [buka, setBuka] = useState(bukaAwal);
+  const kartu = 'kartu mt-4 rounded-3xl p-4 first:mt-0 min-[400px]:p-5';
+  if (!lipat) {
+    return (
+      <section className={kartu} aria-labelledby={id}>
+        <h2 id={id} className={`${JUDUL_BAGIAN} flex items-center gap-2`}>
+          <Ilustrasi nama={ilustrasi} ukuran={32} />
+          {judul}
+        </h2>
+        {children}
+      </section>
+    );
+  }
   return (
-    <section className="kartu mt-4 rounded-3xl p-4 first:mt-0 min-[400px]:p-5" aria-labelledby={id}>
-      <h2 id={id} className={`${JUDUL_BAGIAN} flex items-center gap-2`}>
-        <Ilustrasi nama={ilustrasi} ukuran={32} />
-        {judul}
-      </h2>
-      {children}
+    <section className={kartu} aria-labelledby={id}>
+      <details className="group/bagian" open={buka} onToggle={(e) => setBuka(e.currentTarget.open)}>
+        {/* Margin negatif: seluruh kepala kartu jadi area tekan, bukan hanya teks judulnya. */}
+        <summary className="transisi-tekan -m-4 flex min-h-12 list-none items-center gap-2 rounded-3xl p-4 hover:bg-sorot active:bg-sorot min-[400px]:-m-5 min-[400px]:p-5 [&::-webkit-details-marker]:hidden">
+          <Ilustrasi nama={ilustrasi} ukuran={32} />
+          <span className="min-w-0 flex-1">
+            <h2 id={id} className={JUDUL_BAGIAN}>
+              {judul}
+            </h2>
+            {ringkasan ? <span className={`block group-open/bagian:hidden ${KETERANGAN}`}>{ringkasan}</span> : null}
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="transisi-putar size-5 shrink-0 text-redup group-open/bagian:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <div className="pt-4 min-[400px]:pt-5">{children}</div>
+      </details>
     </section>
   );
 }
@@ -322,8 +368,9 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
             <KotakPesan pesan={pesanBackup} />
           </Bagian>
 
-          <Bagian id={`${id}-pulihkan`} judul="Pulihkan dari file backup" ilustrasi="map-terbuka">
-            <p className={`mt-2 ${KETERANGAN}`}>
+          {/* Tanpa data, orang datang ke sini justru untuk memulihkan (tautan di layar pertama), jadi langsung terbuka. */}
+          <Bagian id={`${id}-pulihkan`} judul="Pulihkan dari file backup" ilustrasi="map-terbuka" lipat bukaAwal={!adaData}>
+            <p className={KETERANGAN}>
               Pilih file uang-harian-backup (atau jatah-harian-backup untuk file lama). Isinya dicek dulu sebelum apa pun diganti.
             </p>
             <input
@@ -381,8 +428,8 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
             <KotakPesan pesan={pesanSamar} />
           </Bagian>
 
-          <Bagian id={`${id}-pengingat`} judul="Pengingat tutup hari" ilustrasi="weker">
-            <p className={`mt-2 ${KETERANGAN}`}>
+          <Bagian id={`${id}-pengingat`} judul="Pengingat tutup hari" ilustrasi="weker" lipat ringkasan={apakahJam(jam) ? `Jam ${jam}` : undefined}>
+            <p className={KETERANGAN}>
               Aplikasi ini tidak bisa mengirim notifikasi, jadi pasang acara harian di kalender HP. Mulai jam ini juga,
               aplikasi menanyakan tutup hari saat dibuka.
             </p>
@@ -423,9 +470,9 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
             </a>
           </Bagian>
 
-          <Bagian id={`${id}-hapus`} judul="Hapus semua data" ilustrasi="tempat-sampah">
+          <Bagian id={`${id}-hapus`} judul="Hapus semua data" ilustrasi="tempat-sampah" lipat>
             {tanyaHapus ? (
-              <div className="mt-3 rounded-2xl border-2 border-tinta p-4">
+              <div className="rounded-2xl border-2 border-tinta p-4">
                 <p className="font-semibold">Hapus semua periode, catatan, dan celengan di HP ini?</p>
                 <p className="mt-1">Ini tidak bisa dibatalkan. Simpan file backup dulu bila masih perlu.</p>
                 <div className="mt-3 grid gap-2">
@@ -439,7 +486,7 @@ export function LayarPengaturan({ adaPeriode }: { adaPeriode: boolean }) {
               </div>
             ) : (
               <>
-                <p className={`mt-1 ${KETERANGAN}`}>Untuk mulai dari nol atau sebelum memberikan HP ke orang lain.</p>
+                <p className={KETERANGAN}>Untuk mulai dari nol atau sebelum memberikan HP ke orang lain.</p>
                 <button type="button" className={`${TOMBOL_KEDUA} mt-3 w-full`} onClick={() => setTanyaHapus(true)} disabled={!adaData}>
                   Hapus semua data
                 </button>

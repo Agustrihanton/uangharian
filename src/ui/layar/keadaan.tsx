@@ -9,7 +9,8 @@ import { JUDUL_LAYAR, KOLOM, TOMBOL_KEDUA, TOMBOL_TEKS, TOMBOL_UTAMA } from '../
 
 export function LayarMemuat() {
   return (
-    <main className={`${KOLOM} flex min-h-dvh items-center justify-center`}>
+    <main className={`${KOLOM} gerak-tunda flex min-h-dvh flex-col items-center justify-center gap-3`}>
+      <MaskotCelengan className="w-24" />
       <p role="status" className="text-redup">
         Membuka catatan…
       </p>

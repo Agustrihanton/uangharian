@@ -242,6 +242,13 @@
       bottom: 0;
     }
   }
+
+  /* Layar pendek: lembar boleh lebih tinggi. Batasnya sama dengan `useLayarPendek` (src/ui/layar-pendek.ts). */
+  @media (max-height: 47.4rem) {
+    .lembar {
+      max-height: 97dvh;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -289,6 +296,11 @@
 
   .lembar[open] {
     animation: lembar-naik 180ms ease-out;
+  }
+
+  /* Layar memuat baru muncul sesudah jeda singkat, supaya tidak berkedip bila catatan terbuka cepat. */
+  .gerak-tunda {
+    animation: pudar 240ms ease-out 200ms both;
   }
 
   /* Cerita sehari di landing page (src/app/_landing/cerita-sehari.tsx). */

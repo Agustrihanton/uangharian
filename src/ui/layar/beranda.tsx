@@ -158,6 +158,7 @@ export function LayarBeranda({
       : null;
   const bukaHariIni = bisaDibuka?.tanggal === d.hariIni;
   const sisaBerubah = usePernahBerubah(sisaTampil);
+  const adaKartuJatah = r.status === 'berjalan' && j !== null;
 
   async function bukaLagi() {
     if (!bisaDibuka || membuka) return;
@@ -179,6 +180,64 @@ export function LayarBeranda({
     }
   }
 
+  const adaPengingat = ingatRuang || ingatTransfer || ingatBackup;
+  // Di layar berjalan pengingat tampil sesudah kartu jatah (di komputer: di atas kolom kanan), supaya
+  // angka jatah dan tombol Catat belanja tidak terdorong turun. Di keadaan lain tetap di bawah kepala layar.
+  const pengingat = adaPengingat ? (
+    <>
+      {ingatRuang ? (
+        <Banner
+          aksi={
+            <>
+              <a href={hashUntuk('atur')} className={TOMBOL_TEKS}>
+                Simpan backup
+              </a>
+              <button type="button" className={TOMBOL_TEKS} onClick={tundaRuangSekarang}>
+                Nanti
+              </button>
+            </>
+          }
+        >
+          Memori HP hampir penuh, jadi catatan baru bisa gagal tersimpan. Simpan file backup, lalu kosongkan memori HP.
+        </Banner>
+      ) : null}
+      {ingatTransfer ? (
+        <Banner
+          aksi={
+            <>
+              <a href={hashUntuk('celengan')} className={TOMBOL_TEKS}>
+                Buka celengan
+              </a>
+              <button type="button" className={TOMBOL_TEKS} onClick={tundaTransferSekarang}>
+                Nanti
+              </button>
+            </>
+          }
+        >
+          Ada {rp(celengan.belumDitransfer)} di celengan yang belum ditransfer ke bank.
+        </Banner>
+      ) : null}
+      {ingatBackup ? (
+        <Banner
+          aksi={
+            <>
+              <a href={hashUntuk('atur')} className={TOMBOL_TEKS}>
+                Simpan backup
+              </a>
+              <button type="button" className={TOMBOL_TEKS} onClick={tundaBackupSekarang}>
+                Nanti
+              </button>
+            </>
+          }
+        >
+          {d.pengaturan.backupTerakhir
+            ? `Backup terakhir ${formatTanggal(d.pengaturan.backupTerakhir, d.hariIni)}. Simpan lagi supaya catatan aman kalau HP rusak atau hilang.`
+            : 'Catatan belum pernah di-backup. Simpan satu file backup supaya aman kalau HP rusak atau hilang.'}
+        </Banner>
+      ) : null}
+    </>
+  ) : null;
+
   return (
     <main className={`${KOLOM_LEBAR} pt-6 pb-32 lg:pt-10 lg:pb-16`}>
       <header className="flex items-start justify-between gap-3">
@@ -193,60 +252,7 @@ export function LayarBeranda({
         <TombolSamar className="-mt-2 -mr-3" />
       </header>
 
-      {ingatRuang || ingatTransfer || ingatBackup ? (
-        <div className="mt-4 grid gap-2 lg:grid-cols-2">
-          {ingatRuang ? (
-            <Banner
-              aksi={
-                <>
-                  <a href={hashUntuk('atur')} className={TOMBOL_TEKS}>
-                    Simpan backup
-                  </a>
-                  <button type="button" className={TOMBOL_TEKS} onClick={tundaRuangSekarang}>
-                    Nanti
-                  </button>
-                </>
-              }
-            >
-              Memori HP hampir penuh, jadi catatan baru bisa gagal tersimpan. Simpan file backup, lalu kosongkan memori HP.
-            </Banner>
-          ) : null}
-          {ingatTransfer ? (
-            <Banner
-              aksi={
-                <>
-                  <a href={hashUntuk('celengan')} className={TOMBOL_TEKS}>
-                    Buka celengan
-                  </a>
-                  <button type="button" className={TOMBOL_TEKS} onClick={tundaTransferSekarang}>
-                    Nanti
-                  </button>
-                </>
-              }
-            >
-              Ada {rp(celengan.belumDitransfer)} di celengan yang belum ditransfer ke bank.
-            </Banner>
-          ) : null}
-          {ingatBackup ? (
-            <Banner
-              aksi={
-                <>
-                  <a href={hashUntuk('atur')} className={TOMBOL_TEKS}>
-                    Simpan backup
-                  </a>
-                  <button type="button" className={TOMBOL_TEKS} onClick={tundaBackupSekarang}>
-                    Nanti
-                  </button>
-                </>
-              }
-            >
-              {d.pengaturan.backupTerakhir
-                ? `Backup terakhir ${formatTanggal(d.pengaturan.backupTerakhir, d.hariIni)}. Simpan lagi supaya catatan aman kalau HP rusak atau hilang.`
-                : 'Catatan belum pernah di-backup. Simpan satu file backup supaya aman kalau HP rusak atau hilang.'}
-            </Banner>
-          ) : null}
-        </div>
-      ) : null}
+      {pengingat && !adaKartuJatah ? <div className="mt-4 grid gap-2 lg:grid-cols-2">{pengingat}</div> : null}
 
       {r.status === 'belum-mulai' ? (
         <section className="mt-10 lg:max-w-[36rem]">
@@ -356,7 +362,8 @@ export function LayarBeranda({
           </div>
 
           <div>
-            <section className="mt-10 lg:mt-0" aria-labelledby="judul-riwayat">
+            {pengingat ? <div className="mt-4 grid gap-2 lg:mt-0">{pengingat}</div> : null}
+            <section className={`mt-8 ${pengingat ? 'lg:mt-8' : 'lg:mt-0'}`} aria-labelledby="judul-riwayat">
               <h2 id="judul-riwayat" className="text-[1.0625rem] font-bold">
                 Catatan hari ini
               </h2>

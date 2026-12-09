@@ -12,6 +12,10 @@ Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
 - Catat belanja dan Uang masuk lagi lebih cepat: angka dan keypad selalu terlihat di bawah lembar tanpa menggulir. Sumber uang, metode bayar, dan tanggal diringkas jadi satu baris yang dibuka saat perlu.
 - Angka sisa jatah membesar sekejap sesudah belanja disimpan, catatan hari ini tampil di dalam kartu, dan baris belanja yang bisa diubah diberi panah kecil.
 - Lembar yang terbuka ikut tertutup saat pindah layar lewat tombol kembali.
+- Pengingat di layar Hari ini pindah ke bawah kartu jatah, jadi angka jatah dan tombol Catat belanja selalu di atas.
+- Layar Atur lebih pendek: Pulihkan dari file backup, Pengingat tutup hari, dan Hapus semua data dilipat sampai judulnya ditekan.
+- Di HP berlayar pendek, lembar Catat belanja merapat supaya pilihan Dari, Bayar, dan Tanggal terlihat tanpa menggulir.
+- Layar memuat menampilkan maskot.
 
 ## 0.1.0 (2026-12-05)
 

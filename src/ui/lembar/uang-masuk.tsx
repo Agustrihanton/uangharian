@@ -10,6 +10,7 @@ import { Lembar } from '../komponen/lembar';
 import { PapanNominal } from '../komponen/papan-nominal';
 import { PilihanChip } from '../komponen/pilihan';
 import { nominalDariTeks, tekanKeypad, type TombolKeypad } from '../keypad-nilai';
+import { useLayarPendek } from '../layar-pendek';
 
 type Tujuan = 'harian' | 'celengan';
 
@@ -29,6 +30,7 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
   const idCatatan = useId();
+  const pendek = useLayarPendek();
   const nominal = nominalDariTeks(teks);
 
   const tekan = (t: TombolKeypad) => {
@@ -98,7 +100,7 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
       <div>
         <PilihanChip nama="tujuan" legend="Masuk ke mana?" opsi={OPSI_TUJUAN} dipilih={tujuan} onPilih={setTujuan} gulir />
         <div className="mt-4">
-          <label htmlFor={idCatatan} className="mb-2 block font-semibold">
+          <label htmlFor={idCatatan} className={pendek ? 'sr-only' : 'mb-2 block font-semibold'}>
             Catatan <span className="font-normal text-redup">(boleh kosong)</span>
           </label>
           <input
@@ -109,7 +111,7 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
             enterKeyHint="done"
             autoComplete="off"
             onChange={(e) => setCatatan(e.target.value)}
-            placeholder="Misalnya: kiriman dari ibu"
+            placeholder={pendek ? 'Catatan (boleh kosong)' : 'Misalnya: kiriman dari ibu'}
             className={INPUT}
           />
         </div>

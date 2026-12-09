@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import type { TombolKeypad } from '../keypad-nilai';
+import { useLayarPendek } from '../layar-pendek';
 import { AngkaRupiah } from './angka';
 import { Keypad } from './keypad';
 
@@ -23,6 +24,7 @@ export function PapanNominal({
   /** Pesan galat dan tombol aksi di bawah keypad. */
   children: ReactNode;
 }) {
+  const pendek = useLayarPendek();
   return (
     <div className="papan-nominal -mx-4 mt-4 border-t border-garis bg-permukaan px-4 pt-3 pb-1">
       <p className="text-center" aria-live="polite">
@@ -32,7 +34,7 @@ export function PapanNominal({
         {info}
       </div>
       <div className="mt-2">
-        <Keypad onTekan={onTekan} />
+        <Keypad onTekan={onTekan} ringkas={pendek} />
       </div>
       <div className="mt-3">{children}</div>
     </div>

@@ -35,6 +35,7 @@ import { PilihanRingkas, type ButirRingkas } from '../komponen/pilihan-ringkas';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
 import { ilustrasiCatatan, kunciPos, posDariKunci, saranCatatan } from '../label';
+import { useLayarPendek } from '../layar-pendek';
 
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
 
@@ -81,6 +82,8 @@ export function LembarCatat({
   const tombolTanggal = useRef<HTMLButtonElement>(null);
   const idCatatan = useId();
   const idPanel = useId();
+  // Di layar pendek label pindah ke placeholder, supaya baris Dari/Bayar/Tanggal tidak tertutup keypad.
+  const pendek = useLayarPendek();
 
   const nominal = nominalDariTeks(teks);
   const hariLain = tanggalCatat !== d.hariIni;
@@ -298,7 +301,7 @@ export function LembarCatat({
         ) : null}
 
         <div>
-          <label htmlFor={idCatatan} className="mb-2 block font-semibold">
+          <label htmlFor={idCatatan} className={pendek ? 'sr-only' : 'mb-2 block font-semibold'}>
             Belanja apa? <span className="font-normal text-redup">(boleh kosong)</span>
           </label>
           <input
@@ -309,7 +312,7 @@ export function LembarCatat({
             enterKeyHint="done"
             autoComplete="off"
             onChange={(e) => setCatatan(e.target.value)}
-            placeholder="Misalnya: sayur dan telur"
+            placeholder={pendek ? 'Belanja apa? (boleh kosong)' : 'Misalnya: sayur dan telur'}
             className={INPUT}
           />
           <div role="group" aria-label="Pilihan cepat belanja apa" className="tanpa-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1">
