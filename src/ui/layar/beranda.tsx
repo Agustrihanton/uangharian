@@ -61,6 +61,17 @@ function useTunda(kunci: string, hariIni: string): [boolean, () => void] {
 }
 
 /**
+ * `true` sesudah nilai pernah berbeda dari saat layar dibuka. Dipakai supaya angka sisa jatah membesar
+ * sekejap hanya ketika berubah (sesudah mencatat belanja), bukan saat layar pertama tampil.
+ */
+function usePernahBerubah(nilai: number): boolean {
+  const [awal] = useState(nilai);
+  const [pernah, setPernah] = useState(false);
+  if (!pernah && nilai !== awal) setPernah(true);
+  return pernah;
+}
+
+/**
  * Kalimat di bawah angka sisa jatah. Dua keadaan yang angkanya sama-sama Rp 0 dibedakan dengan kotak:
  * hijau bila sisanya sudah masuk celengan, lila bila belanja melebihi jatah (DESIGN.md, Palet).
  */
@@ -146,6 +157,7 @@ export function LayarBeranda({
       ? terakhir
       : null;
   const bukaHariIni = bisaDibuka?.tanggal === d.hariIni;
+  const sisaBerubah = usePernahBerubah(sisaTampil);
 
   async function bukaLagi() {
     if (!bisaDibuka || membuka) return;
@@ -276,7 +288,10 @@ export function LayarBeranda({
                     Sisa jatah hari ini
                   </h1>
                   <p className="mt-2">
-                    <AngkaRupiah nilai={sisaTampil} samar={samar} />
+                    {/* Sekali saja saat angkanya berubah (DESIGN.md, Motion: sekali), bukan animasi berulang. */}
+                    <span key={sisaTampil} className={`inline-block max-w-full origin-left ${sisaBerubah && !samar ? 'gerak-angka' : ''}`}>
+                      <AngkaRupiah nilai={sisaTampil} samar={samar} />
+                    </span>
                   </p>
                   <div className="mt-4">
                     <MeterSisa sisa={sisaTampil} dari={j.jatah} tebal />
@@ -351,7 +366,9 @@ export function LayarBeranda({
                   <p className="text-redup">Belum ada catatan hari ini.</p>
                 </div>
               ) : (
-                <DaftarCatatan periode={periode} catatan={riwayat} onUbah={(id) => onBuka({ jenis: 'catat', ubahId: id })} />
+                <div className="kartu mt-3 rounded-2xl px-4 py-1">
+                  <DaftarCatatan periode={periode} catatan={riwayat} onUbah={(id) => onBuka({ jenis: 'catat', ubahId: id })} className="" />
+                </div>
               )}
               {riwayat.some((t) => t.jenis === 'pengeluaran') ? (
                 <a

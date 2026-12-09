@@ -54,7 +54,15 @@ export function DaftarCatatan({
                 {bayar}
               </span>
             </span>
-            <span className="angka shrink-0 font-semibold">{rp(t.nominal)}</span>
+            <span className="flex shrink-0 items-center gap-1">
+              <span className="angka font-semibold">{rp(t.nominal)}</span>
+              {/* Panah kecil menandai baris yang bisa ditekan untuk diubah; baris periode lama tidak punya. */}
+              {onUbah ? (
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="-mr-1 size-4 text-garis-kuat" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              ) : null}
+            </span>
           </>
         );
         if (!onUbah) {
@@ -69,7 +77,7 @@ export function DaftarCatatan({
             <button
               type="button"
               onClick={() => onUbah(t.id)}
-              className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-lg px-2 py-2 text-left hover:bg-sorot"
+              className="transisi-tekan -mx-2 flex min-h-14 w-[calc(100%_+_1rem)] items-center justify-between gap-3 rounded-xl px-2 py-2 text-left hover:bg-sorot active:bg-sorot"
               aria-label={`Ubah catatan ${nama} ${rp(t.nominal)}`}
             >
               {isi}

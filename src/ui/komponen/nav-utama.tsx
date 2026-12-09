@@ -69,7 +69,7 @@ export function NavUtama({ aktif }: { aktif: Layar }) {
               <a
                 href={hashUntuk(t.layar)}
                 aria-current={sekarang ? 'page' : undefined}
-                className={`group transisi-tekan flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 pb-1 text-center text-[0.8125rem] leading-tight lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-3 lg:py-0 lg:text-left lg:text-base ${
+                className={`group transisi-tekan flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 pt-1.5 pb-1 text-center text-[0.8125rem] leading-tight lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-3 lg:py-0 lg:text-left lg:text-base active:scale-[0.96] lg:active:scale-[0.98] ${
                   sekarang ? 'font-bold text-tinta lg:bg-sorot' : 'font-semibold text-redup hover:text-tinta lg:hover:bg-sorot'
                 }`}
               >

@@ -203,7 +203,7 @@
     margin: auto auto 0;
     padding: 0;
     border: 0;
-    border-radius: 1rem 1rem 0 0;
+    border-radius: 1.5rem 1.5rem 0 0;
     background: var(--permukaan);
     color: var(--tinta);
     box-shadow: var(--shadow-lembar);
@@ -227,7 +227,19 @@
   @media (min-width: 40rem) {
     .lembar {
       margin: auto;
-      border-radius: 1rem;
+      border-radius: 1.5rem;
+    }
+  }
+
+  /*
+   * Blok angka dan keypad (src/ui/komponen/papan-nominal.tsx) menempel di bawah lembar supaya nominal
+   * bisa langsung diketik tanpa menggulir. Hanya di layar yang cukup tinggi: di layar pendek (HP miring)
+   * blok ini lebih tinggi dari lembarnya, jadi dibiarkan ikut bergulir.
+   */
+  @media (min-height: 35rem) {
+    .papan-nominal {
+      position: sticky;
+      bottom: 0;
     }
   }
 }
@@ -328,6 +340,11 @@
       color 120ms ease-out,
       scale 100ms ease-out,
       box-shadow 120ms ease-out;
+  }
+
+  /* Panah tombol pilihan ringkas berputar saat panelnya dibuka (Tailwind v4 memakai properti `rotate`). */
+  .transisi-putar {
+    transition: rotate 160ms ease-out;
   }
 
   /* Bintang di blok malam landing berkedip pelan, sama dengan kilau maskot. */

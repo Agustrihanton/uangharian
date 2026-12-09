@@ -141,6 +141,14 @@ function Isi() {
     layar === 'hari-ini' &&
     harusTanyaTutupHari(periode, d.data.transaksi, d.hariIni, d.jam, d.pengaturan.jamPengingat);
 
+  // Lembar milik layar tempat ia dibuka. Bila layar berganti di belakangnya (tombol kembali di browser yang
+  // tidak menutup dialog lebih dulu), lembar ikut ditutup supaya tidak menggantung di atas layar lain.
+  // Harus sebelum efek antrean tutup hari di bawah, supaya pertanyaan otomatis tidak ikut tertutup.
+  useEffect(() => {
+    setLembar(null);
+    setAjakDukung(false);
+  }, [layar]);
+
   // Antrean otomatis saat aplikasi dibuka atau kembali terlihat: hari-hari yang belum ditutup, dari yang terlama.
   useEffect(() => {
     if (perluTanya && lembar === null && tundaPada !== d.hariIni) setLembar({ jenis: 'tutup-hari', manual: false });

@@ -5,16 +5,18 @@ import { catatUangMasuk, formatRupiah, type Periode } from '@/lib/anggaran';
 import { useData } from '../data/penyedia-data';
 import { AngkaRupiah } from '../komponen/angka';
 import { INPUT, KETERANGAN, KOTAK_GALAT, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
-import { Keypad, tanganiKeyboard } from '../komponen/keypad';
+import { tanganiKeyboard } from '../komponen/keypad';
 import { Lembar } from '../komponen/lembar';
+import { PapanNominal } from '../komponen/papan-nominal';
 import { PilihanChip } from '../komponen/pilihan';
 import { nominalDariTeks, tekanKeypad, type TombolKeypad } from '../keypad-nilai';
 
 type Tujuan = 'harian' | 'celengan';
 
+// Label pendek supaya kedua pilihan muat sebaris di HP 360px dan tidak tertutup blok keypad.
 const OPSI_TUJUAN = [
-  { nilai: 'harian', label: 'Tambah ke uang harian', keterangan: 'jatah hari ini ikut naik' },
-  { nilai: 'celengan', label: 'Masukkan ke celengan' },
+  { nilai: 'harian', label: 'Uang harian', keterangan: 'jatah ikut naik' },
+  { nilai: 'celengan', label: 'Celengan', keterangan: 'disisihkan' },
 ] as const;
 
 /** Uang masuk tambahan (bonus, THR, kiriman). Ada langkah konfirmasi karena belum bisa dikoreksi. */
@@ -94,39 +96,33 @@ export function LembarUangMasuk({ periode, onTutup }: { periode: Periode; onTutu
       onKeyDown={(e) => tanganiKeyboard(e, tekan)}
     >
       <div>
-        <p className="py-1 text-center" aria-live="polite">
-          <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
-        </p>
+        <PilihanChip nama="tujuan" legend="Masuk ke mana?" opsi={OPSI_TUJUAN} dipilih={tujuan} onPilih={setTujuan} gulir />
         <div className="mt-4">
-          <PilihanChip nama="tujuan" legend="Masuk ke mana?" opsi={OPSI_TUJUAN} dipilih={tujuan} onPilih={setTujuan} />
-        </div>
-        <div className="mt-4">
-          <label htmlFor={idCatatan} className="mb-1 block text-sm font-semibold">
-            Catatan (boleh kosong)
+          <label htmlFor={idCatatan} className="mb-2 block font-semibold">
+            Catatan <span className="font-normal text-redup">(boleh kosong)</span>
           </label>
           <input
             id={idCatatan}
             type="text"
             value={catatan}
             maxLength={80}
+            enterKeyHint="done"
+            autoComplete="off"
             onChange={(e) => setCatatan(e.target.value)}
             placeholder="Misalnya: kiriman dari ibu"
             className={INPUT}
           />
         </div>
-        <div className="mt-3">
-          <Keypad onTekan={tekan} />
-        </div>
-        {galat ? (
-          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
-            {galat}
-          </p>
-        ) : null}
-        <div className="sticky bottom-0 -mx-4 mt-3 bg-permukaan px-4 pt-2 pb-1">
+        <PapanNominal nominal={nominal} onTekan={tekan}>
+          {galat ? (
+            <p role="alert" className={`mb-3 ${KOTAK_GALAT}`}>
+              {galat}
+            </p>
+          ) : null}
           <button type="button" className={TOMBOL_UTAMA} onClick={() => setYakin(true)} disabled={nominal <= 0}>
             {nominal > 0 ? 'Lanjut' : 'Ketik nominalnya dulu'}
           </button>
-        </div>
+        </PapanNominal>
       </div>
     </Lembar>
   );

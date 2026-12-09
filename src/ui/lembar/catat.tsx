@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   akhirPeriode,
   catatPengeluaran,
@@ -20,22 +20,26 @@ import {
   type Tanggal,
   type TransaksiPengeluaran,
 } from '@/lib/anggaran';
-import { formatTanggal, pilihanTanggalCatat } from '../format';
+import { formatTanggal, labelTanggalDekat, pilihanTanggalCatat } from '../format';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
-import { AngkaRupiah } from '../komponen/angka';
 import { INPUT, KETERANGAN, KOTAK_GALAT, KOTAK_INFO, TOMBOL_KEDUA, TOMBOL_UTAMA } from '../komponen/gaya';
-import { Keypad, tanganiKeyboard } from '../komponen/keypad';
+import { tanganiKeyboard } from '../komponen/keypad';
 import { Ilustrasi } from '../komponen/ilustrasi';
 import { IkonLebih } from '../komponen/kotak-status';
 import { Lembar } from '../komponen/lembar';
+import { PapanNominal } from '../komponen/papan-nominal';
 import { PilihanChip, type OpsiPilihan } from '../komponen/pilihan';
 import { PilihTanggal } from '../komponen/pilih-tanggal';
+import { PilihanRingkas, type ButirRingkas } from '../komponen/pilihan-ringkas';
 import { TombolSamar } from '../komponen/tombol-samar';
 import { nominalDariTeks, tekanKeypad, teksDariNominal, type TombolKeypad } from '../keypad-nilai';
 import { ilustrasiCatatan, kunciPos, posDariKunci, saranCatatan } from '../label';
 
 const GAGAL_SIMPAN = 'Catatan belum tersimpan. Coba sekali lagi.';
+
+/** Panel pilihan yang bisa dibuka dari baris ringkas; hanya satu yang terbuka. */
+type Panel = 'pos' | 'metode' | 'tanggal';
 
 /**
  * Catat belanja baru, atau ubah/hapus catatan lama bila `ubahId` diisi. Tanggalnya bisa dipilih: hari ini,
@@ -70,7 +74,13 @@ export function LembarCatat({
   const [galat, setGalat] = useState<string | null>(null);
   const [menyimpan, setMenyimpan] = useState(false);
   const [tanyaHapus, setTanyaHapus] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const dariSentuhan = useRef(false);
+  const tombolPos = useRef<HTMLButtonElement>(null);
+  const tombolMetode = useRef<HTMLButtonElement>(null);
+  const tombolTanggal = useRef<HTMLButtonElement>(null);
   const idCatatan = useId();
+  const idPanel = useId();
 
   const nominal = nominalDariTeks(teks);
   const hariLain = tanggalCatat !== d.hariIni;
@@ -178,15 +188,34 @@ export function LembarCatat({
     setTeks((x) => tekanKeypad(x, t));
   };
 
+  /**
+   * Sesudah memilih lewat sentuhan atau mouse, panel menutup sendiri dan fokus kembali ke tombol ringkasnya
+   * (keyboard fisik tetap bisa mengetik nominal). Lewat keyboard panel tetap terbuka, karena tombol panah
+   * langsung mengganti pilihan radio.
+   */
+  const tutupPanelSesudahPilih = (tombol: RefObject<HTMLButtonElement | null>) => {
+    if (!dariSentuhan.current) return;
+    dariSentuhan.current = false;
+    setPanel(null);
+    tombol.current?.focus({ preventScroll: true });
+  };
+
   const pilihPos = (kunci: string) => {
     setTanyaLebih(false);
     setPos(kunci);
+    tutupPanelSesudahPilih(tombolPos);
+  };
+
+  const pilihMetode = (id: string) => {
+    setMetode(id);
+    tutupPanelSesudahPilih(tombolMetode);
   };
 
   const pilihTanggal = (t: string) => {
     setGalat(null);
-    setTanyaLebih(false);
     setTanggalCatat(t);
+    setTanyaLebih(false);
+    tutupPanelSesudahPilih(tombolTanggal);
   };
 
   async function simpan() {
@@ -231,6 +260,30 @@ export function LembarCatat({
     }
   }
 
+  const butirRingkas: ButirRingkas<Panel>[] = [
+    { kunci: 'pos', judul: 'Dari', nilai: opsiPos.find((o) => o.nilai === pos)?.label ?? 'Uang harian', idPanel: `${idPanel}-pos`, tombolRef: tombolPos },
+  ];
+  // Hanya muncul bila ada metode selain Tunai; selama itu lembar catat tetap seperti biasa.
+  if (opsiMetode.length > 1) {
+    butirRingkas.push({
+      kunci: 'metode',
+      judul: 'Bayar',
+      nilai: opsiMetode.find((o) => o.nilai === metode)?.label ?? namaMetode(daftarMetode, metode),
+      idPanel: `${idPanel}-metode`,
+      tombolRef: tombolMetode,
+    });
+  }
+  // Disembunyikan hanya di hari pertama periode, saat tidak ada tanggal lain yang bisa dipilih.
+  if (opsiTanggal.min < opsiTanggal.max || tanggalCatat !== d.hariIni) {
+    butirRingkas.push({
+      kunci: 'tanggal',
+      judul: 'Tanggal',
+      nilai: labelTanggalDekat(tanggalCatat, d.hariIni),
+      idPanel: `${idPanel}-tanggal`,
+      tombolRef: tombolTanggal,
+    });
+  }
+
   return (
     <Lembar
       judul={lama ? 'Ubah catatan' : 'Catat belanja'}
@@ -241,29 +294,10 @@ export function LembarCatat({
     >
       <div>
         {peringatanDitutup ? (
-          <p className={`mb-2 text-sm leading-snug ${KOTAK_INFO}`}>{peringatanDitutup}</p>
-        ) : null}
-        <p className="py-1 text-center" aria-live="polite">
-          <AngkaRupiah nilai={nominal} ukuran="keypad" redup={nominal === 0} />
-        </p>
-        {dampak !== null && nominal > 0 ? (
-          // Lebih jatah memakai lila dan ikon keranjang (arti "lebih"), bukan merah (DESIGN.md, Palet).
-          <p
-            className={`flex items-center justify-center gap-1.5 text-center text-sm ${dampak.sisaSesudah >= 0 ? 'text-redup' : 'font-semibold text-lebih-kuat'}`}
-            aria-live="polite"
-          >
-            {dampak.sisaSesudah >= 0 ? (
-              `Sisa jatah ${hariItu} jadi ${rp(dampak.sisaSesudah)}.`
-            ) : (
-              <>
-                <IkonLebih className="size-4 shrink-0" />
-                Lebih {rp(dampak.lebih)} dari sisa jatah {hariItu}.
-              </>
-            )}
-          </p>
+          <p className={`mb-3 text-sm leading-snug ${KOTAK_INFO}`}>{peringatanDitutup}</p>
         ) : null}
 
-        <div className="mt-4">
+        <div>
           <label htmlFor={idCatatan} className="mb-2 block font-semibold">
             Belanja apa? <span className="font-normal text-redup">(boleh kosong)</span>
           </label>
@@ -288,7 +322,7 @@ export function LembarCatat({
                   type="button"
                   aria-pressed={aktif}
                   onClick={() => setCatatan(aktif ? '' : teks)}
-                  className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full text-sm font-semibold ${gambar ? 'pr-4 pl-2' : 'px-4'} ${
+                  className={`transisi-tekan inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full text-sm font-semibold active:scale-[0.97] ${gambar ? 'pr-4 pl-2' : 'px-4'} ${
                     aktif ? 'bg-aksen text-di-aksen' : 'bg-catatan text-tinta hover:bg-sorot'
                   }`}
                 >
@@ -300,44 +334,64 @@ export function LembarCatat({
           </div>
         </div>
 
-        <div className="mt-4">
-          <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={pilihPos} gulir />
-        </div>
-
-        {/* Hanya muncul bila ada metode selain Tunai; selama itu lembar catat tetap seperti biasa. */}
-        {opsiMetode.length > 1 ? (
-          <div className="mt-4">
-            <PilihanChip nama="metode" legend="Bayar pakai apa?" opsi={opsiMetode} dipilih={metode} onPilih={setMetode} gulir />
-          </div>
-        ) : null}
-
-        {/* Disembunyikan hanya di hari pertama periode, saat tidak ada tanggal lain yang bisa dipilih. */}
-        {opsiTanggal.min < opsiTanggal.max || tanggalCatat !== d.hariIni ? (
-          <div className="mt-4">
-            <PilihTanggal
-              nama="tanggal"
-              legend="Kapan belanjanya?"
-              nilai={tanggalCatat}
-              cepat={opsiTanggal.cepat}
-              min={opsiTanggal.min}
-              max={opsiTanggal.max}
-              hariIni={d.hariIni}
-              onPilih={pilihTanggal}
-            />
-          </div>
-        ) : null}
-
+        {/* Pilihan yang jarang diganti diringkas jadi satu baris, supaya keypad tidak terdorong keluar layar. */}
         <div className="mt-3">
-          <Keypad onTekan={tekan} />
+          <PilihanRingkas butir={butirRingkas} terbuka={panel} onBuka={setPanel} />
+          {panel !== null ? (
+            <div
+              id={`${idPanel}-${panel}`}
+              className="gerak-muncul mt-3"
+              onPointerDown={() => {
+                dariSentuhan.current = true;
+              }}
+              onKeyDown={() => {
+                dariSentuhan.current = false;
+              }}
+            >
+              {panel === 'pos' ? (
+                <PilihanChip nama="pos" legend="Diambil dari uang apa?" opsi={opsiPos} dipilih={pos} onPilih={pilihPos} gulir />
+              ) : panel === 'metode' ? (
+                <PilihanChip nama="metode" legend="Bayar pakai apa?" opsi={opsiMetode} dipilih={metode} onPilih={pilihMetode} gulir />
+              ) : (
+                <PilihTanggal
+                  nama="tanggal"
+                  legend="Kapan belanjanya?"
+                  nilai={tanggalCatat}
+                  cepat={opsiTanggal.cepat}
+                  min={opsiTanggal.min}
+                  max={opsiTanggal.max}
+                  hariIni={d.hariIni}
+                  onPilih={pilihTanggal}
+                />
+              )}
+            </div>
+          ) : null}
         </div>
 
-        {galat ? (
-          <p role="alert" className={`mt-3 ${KOTAK_GALAT}`}>
-            {galat}
-          </p>
-        ) : null}
-
-        <div className="sticky bottom-0 -mx-4 mt-3 bg-permukaan px-4 pt-2 pb-1">
+        <PapanNominal
+          nominal={nominal}
+          onTekan={tekan}
+          info={
+            dampak !== null && nominal > 0 ? (
+              // Lebih jatah memakai lila dan ikon keranjang (arti "lebih"), bukan merah (DESIGN.md, Palet).
+              dampak.sisaSesudah >= 0 ? (
+                <span className="text-redup">
+                  Sisa jatah {hariItu} jadi {rp(dampak.sisaSesudah)}.
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-lebih-kuat">
+                  <IkonLebih className="size-4 shrink-0" />
+                  Lebih {rp(dampak.lebih)} dari sisa jatah {hariItu}.
+                </span>
+              )
+            ) : null
+          }
+        >
+          {galat ? (
+            <p role="alert" className={`mb-3 ${KOTAK_GALAT}`}>
+              {galat}
+            </p>
+          ) : null}
           {tanyaHapus ? (
             <div className="rounded-xl border border-garis-kuat p-3">
               <p className="font-semibold">Hapus catatan {formatRupiah(lama?.nominal ?? 0)} ini?</p>
@@ -348,7 +402,7 @@ export function LembarCatat({
                 <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(false)}>
                   Batal
                 </button>
-                <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={hapus} disabled={menyimpan}>
+                <button type="button" className={`${TOMBOL_KEDUA} border-2 border-tinta`} onClick={hapus} disabled={menyimpan}>
                   Ya, hapus
                 </button>
               </div>
@@ -369,7 +423,7 @@ export function LembarCatat({
                 <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaLebih(false)}>
                   Cek lagi
                 </button>
-                <button type="button" className={`${TOMBOL_KEDUA} border-tinta`} onClick={simpan} disabled={menyimpan}>
+                <button type="button" className={`${TOMBOL_KEDUA} border-2 border-tinta`} onClick={simpan} disabled={menyimpan}>
                   {menyimpan ? 'Menyimpan…' : 'Ya, simpan'}
                 </button>
               </div>
@@ -377,7 +431,7 @@ export function LembarCatat({
           ) : (
             <div className={lama ? 'grid grid-cols-[auto_1fr] gap-2' : ''}>
               {lama ? (
-                <button type="button" className={TOMBOL_KEDUA} onClick={() => setTanyaHapus(true)}>
+                <button type="button" className={`${TOMBOL_KEDUA} min-h-14 px-5`} onClick={() => setTanyaHapus(true)}>
                   Hapus
                 </button>
               ) : null}
@@ -386,7 +440,7 @@ export function LembarCatat({
               </button>
             </div>
           )}
-        </div>
+        </PapanNominal>
       </div>
     </Lembar>
   );

@@ -44,6 +44,8 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 
 - P31 Kirim catatan per hari ke WhatsApp (2026-12-09): pemilik minta catatan hari-hari sebelumnya juga bisa dikirim ke WhatsApp, tidak hanya hari ini. Tiap kartu hari di layar Catatan (periode ini dan arsip) yang ada belanjanya punya tombol "Kirim ke WhatsApp" dengan teks ringkasan yang sama seperti P8. Untuk hari yang sudah lewat, teksnya menyebut jatah hari itu tanpa sisa uang sampai gajian. Di bawah ringkasan ada tombol "Kirim rekap semua hari ke WhatsApp": total belanja dan rinciannya, lalu tiap hari yang ada catatannya urut dari hari pertama beserta daftar belanjanya, dan untuk periode yang berjalan sisa uang harian sampai gajian. Hari tanpa catatan dilewati supaya teksnya tidak terlalu panjang untuk tautan `wa.me`.
 
+- P32 Lembar catat seperti kalkulator (2026-12-09): pemilik minta tampilan dibuat senyaman mungkin tanpa mengubah data tersimpan. Di lembar Catat belanja keypad terdorong ke bawah lipatan oleh pilihan sumber uang, metode bayar, dan tanggal, jadi nominal baru bisa diketik sesudah menggulir. Sekarang angka, keypad, dan tombol simpan menempel di bawah lembar (juga di Uang masuk lagi), dan ketiga pilihan itu diringkas jadi satu baris yang dibuka saat perlu. Hanya tampilan yang berubah: skema IndexedDB, isi record, dan file backup tetap sama. Rinciannya di DESIGN.md, Layout.
+
 ## Masalah
 
 Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.
