@@ -46,6 +46,8 @@ Keputusan P12 sampai P17 lahir dari review alur bisnis (T-527). Masalah yang dit
 
 - P32 Lembar catat seperti kalkulator (2026-12-09): pemilik minta tampilan dibuat senyaman mungkin tanpa mengubah data tersimpan. Di lembar Catat belanja keypad terdorong ke bawah lipatan oleh pilihan sumber uang, metode bayar, dan tanggal, jadi nominal baru bisa diketik sesudah menggulir. Sekarang angka, keypad, dan tombol simpan menempel di bawah lembar (juga di Uang masuk lagi), dan ketiga pilihan itu diringkas jadi satu baris yang dibuka saat perlu. Hanya tampilan yang berubah: skema IndexedDB, isi record, dan file backup tetap sama. Rinciannya di DESIGN.md, Layout.
 
+- P33 Tanggal coretan bisa dipilih (2026-12-09): pemilik minta tanggal di Coretan juga bisa dipilih, tidak selalu tanggal saat coretan dibuat. Editor coretan punya kolom Tanggal yang membuka popup yang sama dengan Catat belanja (Hari ini, Kemarin, Tanggal lain lewat kalender), boleh mundur atau maju setahun. Yang berubah hanya nilai kolom `tanggal` yang sudah ada di record coretan; bentuk record dan database coretan tetap.
+
 ## Masalah
 
 Uang belanja satu periode gajian sering habis sebelum gajian berikutnya. Membagi rata (3 juta dibagi 30 hari = 100 ribu per hari) menipu karena tagihan tetap dan jatah per orang ikut terhitung. Aplikasi ini menjawab satu pertanyaan: hari ini boleh belanja berapa.

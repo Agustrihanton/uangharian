@@ -16,6 +16,7 @@ Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
 - Layar Atur lebih pendek: Pulihkan dari file backup, Pengingat tutup hari, dan Hapus semua data dilipat sampai judulnya ditekan.
 - Di HP berlayar pendek, lembar Catat belanja merapat supaya pilihan Dari, Bayar, dan Tanggal terlihat tanpa menggulir.
 - Layar memuat menampilkan maskot.
+- Tanggal coretan bisa dipilih: hari ini, kemarin, atau tanggal lain lewat kalender.
 
 ## 0.1.0 (2026-12-05)
 

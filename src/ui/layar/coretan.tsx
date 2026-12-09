@@ -4,7 +4,7 @@
 // `#coretan/<id>` membuka satu coretan, jadi tombol kembali HP menutup coretan dan kembali ke daftar.
 // Isian tersimpan otomatis di database coretan sendiri; data utama tidak disentuh.
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { formatRupiah, type Tanggal } from '@/lib/anggaran';
+import { formatRupiah, tambahHari, type Tanggal } from '@/lib/anggaran';
 import {
   BARIS_MAKS_CORETAN,
   TEKS_MAKS_CORETAN,
@@ -24,7 +24,7 @@ import { tautanWhatsApp, teksCoretan } from '../bagikan';
 import { buangCoretan, muatCoretan, simpanAtauBuang, useCoretan } from '../data/coretan';
 import { useData } from '../data/penyedia-data';
 import { buatId, buatMeta } from '../data/waktu';
-import { formatTanggal } from '../format';
+import { formatTanggal, labelTanggalDekat } from '../format';
 import {
   INPUT,
   JUDUL_BAGIAN,
@@ -41,11 +41,15 @@ import {
 import { IkonWhatsApp } from '../komponen/ikon-whatsapp';
 import { Ilustrasi } from '../komponen/ilustrasi';
 import { InputRupiah } from '../komponen/input-rupiah';
+import { BarisTanggalLain, IkonKalender, LembarPilihan } from '../komponen/lembar-pilihan';
 import { gantiLayar, useBagianHash } from '../navigasi';
 import { TautanKembali } from './keadaan';
 
 /** Jeda simpan otomatis sesudah berhenti mengetik. */
 const JEDA_SIMPAN = 400;
+
+/** Tanggal coretan boleh mundur atau maju setahun: belanja yang baru sempat dirinci, atau rencana belanja nanti. */
+const RENTANG_TANGGAL_HARI = 365;
 
 const TOMBOL_JUMLAH =
   'transisi-tekan inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-catatan text-tinta hover:bg-sorot active:scale-[0.96] active:bg-sorot disabled:scale-100 disabled:opacity-40 disabled:hover:bg-catatan';
@@ -183,6 +187,7 @@ function EditorCoretan({ awal, hariIni, onTutup }: { awal: Coretan; hariIni: Tan
   const [tanyaHapus, setTanyaHapus] = useState(false);
   const [menghapus, setMenghapus] = useState(false);
   const [fokus, setFokus] = useState<string | null>(null);
+  const [pilihTanggal, setPilihTanggal] = useState(false);
   const tertunda = useRef<Coretan | null>(null);
   const jeda = useRef<number | undefined>(undefined);
 
@@ -283,6 +288,13 @@ function EditorCoretan({ awal, hariIni, onTutup }: { awal: Coretan; hariIni: Tan
     onTutup();
   }
 
+  const tanggalCepat = [hariIni, tambahHari(hariIni, -1)];
+
+  function gantiTanggal(t: Tanggal) {
+    setPilihTanggal(false);
+    if (t !== c.tanggal) ubah((lama) => ({ ...lama, tanggal: t }));
+  }
+
   const h = hitungCoretan(c);
   const bisaKirim = barisTerhitung(c).length > 0;
   const kosong = coretanKosong(c);
@@ -302,30 +314,53 @@ function EditorCoretan({ awal, hariIni, onTutup }: { awal: Coretan; hariIni: Tan
           Coretan <LabelBeta />
         </p>
         <h1 className={`${JUDUL_LAYAR} mt-1 break-words lg:text-[1.875rem]`}>{c.judul.trim() || 'Coretan baru'}</h1>
-        <p className="mt-1 text-redup">
-          {formatTanggal(c.tanggal, hariIni)}. Di luar uang rumah: jatah, amplop, dan celengan tidak berubah.
-        </p>
+        <p className="mt-1 text-redup">Di luar uang rumah: jatah, amplop, dan celengan tidak berubah.</p>
 
-        <div className="mt-5">
-          <label htmlFor={`${id}-judul`} className={LABEL}>
-            Judul <span className="font-normal text-redup">(boleh kosong)</span>
-          </label>
-          <input
-            id={`${id}-judul`}
-            type="text"
-            autoComplete="off"
-            enterKeyHint="next"
-            maxLength={TEKS_MAKS_CORETAN}
-            placeholder="Misalnya Belanja pasar"
-            value={c.judul}
-            onChange={(e) => ubah((lama) => ({ ...lama, judul: potongTeks(e.target.value) }))}
-            onKeyDown={(e) => {
-              if (!tekanEnter(e) || !c.baris[0]) return;
-              e.preventDefault();
-              setFokus(idNama(c.baris[0]));
-            }}
-            className={INPUT}
-          />
+        {/* Di layar lebar judul dan tanggal sebaris; di HP bertumpuk. */}
+        <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,1fr)_15rem] sm:gap-3">
+          <div>
+            <label htmlFor={`${id}-judul`} className={LABEL}>
+              Judul <span className="font-normal text-redup">(boleh kosong)</span>
+            </label>
+            <input
+              id={`${id}-judul`}
+              type="text"
+              autoComplete="off"
+              enterKeyHint="next"
+              maxLength={TEKS_MAKS_CORETAN}
+              placeholder="Misalnya Belanja pasar"
+              value={c.judul}
+              onChange={(e) => ubah((lama) => ({ ...lama, judul: potongTeks(e.target.value) }))}
+              onKeyDown={(e) => {
+                if (!tekanEnter(e) || !c.baris[0]) return;
+                e.preventDefault();
+                setFokus(idNama(c.baris[0]));
+              }}
+              className={INPUT}
+            />
+          </div>
+          <div>
+            <span id={`${id}-label-tanggal`} className={LABEL}>
+              Tanggal
+            </span>
+            {/* Berbentuk kolom isian, tetapi membuka popup pilihan yang sama dengan Catat belanja. */}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-labelledby={`${id}-label-tanggal ${id}-nilai-tanggal`}
+              onClick={(e) => {
+                // Safari tidak memfokus tombol saat diketuk; fokus di sini supaya kembali ke tombol ini saat popup ditutup.
+                e.currentTarget.focus({ preventScroll: true });
+                setPilihTanggal(true);
+              }}
+              className="transisi-tekan flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border-[1.5px] border-garis-kuat bg-permukaan px-3 text-left text-base text-tinta hover:bg-sorot active:bg-sorot"
+            >
+              <span id={`${id}-nilai-tanggal`} className="min-w-0 truncate">
+                {formatTanggal(c.tanggal, hariIni)}
+              </span>
+              <IkonKalender className="size-5 shrink-0 text-redup" />
+            </button>
+          </div>
         </div>
 
         <section className="mt-6" aria-labelledby={`${id}-rincian`}>
@@ -497,6 +532,25 @@ function EditorCoretan({ awal, hariIni, onTutup }: { awal: Coretan; hariIni: Tan
           </div>
         </div>
       </div>
+
+      {pilihTanggal ? (
+        <LembarPilihan
+          judul="Tanggal coretan"
+          opsi={tanggalCepat.map((t) => ({ nilai: t, label: labelTanggalDekat(t, hariIni), keterangan: formatTanggal(t, hariIni) }))}
+          dipilih={c.tanggal}
+          onPilih={gantiTanggal}
+          onTutup={() => setPilihTanggal(false)}
+        >
+          <BarisTanggalLain
+            nilai={c.tanggal}
+            terpilih={!tanggalCepat.includes(c.tanggal)}
+            min={tambahHari(hariIni, -RENTANG_TANGGAL_HARI)}
+            max={tambahHari(hariIni, RENTANG_TANGGAL_HARI)}
+            hariIni={hariIni}
+            onPilih={gantiTanggal}
+          />
+        </LembarPilihan>
+      ) : null}
     </main>
   );
 }
