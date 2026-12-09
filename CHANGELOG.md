@@ -9,7 +9,7 @@ Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
 - Metode bayar: tiap belanja bisa diberi label Tunai, Transfer bank, DANA, ShopeePay, GoPay, OVO, atau metode lain yang ditambah sendiri di Atur. Layar Catatan menampilkan total per metode. Daftar metode ikut file backup (skema 3).
 - Catatan hari-hari sebelumnya bisa dikirim ke WhatsApp dari tiap kartu hari di layar Catatan, juga untuk periode lama.
 - Rekap semua hari satu periode (total, rincian, dan belanja per hari) bisa dikirim ke WhatsApp dari layar Catatan.
-- Catat belanja dan Uang masuk lagi lebih cepat: angka dan keypad selalu terlihat di bawah lembar tanpa menggulir. Sumber uang, metode bayar, dan tanggal diringkas jadi satu baris yang dibuka saat perlu.
+- Catat belanja dan Uang masuk lagi lebih cepat: angka dan keypad selalu terlihat di bawah lembar tanpa menggulir. Sumber uang, metode bayar, dan tanggal diringkas jadi satu baris; menekannya membuka popup daftar pilihan, dan satu ketukan memilih lalu menutupnya.
 - Angka sisa jatah membesar sekejap sesudah belanja disimpan, catatan hari ini tampil di dalam kartu, dan baris belanja yang bisa diubah diberi panah kecil.
 - Lembar yang terbuka ikut tertutup saat pindah layar lewat tombol kembali.
 - Pengingat di layar Hari ini pindah ke bawah kartu jatah, jadi angka jatah dan tombol Catat belanja selalu di atas.
