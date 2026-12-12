@@ -1,4 +1,4 @@
-// Memanggil `/api/ai` (fungsi Vercel `api/ai.ts`; di `npm run dev` rute `src/app/api/ai/route.dev.ts`).
+// Memanggil `/api/ai/` (fungsi Vercel `api/ai.ts`; di `npm run dev` rute `src/app/api/ai/route.dev.ts`).
 import type { HasilAudit, JawabanPenasihat, PermintaanPenasihat } from '@/lib/penasihat';
 
 export type HasilPanggilan<T> = { ok: true; nilai: T } | { ok: false; pesan: string };
@@ -9,7 +9,8 @@ async function kirim(permintaan: PermintaanPenasihat): Promise<JawabanPenasihat>
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, pesan: PESAN_LUAR_JARINGAN };
   let res: Response;
   try {
-    res = await fetch('/api/ai', {
+    // Garis miring di akhir: situs memakai trailingSlash, jadi `/api/ai` selalu dialihkan 308 dulu.
+    res = await fetch('/api/ai/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(permintaan),
