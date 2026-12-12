@@ -5,6 +5,7 @@ Nomor versi diambil dari `version` di `package.json` dan tampil di layar Atur.
 
 ## Belum dirilis
 
+- Penasihat keuangan AI (beta) dari kartu di layar Hari ini. **Audit** menilai satu hari, periode ini, atau tanggal pilihan, tidak hanya belanja tetapi juga tabungan, tagihan, amplop, dan kebiasaan mencatat: skor keseluruhan dan per bagian, yang sudah bagus, yang bisa diperbaiki beserta bukti dan sarannya, langkah untuk besok, dan pelajaran singkat. Angka kunci seperti persen hari sesuai jatah, porsi uang masuk, tabungan, dana darurat, dan tagihan dihitung aplikasi sendiri. Ringkasan yang dikirim bisa dilihat dulu, dan saran bisa langsung ditanyakan ke penasihat. **Tanya** untuk bertanya soal atur uang rumah, dijawab dengan angka dari catatan periode ini. Batas 6 audit dan 15 pertanyaan per hari. Ringkasan catatan baru dikirim ke layanan AI sesudah disetujui dan tombolnya ditekan; kebijakan privasi diperbarui.
 - Tanggal belanja bisa dipilih saat mencatat dan dipindah saat mengubah catatan: hari ini, kemarin, atau tanggal lain di periode lewat kalender. Cocok untuk belanja yang baru sempat dicatat belakangan.
 - Metode bayar: tiap belanja bisa diberi label Tunai, Transfer bank, DANA, ShopeePay, GoPay, OVO, atau metode lain yang ditambah sendiri di Atur. Layar Catatan menampilkan total per metode. Daftar metode ikut file backup (skema 3).
 - Catatan hari-hari sebelumnya bisa dikirim ke WhatsApp dari tiap kartu hari di layar Catatan, juga untuk periode lama.

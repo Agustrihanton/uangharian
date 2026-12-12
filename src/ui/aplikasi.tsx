@@ -11,6 +11,7 @@ import { LayarCatatan } from './layar/catatan';
 import { LayarCelengan } from './layar/celengan';
 import { LayarCoretan } from './layar/coretan';
 import { LayarGalat, LayarKosong, LayarMemuat } from './layar/keadaan';
+import { LayarPenasihat } from './layar/penasihat';
 import { LayarPengaturan } from './layar/pengaturan';
 import { LayarPeriodeBaru } from './layar/periode-baru';
 import { LayarTutupPeriode } from './layar/tutup-periode';
@@ -32,6 +33,7 @@ const JUDUL_HALAMAN: Record<Layar, string> = {
   amplop: 'Tagihan dan amplop',
   celengan: 'Celengan',
   coretan: 'Coretan',
+  penasihat: 'Penasihat keuangan',
   atur: 'Atur',
   'periode-baru': 'Atur uang sampai gajian',
   'ubah-periode': 'Ubah periode',
@@ -182,6 +184,9 @@ function Isi() {
       case 'coretan':
         isi = <LayarCoretan adaMenu />;
         break;
+      case 'penasihat':
+        isi = <LayarPenasihat periode={periode} />;
+        break;
       case 'atur':
         isi = <LayarPengaturan adaPeriode />;
         break;
@@ -206,8 +211,10 @@ function Isi() {
   return (
     <>
       <div className={adaMenu ? 'lg:pl-64' : undefined}>{isi}</div>
-      {/* Catatan periode ini dibuka dari layar Hari ini, jadi menu tetap menandai Hari ini. */}
-      {adaMenu ? <NavUtama aktif={layar === 'periode-baru' || layar === 'catatan' ? 'hari-ini' : layar} /> : null}
+      {/* Catatan periode ini dan Penasihat dibuka dari layar Hari ini, jadi menu tetap menandai Hari ini. */}
+      {adaMenu ? (
+        <NavUtama aktif={layar === 'periode-baru' || layar === 'catatan' || layar === 'penasihat' ? 'hari-ini' : layar} />
+      ) : null}
       {periode && lembar?.jenis === 'catat' ? (
         <LembarCatat periode={periode} ubahId={lembar.ubahId} tanggal={lembar.tanggal} onTutup={tutupLembar} />
       ) : null}

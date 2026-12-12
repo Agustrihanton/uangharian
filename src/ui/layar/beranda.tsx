@@ -451,6 +451,29 @@ export function LayarBeranda({
                 </div>
               </dl>
             </section>
+
+            <section className="mt-10" aria-labelledby="judul-penasihat">
+              <h2 id="judul-penasihat" className="text-[1.0625rem] font-bold">
+                Penasihat keuangan
+              </h2>
+              <div className="kartu mt-2 rounded-2xl p-4">
+                <div className="flex items-start gap-3">
+                  <Ilustrasi nama="balon-chat" ukuran={44} className="shrink-0" />
+                  <p className="min-w-0 leading-snug text-redup">
+                    Audit keuangan dengan AI: belanja, tabungan, tagihan, dan amplop, lengkap dengan angka dan saran. Bisa juga tanya
+                    soal atur uang rumah.
+                  </p>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <a href={hashUntuk('penasihat')} className={`${TOMBOL_KEDUA} text-[0.9375rem]`}>
+                    Audit keuangan
+                  </a>
+                  <a href={`${hashUntuk('penasihat')}/tanya`} className={`${TOMBOL_KEDUA} text-[0.9375rem]`}>
+                    Tanya penasihat
+                  </a>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       ) : null}

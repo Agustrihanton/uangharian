@@ -67,7 +67,7 @@ function tekanEnter(e: KeyboardEvent): boolean {
   return e.key === 'Enter' && !e.nativeEvent.isComposing;
 }
 
-function LabelBeta() {
+export function LabelBeta() {
   return <span className="rounded-full bg-catatan px-2 py-0.5 text-xs font-bold tracking-wide text-redup uppercase">Beta</span>;
 }
 

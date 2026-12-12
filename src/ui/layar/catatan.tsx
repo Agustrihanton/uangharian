@@ -14,7 +14,7 @@ import {
 import { tautanWhatsApp, teksRekapPeriode, teksRingkasanHari } from '../bagikan';
 import { useData } from '../data/penyedia-data';
 import { useSamar } from '../data/samar';
-import { formatRentang, formatTanggal } from '../format';
+import { formatRentang, formatTanggal, hashUntuk } from '../format';
 import { AngkaRupiah } from '../komponen/angka';
 import { DaftarCatatan } from '../komponen/daftar-catatan';
 import { JUDUL_BAGIAN, JUDUL_LAYAR, KETERANGAN, KOLOM_LEBAR, TOMBOL_KEDUA, TOMBOL_TEKS } from '../komponen/gaya';
@@ -181,6 +181,11 @@ function IsiCatatan({ periode, arsip, onBuka }: { periode: Periode; arsip: boole
             <a href={tautanRekap} target="_blank" rel="noopener noreferrer" className={`${TOMBOL_KEDUA} mt-4 w-full gap-2`}>
               <IkonWhatsApp />
               Kirim rekap semua hari ke WhatsApp
+            </a>
+          ) : null}
+          {!arsip && r.belanja.total > 0 ? (
+            <a href={hashUntuk('penasihat')} className={`${TOMBOL_TEKS} mt-2 -ml-1`}>
+              Audit periode ini dengan penasihat AI
             </a>
           ) : null}
           <p className={`mt-3 ${KETERANGAN}`}>

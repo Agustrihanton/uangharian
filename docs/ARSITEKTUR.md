@@ -68,6 +68,10 @@ src/
       index.ts          Pintu impor: `@/lib/db`
     pengingat/
       ics.ts            Generator file .ics pengingat tutup hari
+    penasihat/          Penasihat AI (BRIEF P34): angka audit (`hitungMetrikAudit`), ringkasan teks untuk AI (`teksKonteks`), tipe bersama dengan api/ai.ts. Murni
+  ui/penasihat/         Kuota 6 audit dan 15 pertanyaan per hari di localStorage, persetujuan, klien `/api/ai`, sesi di memori, pemecah teks jawaban
+  app/api/ai/route.dev.ts  Hanya di `npm run dev`: memanggil `tangani` dari api/ai.ts
+api/ai.ts               Fungsi Vercel `/api/ai`: prompt sistem, validasi, panggilan Groq. Berdiri sendiri (hanya `import type` dari src)
 scripts/build-sw.mjs    Service worker precache seluruh out/ untuk offline
 public/manifest.webmanifest
 tests/                  Vitest; tests/helpers berisi fixture dan fake IndexedDB
@@ -81,6 +85,8 @@ ui   ->  lib/db  ->  lib/anggaran
 ui   ->  lib/anggaran
 ui   ->  lib/pengingat  ->  lib/anggaran
 ui   ->  lib/db  ->  lib/coretan  ->  lib/anggaran (hanya helper nominal dan tanggal)
+ui   ->  lib/penasihat  ->  lib/anggaran
+api/ai.ts  ->  lib/penasihat/tipe.ts (hanya tipe)
 ```
 
 ### Navigasi
@@ -335,6 +341,28 @@ Format file backup: `{ app: 'jatah-harian', versiSkema: 3, diekspor, periode[], 
 
 Gunakan `uid` yang sama supaya mengimpor ulang dengan jam baru memperbarui acara, bukan menggandakan. UI memakai uid tetap `tutup-hari@jatah-harian` (satu HP, satu acara), jadi tidak perlu field baru di pengaturan.
 
+### Penasihat AI (`@/lib/penasihat`, `api/ai.ts`)
+
+Satu-satunya fitur yang mengirim data keluar dari HP (BRIEF P34). Alurnya:
+
+1. Layar `#penasihat` (`src/ui/layar/penasihat.tsx`) menampilkan pemberitahuan sekali. Tanda setuju disimpan di localStorage `uang-harian-penasihat-setuju`.
+2. `hitungMetrikAudit(data, { dari, sampai }, hariIni, metodeBayar)` menghitung angka audit lintas periode memakai `rekapPeriode`, `ringkasanPeriode`, `sisihanPeriode`, dan `saldoCelengan`: hari sesuai dan lebih jatah, jatah terpakai, belanja per pos, per keterangan, per hari dalam minggu, per metode, belanja satuan terbesar, dan keadaan periode yang memuat akhir rentang (porsi uang masuk, uang harian terpakai dibanding waktu berjalan, rincian tagihan dan amplop, asal uang tersisih, belanja dari celengan). Lintas periode: saldo celengan dan yang belum ditransfer, `danaDaruratBulan` (celengan dibagi uang masuk dikurangi nabung di depan, satu desimal ke bawah), dan sampai tiga periode sebelumnya. Rentang dirapikan supaya tidak melewati hari ini. Layar menampilkan angka ini apa adanya sebagai Angka kunci.
+3. `teksKonteks(metrik, { judul, hariMaks })` mengubahnya menjadi teks polos paling panjang `KONTEKS_MAKS` (9.000 karakter): tanpa id, tanpa waktu simpan, keterangan belanja dipendekkan dan dibersihkan dari `<` `>`. Rincian per hari dipangkas dari hari terlama bila terlalu panjang (audit 45 hari, chat 21 hari).
+4. `src/ui/penasihat/klien.ts` mengirim `POST /api/ai` dengan `{ jenis: 'audit', konteks }` atau `{ jenis: 'chat', konteks, pesan }` (paling banyak 12 pesan, masing-masing 1.500 karakter, pesan terakhir dari pengguna).
+5. `api/ai.ts` memvalidasi isi (`bacaPermintaan`), menyusun prompt sistem yang tetap di server, lalu memanggil `https://api.groq.com/openai/v1/chat/completions` dengan model `openai/gpt-oss-120b`. Audit memakai `response_format` `json_schema` strict (`SKEMA_AUDIT`, termasuk `aspek`: lima nilai per bagian dari `NAMA_ASPEK`) dan `reasoning_effort: 'medium'`; chat `reasoning_effort: 'low'`. Hasil audit dirapikan (`rapikanAudit`: skor 0..100, teks dipotong, daftar dibatasi). Galat Groq tidak diteruskan ke browser: 429 menjadi "Penasihat sedang ramai", 413 menjadi "pilih rentang yang lebih pendek", sisanya 502. Tanpa `GROQ_API_KEY` jawabannya 503.
+6. Sesudah berhasil, `pakaiKuota` mencatat pemakaian di localStorage `uang-harian-penasihat-kuota` (`{ tanggal, audit, chat }`). Batas `BATAS_HARIAN` = 6 audit dan 15 pertanyaan; hitungan mulai dari 0 saat tanggal HP berganti. Batas ini hanya rem di HP; ukuran permintaan dibatasi di server, dan batas akhirnya kuota Groq.
+
+Hasil audit terakhir dan percakapan disimpan di memori modul (`src/ui/penasihat/sesi.ts`), tidak di IndexedDB, jadi skema data dan file backup tidak berubah. Hasil audit terakhir ikut ditambahkan ke konteks chat (`denganAuditTerakhir`), dan tombol "Tanyakan ini" di hasil audit mengisi kotak Tanya tanpa langsung mengirim. Ringkasan yang dikirim bisa dibuka di "Lihat ringkasan yang akan dikirim".
+
+Pengaman di `api/ai.ts`:
+
+- Hanya `POST` dengan `Content-Type: application/json` (415 selain itu, karena POST `text/plain` dari situs lain tidak memicu preflight CORS), dan ditolak 403 bila `Origin` beda host atau `Sec-Fetch-Site` bukan `same-origin`.
+- Batas `BATAS_IP_PER_JAM` (60) per IP per jam di memori instans (`buatPembatas`). Hanya rem: instans bisa banyak dan dimulai ulang.
+- Prompt injection: prompt sistem tetap di server dan melarang berganti peran, membocorkan instruksi, menulis tautan, atau meminta PIN dan OTP. Konteks dan pesan dibungkus `<data>`; tag `data` dibuang dari teks kiriman (`buangTagData`) dan `<` `>` dibuang dari keterangan belanja di HP, supaya teks tidak bisa menutup pembungkusnya. Pesan chat hanya boleh berperan `pengguna` atau `penasihat`.
+- Keluaran: audit lewat skema strict lalu `rapikanAudit`, chat dipotong 4.000 karakter, istilah Inggris "overspend" diganti. Aplikasi merender jawaban sebagai teks React biasa (`blokJawaban`), tanpa HTML dan tanpa tautan aktif.
+
+Kunci Groq: `GROQ_API_KEY` di `.env.local` untuk `npm run dev` (file `.env*` diabaikan git) dan di Environment Variables proyek Vercel untuk production. Di `npm run dev`, `next.config.ts` mematikan static export dan menambah ekstensi halaman `dev.ts`, supaya `src/app/api/ai/route.dev.ts` melayani `/api/ai`; `next build` tetap static export dan mengabaikan file itu.
+
 ## Contoh alur
 
 ### Membuka aplikasi
@@ -491,4 +519,5 @@ Aturan BRIEF yang ambigu, beserta tafsiran yang dipakai. Semua bisa diubah di sa
 - Uang masuk tambahan memakai langkah konfirmasi, dan tombol transfer serta tutup hari menyebut nominalnya, karena record-record itu belum bisa dikoreksi (tutup hari hanya bisa dibuka lagi yang terakhir).
 - Dua tab yang menutup periode yang sama dengan isian berbeda: bila tab yang menyimpan terakhir tidak membawa sisa ke uang harian, uang masuk "Sisa periode lalu" dari tab pertama tetap ada. `bawaan-periode` tidak kena masalah ini karena selalu ditulis.
 - Beranda hari pertama periode baru belum menjelaskan kenapa jatahnya lebih kecil bila ada kekurangan yang dibawa. Penjelasannya hanya ada di layar tutup periode dan di ringkasan ubah periode ("Dikurangi belanja lebih periode lalu").
+- Batas 6 audit dan 15 pertanyaan penasihat AI dihitung di localStorage, jadi bisa diakali dengan menghapus data situs, dan `/api/ai` bisa dipanggil langsung tanpa aplikasi oleh klien selain browser. Server membatasi ukuran permintaan dan 60 permintaan per IP per jam per instans; tidak ada batas pasti karena tidak ada penyimpanan di server. Bila disalahgunakan, pasang penghitung di server (misalnya Upstash Redis) atau ganti kunci Groq.
 - Service worker precache semua file `out/` dan melayani cache dulu. Payload RSC Next 16 untuk navigasi klien belum diuji offline; navigasi penuh (`index.html`) sudah dilayani dari cache.

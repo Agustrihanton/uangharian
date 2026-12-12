@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 };
 
 /** Tanggal berlaku kebijakan; ubah setiap kali isinya berubah. */
-const BERLAKU = '4 Desember 2026';
+const BERLAKU = '12 Desember 2026';
 
-function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
+function Bagian({ judul, id, children }: { judul: string; id?: string; children: ReactNode }) {
   return (
-    <section className="mt-10">
+    <section id={id} className="mt-10 scroll-mt-6">
       <h2 className="text-[1.25rem] font-bold">{judul}</h2>
       <div className="mt-3 grid gap-3 leading-relaxed">{children}</div>
     </section>
@@ -37,14 +37,15 @@ export default function HalamanPrivasi() {
       <p className="mt-2 text-redup">Berlaku sejak {BERLAKU}.</p>
 
       <p className="mt-6 text-lg leading-relaxed">
-        Singkatnya: Uang Harian tidak mengirim catatan keuangan Anda ke mana pun. Kami tidak bisa melihat uang masuk,
-        belanja, tagihan, amplop, atau celengan Anda.
+        Singkatnya: Uang Harian tidak mengirim catatan keuangan Anda ke mana pun, kecuali ringkasan yang Anda kirim sendiri
+        ke penasihat AI. Kami tidak bisa melihat uang masuk, belanja, tagihan, amplop, atau celengan Anda.
       </p>
 
       <Bagian judul="Data yang Anda catat">
         <p>
           Semua yang Anda isi di aplikasi disimpan di penyimpanan browser (IndexedDB) di HP Anda sendiri. Data itu tidak
-          dikirim ke server kami atau pihak lain. Tidak ada akun, login, atau sambungan ke rekening bank.
+          dikirim ke server kami atau pihak lain, kecuali ringkasan untuk penasihat AI yang dijelaskan di bawah. Tidak ada
+          akun, login, atau sambungan ke rekening bank.
         </p>
         <p>
           Aplikasi juga menyimpan satu tanda di penyimpanan browser (localStorage) bahwa HP ini sudah punya catatan, supaya
@@ -69,6 +70,28 @@ export default function HalamanPrivasi() {
           Tombol &ldquo;Kirim catatan hari ini ke WhatsApp&rdquo; membuka WhatsApp dengan ringkasan belanja hari itu yang
           sudah terisi. Tidak ada yang terkirim sampai Anda sendiri memilih kontak dan menekan kirim. Pesan yang dikirim
           mengikuti kebijakan privasi WhatsApp, dan kami tidak menerima salinannya.
+        </p>
+      </Bagian>
+
+      <Bagian judul="Penasihat AI (beta)" id="penasihat">
+        <p>
+          Penasihat keuangan di aplikasi memakai AI. Sebelum dipakai pertama kali, aplikasi meminta persetujuan Anda.
+          Sesudah itu, ringkasan catatan hanya dikirim saat Anda sendiri menekan tombol Audit atau Kirim.
+        </p>
+        <p>
+          Yang dikirim: angka periode yang sedang dinilai (uang masuk, tagihan, amplop, nabung di depan, jatah, dan belanja
+          per hari), keterangan belanja yang sudah dipendekkan, nama amplop, dan pertanyaan yang Anda ketik. Tidak ada nama,
+          nomor HP, akun, atau isi coretan.
+        </p>
+        <p>
+          Ringkasan itu melewati server Uang Harian di Vercel lalu diteruskan ke Groq, penyedia layanan AI di Amerika
+          Serikat, untuk dijawab. Kami tidak menyimpan ringkasan, pertanyaan, maupun jawabannya; server hanya mencatat data
+          teknis seperti di bagian di bawah. Pemrosesan di Groq mengikuti kebijakan privasi Groq.
+        </p>
+        <p>
+          Hasil audit dan percakapan hanya ada di memori aplikasi dan hilang saat aplikasi ditutup. Di penyimpanan browser
+          (localStorage) aplikasi hanya menyimpan tanda bahwa Anda sudah setuju dan jumlah pemakaian hari itu, untuk batas
+          6 audit dan 15 pertanyaan per hari.
         </p>
       </Bagian>
 
@@ -122,7 +145,9 @@ export default function HalamanPrivasi() {
       <Bagian judul="Bukan nasihat keuangan">
         <p>
           Uang Harian adalah alat bantu mencatat dan membagi uang belanja. Angka yang ditampilkan dihitung dari data yang
-          Anda isi sendiri dan bukan nasihat keuangan, investasi, atau hukum.
+          Anda isi sendiri dan bukan nasihat keuangan, investasi, atau hukum. Skor, penilaian, dan saran dari penasihat AI
+          dibuat otomatis, bisa keliru, dan hanya bahan pertimbangan. Untuk keputusan besar seperti utang atau investasi,
+          bicarakan dengan perencana keuangan bersertifikat.
         </p>
       </Bagian>
 

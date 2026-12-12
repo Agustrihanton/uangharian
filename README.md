@@ -8,6 +8,8 @@ Brief produk: [docs/BRIEF.md](docs/BRIEF.md). Arsitektur dan API untuk membangun
 
 Mencoba tanggal lain di mode dev: buka `http://localhost:3000/app/?tanggal=2026-12-02&jam=19:30`. Ikon PNG dan `public/og.png` dibuat dari `public/ikon.svg` dan `scripts/og.html` (lihat docs/DESIGN.md, Ikon aplikasi).
 
+Penasihat AI (BRIEF P34) butuh kunci Groq di `GROQ_API_KEY`: di `.env.local` untuk pengembangan, dan di Environment Variables proyek Vercel untuk production.
+
 ```
 npm install
 npm run dev        # pengembangan

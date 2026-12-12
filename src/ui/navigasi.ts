@@ -41,6 +41,12 @@ export function gantiLayar(layar: Layar): void {
   beriTahu();
 }
 
+/** Ganti hash lengkap tanpa menambah riwayat, misalnya pindah tab Audit dan Tanya di layar Penasihat. */
+export function gantiHash(hash: string): void {
+  window.history.replaceState(null, '', hash);
+  beriTahu();
+}
+
 const PENANDA = 'uangHarianLangkah';
 
 /**

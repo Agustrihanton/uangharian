@@ -115,6 +115,7 @@ export type Layar =
   | 'amplop'
   | 'celengan'
   | 'coretan'
+  | 'penasihat'
   | 'atur'
   | 'periode-baru'
   | 'ubah-periode'
@@ -126,6 +127,7 @@ const SEMUA_LAYAR: readonly Layar[] = [
   'amplop',
   'celengan',
   'coretan',
+  'penasihat',
   'atur',
   'periode-baru',
   'ubah-periode',
