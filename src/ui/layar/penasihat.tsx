@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { akhirPeriode, apakahTanggal, type Periode, type Tanggal } from '@/lib/anggaran';
 import {
   denganAuditTerakhir,
@@ -33,7 +33,9 @@ import { IkonLebih, IkonSisih } from '../komponen/kotak-status';
 import { MeterSisa } from '../komponen/meter';
 import { Centang, PilihanChip } from '../komponen/pilihan';
 import { gantiHash, useBagianHash } from '../navigasi';
-import { useDaring, useTahapMenunggu } from '../penasihat/daring';
+import { INFO_ASPEK, NAMA_ASPEK, faktaAspek } from '../penasihat/aspek';
+import { useDaring } from '../penasihat/daring';
+import { AlurJatah, DaftarIstilah } from '../penasihat/istilah';
 import { mintaAudit, mintaJawaban } from '../penasihat/klien';
 import { BATAS_HARIAN, pakaiKuota, simpanSetuju, sisaKuota, sudahSetuju } from '../penasihat/kuota';
 import {
@@ -46,9 +48,13 @@ import {
   simpanPercakapan,
   type AuditTersimpan,
 } from '../penasihat/sesi';
+import { StepperAudit, type LangkahAudit } from '../penasihat/stepper-audit';
 import { blokJawaban } from '../penasihat/teks-jawaban';
 import { LabelBeta } from './coretan';
 import { TautanKembali } from './keadaan';
+
+// recharts cukup besar, jadi grafik dimuat terpisah hanya saat hasil audit tampil.
+const GrafikAudit = lazy(() => import('../penasihat/grafik'));
 
 type Tab = 'audit' | 'tanya';
 
@@ -168,14 +174,6 @@ const OPSI_CAKUPAN = [
   { nilai: 'rentang', label: 'Pilih tanggal' },
 ] as const;
 
-const TAHAP_AUDIT = [
-  'Membaca catatan…',
-  'Menghitung pola belanja…',
-  'Membandingkan dengan jatah…',
-  'Menyusun saran…',
-  'Sebentar lagi…',
-] as const;
-
 const PESAN_LUAR_JARINGAN = 'HP sedang tidak tersambung ke internet. Penasihat bisa dipakai lagi setelah tersambung.';
 
 /** Pindah ke tab Tanya dengan pertanyaan yang sudah terisi tetapi belum dikirim. */
@@ -209,8 +207,12 @@ function BagianAudit({ periode }: { periode: Periode }) {
   const [galat, setGalat] = useState<string | null>(null);
   const [hasil, setHasil] = useState<AuditTersimpan | null>(() => ambilAuditTerakhir());
   const hasilRef = useRef<HTMLElement>(null);
+  const stepperRef = useRef<HTMLDivElement>(null);
   const daring = useDaring();
-  const tahap = useTahapMenunggu(memuat, TAHAP_AUDIT);
+  // Jawaban sudah datang; hasil baru tampil sesudah stepper selesai mencentang semua langkah.
+  const [jawabanDatang, setJawabanDatang] = useState(false);
+  const [putaran, setPutaran] = useState(0);
+  const tertunda = useRef<AuditTersimpan | null>(null);
 
   // Hitungan kuota mengikuti tanggal: lewat tengah malam, jatah audit kembali penuh.
   useEffect(() => setSisa(sisaKuota('audit', d.hariIni)), [d.hariIni]);
@@ -230,27 +232,48 @@ function BagianAudit({ periode }: { periode: Periode }) {
   );
   const konteks = useMemo(() => teksKonteks(metrik, { judul, hariMaks: 45 }), [metrik, judul]);
   const bisaAudit = metrik.jumlahCatatanBelanja > 0 && sisa > 0 && !memuat && daring;
+  const fakta = useMemo(() => faktaAspek(metrik, rp), [metrik, rp]);
+  const langkah = useMemo<LangkahAudit[]>(
+    () => [
+      { judul: 'Membaca catatan', detail: `${metrik.hari.length} hari, ${metrik.jumlahCatatanBelanja} catatan belanja`, ilustrasi: 'map-terbuka' },
+      ...NAMA_ASPEK.map((n) => ({ judul: n, detail: fakta[n], ilustrasi: INFO_ASPEK[n].ilustrasi })),
+      { judul: 'Menyusun saran', detail: 'Membandingkan dengan pegangan umum keuangan rumah tangga', ilustrasi: 'balon-chat' },
+    ],
+    [metrik, fakta],
+  );
 
   async function audit() {
     if (!bisaAudit) return;
     setMemuat(true);
+    setJawabanDatang(false);
+    setPutaran((n) => n + 1);
     setGalat(null);
+    requestAnimationFrame(() => stepperRef.current?.scrollIntoView({ block: 'nearest' }));
     const h = await mintaAudit(konteks);
-    setMemuat(false);
     if (!h.ok) {
+      setMemuat(false);
       setGalat(h.pesan);
       return;
     }
     setSisa(pakaiKuota('audit', d.hariIni));
-    const baru = { audit: h.nilai, metrik, judul };
+    tertunda.current = { audit: h.nilai, metrik, judul };
+    setJawabanDatang(true);
+  }
+
+  const tampilkanHasil = useCallback(() => {
+    const baru = tertunda.current;
+    if (!baru) return;
+    tertunda.current = null;
     simpanAuditTerakhir(baru);
     setHasil(baru);
+    setMemuat(false);
+    setJawabanDatang(false);
     // Pindahkan pembaca layar dan tampilan ke hasil yang baru muncul.
     requestAnimationFrame(() => {
       hasilRef.current?.focus({ preventScroll: true });
       hasilRef.current?.scrollIntoView({ block: 'start' });
     });
-  }
+  }, []);
 
   return (
     <>
@@ -323,7 +346,7 @@ function BagianAudit({ periode }: { periode: Periode }) {
         {!daring ? <p className={`mt-3 ${KOTAK_INFO}`}>{PESAN_LUAR_JARINGAN}</p> : null}
 
         <button type="button" className={`${TOMBOL_UTAMA} mt-4`} onClick={audit} disabled={!bisaAudit} aria-describedby="sisa-audit">
-          {memuat ? tahap : hasil ? 'Audit lagi' : 'Audit sekarang'}
+          {memuat ? 'Sedang mengaudit…' : hasil ? 'Audit lagi' : 'Audit sekarang'}
         </button>
         <p id="sisa-audit" className={`mt-2 text-center ${KETERANGAN}`}>
           {sisa > 0 ? `Sisa ${sisa} dari ${BATAS_HARIAN.audit} audit hari ini.` : 'Jatah audit hari ini sudah habis. Bisa lagi besok.'}
@@ -340,21 +363,52 @@ function BagianAudit({ periode }: { periode: Periode }) {
         ) : null}
       </section>
 
-      <p aria-live="polite" className="sr-only">
-        {memuat ? 'Penasihat sedang membaca catatan.' : ''}
-      </p>
-      {memuat ? <KerangkaMemuat /> : hasil ? <HasilAuditTampil ref={hasilRef} simpanan={hasil} /> : null}
-    </>
-  );
-}
+      <div ref={stepperRef} className="scroll-mt-6">
+        {memuat ? <StepperAudit key={putaran} langkah={langkah} selesai={jawabanDatang} onSelesai={tampilkanHasil} /> : null}
+      </div>
+      {!memuat && hasil ? <HasilAuditTampil ref={hasilRef} simpanan={hasil} /> : null}
 
-function KerangkaMemuat() {
-  return (
-    <div aria-hidden="true" className="mt-8 space-y-3 motion-safe:animate-pulse">
-      <div className="h-36 rounded-3xl bg-catatan" />
-      <div className="h-24 rounded-2xl bg-catatan" />
-      <div className="h-24 rounded-2xl bg-catatan" />
-    </div>
+      {!memuat && !hasil ? (
+        <section aria-labelledby="judul-dinilai" className="mt-10">
+          <h2 id="judul-dinilai" className={JUDUL_BAGIAN}>
+            Yang dinilai
+          </h2>
+          <p className={KETERANGAN}>Lima bagian keuangan rumah, masing-masing diberi nilai 0 sampai 100.</p>
+          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
+            {NAMA_ASPEK.map((n) => (
+              <li key={n} className="kartu flex gap-3 rounded-2xl p-3.5">
+                <Ilustrasi nama={INFO_ASPEK[n].ilustrasi} ukuran={36} className="mt-0.5" />
+                <div className="min-w-0 leading-snug">
+                  <p className="font-bold">{n}</p>
+                  <p className="mt-0.5 text-sm text-redup">{INFO_ASPEK[n].dinilai}</p>
+                  <p className="mt-1.5 text-sm font-semibold">{fakta[n]}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {!memuat ? (
+        <section aria-label="Penjelasan istilah" className="mt-6">
+          <details className="kartu mt-4 rounded-2xl px-4">
+            <summary className="min-h-12 cursor-pointer py-3 font-bold">Bingung bedanya uang harian dan jatah harian?</summary>
+            <div className="pb-4">
+              {metrik.periode ? (
+                <>
+                  <p className="text-sm leading-snug text-redup">Hitungan dari periode ini:</p>
+                  <div className="mt-2">
+                    <AlurJatah p={metrik.periode} />
+                  </div>
+                </>
+              ) : null}
+              <h3 className="mt-5 mb-2 font-bold">Arti istilah di aplikasi</h3>
+              <DaftarIstilah />
+            </div>
+          </details>
+        </section>
+      ) : null}
+    </>
   );
 }
 
@@ -388,6 +442,12 @@ function AngkaKunci({ m }: { m: MetrikAudit }) {
         Angka kunci
       </h2>
       <p className={KETERANGAN}>Dihitung aplikasi dari catatan, sama dengan angka di layar Catatan.</p>
+      {p ? (
+        <div className="mt-3">
+          <p className="mb-2 font-semibold">Dari mana jatah harian?</p>
+          <AlurJatah p={p} />
+        </div>
+      ) : null}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <UbinAngka
           judul="Hari sesuai jatah"
@@ -568,6 +628,8 @@ function PilAngka({ children }: { children: ReactNode }) {
 
 function HasilAuditTampil({ simpanan, ref }: { simpanan: AuditTersimpan; ref: Ref<HTMLElement> }) {
   const { audit: a, metrik, judul } = simpanan;
+  // Grafik per hari baru berarti mulai dua hari, sama dengan aturan di grafik.tsx.
+  const adaGrafik = metrik.hari.length >= 2 || metrik.perHariMinggu.filter((n) => n > 0).length >= 2;
   return (
     <section ref={ref} tabIndex={-1} aria-labelledby="judul-hasil" className="mt-10 scroll-mt-6 outline-none">
       <h2 id="judul-hasil" className={JUDUL_BAGIAN}>
@@ -578,7 +640,7 @@ function HasilAuditTampil({ simpanan, ref }: { simpanan: AuditTersimpan; ref: Re
       <div className="kartu mt-3 rounded-3xl p-5">
         <p className="text-sm font-semibold text-redup">Skor pengelolaan uang</p>
         <p className="mt-1 flex items-baseline gap-2">
-          <span className="angka font-judul text-[3rem] leading-none font-bold">{a.skor}</span>
+          <span className="text-[3rem] leading-none font-extrabold">{a.skor}</span>
           <span className="text-redup">dari 100</span>
           <span className="ml-auto rounded-full bg-catatan px-3 py-1 text-sm font-bold">{a.label}</span>
         </p>
@@ -596,8 +658,11 @@ function HasilAuditTampil({ simpanan, ref }: { simpanan: AuditTersimpan; ref: Re
           <ul className="kartu mt-3 divide-y divide-garis rounded-2xl px-4">
             {a.aspek.map((x) => (
               <li key={x.nama} className="py-3">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-bold">{x.nama}</span>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 font-bold">
+                    <Ilustrasi nama={INFO_ASPEK[x.nama].ilustrasi} ukuran={24} />
+                    {x.nama}
+                  </span>
                   <span className="angka shrink-0 font-bold">
                     {x.skor}
                     <span className="text-sm font-normal text-redup"> dari 100</span>
@@ -611,6 +676,18 @@ function HasilAuditTampil({ simpanan, ref }: { simpanan: AuditTersimpan; ref: Re
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {adaGrafik ? (
+      <section aria-labelledby="judul-grafik" className="mt-8">
+        <h2 id="judul-grafik" className={JUDUL_BAGIAN}>
+          Grafik
+        </h2>
+        <p className={KETERANGAN}>Ketuk kolom untuk melihat angkanya.</p>
+        <Suspense fallback={<div aria-hidden="true" className="mt-3 h-72 rounded-2xl bg-catatan motion-safe:animate-pulse" />}>
+          <GrafikAudit m={metrik} />
+        </Suspense>
+      </section>
       ) : null}
 
       <AngkaKunci m={metrik} />
@@ -727,6 +804,7 @@ function HasilAuditTampil({ simpanan, ref }: { simpanan: AuditTersimpan; ref: Re
 /* ------------------------------------------------------------------ Tanya */
 
 const SARAN_PERTANYAAN = [
+  'Apa bedanya uang harian dan jatah harian?',
   'Kenapa uang harian cepat habis?',
   'Belanja apa yang paling besar periode ini?',
   'Berapa dana darurat yang ideal untuk rumah kami?',

@@ -157,6 +157,16 @@ Atur uang sampai gajian, ubah periode, dan tutup periode diisi per langkah: Uang
 - **Stepper**: di HP berupa bulatan bernomor di atas judul; di komputer berupa daftar bernama di kolom kanan yang ikut bergulir. Langkah yang sudah lewat, dan langkah berikutnya yang isian sebelumnya sudah lengkap, bisa diketuk untuk pindah ke sana.
 - Tombol kembali HP mundur satu langkah, sama dengan tombol Kembali di layar.
 
+### Layar Penasihat (BRIEF P34)
+
+- **Grafik memakai token yang sudah ada, tanpa palet kategori baru.** Netral aplikasi gagal sebagai palet kategori (validator dataviz: pita terang dan batas kroma), jadi tidak ada grafik yang membedakan banyak seri lewat warna. Pembagian uang masuk tetap daftar meter per baris (nama, batang, persen), bukan donat.
+- **Belanja uang harian dibanding jatah** (`src/ui/penasihat/grafik.tsx`, recharts): kolom `tinta`, kolom hari yang lebih jatah `lebih-kuat` (arti yang sama dengan kotak lila), jatah hari itu garis tangga putus-putus `garis-kuat` karena garis itu batas. Pasangan `tinta`/`lebih-kuat` lolos validator di dua tema (beda warna normal 23,9 terang, 21,6 gelap); `garis-kuat`/`lebih-kuat` tidak lolos di tema terang (12,5), jadi tidak dipakai berdampingan sebagai kolom. Posisi kolom terhadap garis jatah tetap jadi penanda utama, ikon keranjang di legenda dan tooltip jadi penanda kedua.
+- **Belanja per hari dalam minggu:** satu warna `garis-kuat`, hari terbesar ditekankan `tinta` (bentuk penekanan, beda 31,4 terang dan 34,6 gelap).
+- Grid `garis`, sumbu dan teks `redup`, sorot saat disentuh `sorot`. Setiap grafik punya "Lihat sebagai tabel", jadi angka tidak hanya bisa dibaca lewat warna atau tooltip. Mode sembunyikan angka menyembunyikan label sumbu rupiah dan menyamarkan tooltip dan tabel.
+- Skor audit adalah angka utama: Nunito tebal tanpa `tabular-nums`, bukan Fredoka.
+- **Stepper mengaudit** (`src/ui/penasihat/stepper-audit.tsx`) memakai warna stepper wizard: langkah aktif cincin berputar `aksen`, langkah selesai bulatan `tinta` bercentang, langkah berikutnya bulatan bertepi `garis-kuat`. Maskot melayang dan koinnya masuk celengan selama audit berjalan. Dengan kurangi gerakan, cincin tidak berputar dan maskot diam; teks langkah tetap berganti.
+- "Dari mana jatah harian?" (`src/ui/penasihat/istilah.tsx`) ditulis seperti nota (`garis-nota`): uang masuk dikurangi tagihan, amplop, dan nabung menjadi uang harian, lalu dibagi hari menjadi jatah. Alasan: pengguna bingung membedakan uang harian dan jatah harian.
+
 ## Motif identitas
 
 - **Maskot celengan babi** dengan koin bergambar hati (`src/ui/komponen/maskot.tsx`), digambar sebagai SVG inline. Maskot muncul di header landing, contoh layar, tanya jawab, ajakan penutup, layar pertama aplikasi, layar memuat ("Membuka catatan…", muncul sesudah jeda 200 ms supaya tidak berkedip), kepala layar Hari ini di HP (diam), ikon PWA, dan gambar berbagi. Maskot ini selalu dekoratif (`aria-hidden`).

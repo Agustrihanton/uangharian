@@ -81,6 +81,10 @@ describe('hitungMetrikAudit', () => {
     expect(m.periode?.pengeluaranRencana).toBe(2_800_000);
     expect(m.danaDaruratBulan).toBe(0);
     expect(m.periodeLalu).toEqual([]);
+    // Jatah awal = 1.480.000 / 30. Hari ini 3 Des: sisa uang harian 1.380.000 untuk 28 hari.
+    expect(m.periode?.posHarianAwal).toBe(1_480_000);
+    expect(m.periode?.jatahAwal).toBe(49_333);
+    expect(m.periode?.jatahHariIni).toEqual({ jatah: 49_285, sisaUangHarian: 1_380_000, sisaHari: 28, saldoHabis: false });
   });
 
   it('satu hari hanya memuat hari itu', () => {

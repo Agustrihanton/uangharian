@@ -51,3 +51,18 @@ describe('blokJawaban', () => {
     ]);
   });
 });
+
+describe('faktaAspek', () => {
+  it('memberi satu fakta per bagian dari angka aplikasi', async () => {
+    const { faktaAspek, NAMA_ASPEK } = await import('@/ui/penasihat/aspek');
+    const { hitungMetrikAudit } = await import('@/lib/penasihat');
+    const { skenarioContoh } = await import('../helpers/anggaran');
+    const m = hitungMetrikAudit(skenarioContoh().data, { dari: '2026-12-01', sampai: '2026-12-03' }, '2026-12-03');
+    const f = faktaAspek(m, (n) => `Rp${n}`);
+    expect(Object.keys(f)).toEqual([...NAMA_ASPEK]);
+    expect(f.Tabungan).toBe('Disisihkan 7% dari uang masuk, celengan Rp200000');
+    expect(f.Tagihan).toBe('27% dari uang masuk, belum dibayar Rp800000');
+    expect(f.Amplop).toBe('2 amplop, semua masih bersisa');
+    expect(f['Kebiasaan mencatat']).toBe('3 hari tanpa catatan, 0 hari sudah ditutup');
+  });
+});

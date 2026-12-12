@@ -69,7 +69,7 @@ src/
     pengingat/
       ics.ts            Generator file .ics pengingat tutup hari
     penasihat/          Penasihat AI (BRIEF P34): angka audit (`hitungMetrikAudit`), ringkasan teks untuk AI (`teksKonteks`), tipe bersama dengan api/ai.ts. Murni
-  ui/penasihat/         Kuota 6 audit dan 15 pertanyaan per hari di localStorage, persetujuan, klien `/api/ai`, sesi di memori, pemecah teks jawaban
+  ui/penasihat/         Kuota 6 audit dan 15 pertanyaan per hari di localStorage, persetujuan, klien `/api/ai`, sesi di memori, pemecah teks jawaban, info dan fakta per bagian (`aspek.ts`), stepper mengaudit, penjelasan istilah, grafik recharts (`grafik.tsx`, dimuat lewat `React.lazy`)
   app/api/ai/route.dev.ts  Hanya di `npm run dev`: memanggil `tangani` dari api/ai.ts
 api/ai.ts               Fungsi Vercel `/api/ai`: prompt sistem, validasi, panggilan Groq. Berdiri sendiri (hanya `import type` dari src)
 scripts/build-sw.mjs    Service worker precache seluruh out/ untuk offline

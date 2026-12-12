@@ -101,6 +101,12 @@ export interface PeriodeAudit {
   nabungDiDepan: number;
   /** Alokasi uang harian di awal periode. */
   posHarian: number;
+  /** Uang harian awal sesudah dikurangi kekurangan periode lalu (BRIEF P13); sama dengan `posHarian` bila tidak ada. */
+  posHarianAwal: number;
+  /** Uang harian awal dibagi jumlah hari, dibulatkan ke bawah: jatah per hari bila dibagi rata sejak awal. */
+  jatahAwal: number;
+  /** Jatah hari ini dan asal hitungannya; `null` bila hari ini di luar periode. */
+  jatahHariIni: { jatah: number; sisaUangHarian: number; sisaHari: number; saldoHabis: boolean } | null;
   /** Uang harian yang tersedia selama periode: pos harian awal (sesudah kekurangan periode lalu) + uang masuk ke uang harian. */
   uangHarianTersedia: number;
   uangHarianTerpakai: number;
@@ -196,7 +202,9 @@ function periodeAudit(periode: Periode, data: DataAnggaran, hariIni: Tanggal): P
     if (t.jenis === 'uang-masuk' && t.tujuan === 'harian') uangMasukHarian += t.nominal;
     if (t.jenis === 'pengeluaran' && t.pos.jenis === 'harian') terpakai += t.nominal;
   }
-  const tersedia = posHarianAwal(periode, milik) + uangMasukHarian;
+  const awal = posHarianAwal(periode, milik);
+  const tersedia = awal + uangMasukHarian;
+  const j = ringkasan.jatahHariIni;
   const batas = hariIni < akhir ? hariIni : akhir;
   const hariBerjalan = hariIni < periode.mulai ? 0 : Math.min(selisihHari(periode.mulai, batas) + 1, alokasi.jumlahHari);
   const s = sisihanPeriode(periode, data.transaksi, hariIni);
@@ -217,6 +225,11 @@ function periodeAudit(periode: Periode, data: DataAnggaran, hariIni: Tanggal): P
     totalAmplop: alokasi.totalAmplop,
     nabungDiDepan: alokasi.nabungDiDepan,
     posHarian: alokasi.posHarian,
+    posHarianAwal: awal,
+    jatahAwal: alokasi.jumlahHari > 0 ? Math.floor(Math.max(0, awal) / alokasi.jumlahHari) : 0,
+    jatahHariIni: j
+      ? { jatah: j.jatah, sisaUangHarian: j.saldoAwalHari + j.uangMasukHariIni, sisaHari: j.sisaHari, saldoHabis: j.saldoHabis }
+      : null,
     uangHarianTersedia: tersedia,
     uangHarianTerpakai: terpakai,
     disisihkan,
